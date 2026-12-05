@@ -33,8 +33,8 @@ async function seedCase(owner: string, versionId: string, chunkId: string, title
   const answer = { sentences: [{ text: "Give adrenaline 0.5 mg IM.", citations: [{ chunk_id: chunkId, version_id: versionId, title: "Anaphylaxis", version: "3.1", page_no: 2, quote: "adrenaline 0.5 mg IM" }] }] };
   const [q] = await sql<{ id: string }[]>`
     insert into queries (session_id, turn_no, client_request_id, status, scrubbed_question, answer, cited, version_ids, config_version)
-    values (${s.id}, 1, ${crypto.randomUUID()}, 'answered', ${title}, ${JSON.stringify(answer)}::jsonb,
-            ${JSON.stringify([{ chunk_id: chunkId, version_id: versionId, page_start: 2 }])}::jsonb, ${[versionId]}::uuid[], 'v1')
+    values (${s.id}, 1, ${crypto.randomUUID()}, 'answered', ${title}, ${JSON.stringify(answer)}::text::jsonb,
+            ${JSON.stringify([{ chunk_id: chunkId, version_id: versionId, page_start: 2 }])}::text::jsonb, ${[versionId]}::uuid[], 'v1')
     returning id`;
   await appendEvent(q.id, 1, { type: "done", data: { query_id: q.id, status: "answered" } });
   return { sessionId: s.id, queryId: q.id };
@@ -88,7 +88,7 @@ describe("cases", () => {
     await sql`update document_versions set status = 'superseded' where id = ${old.versionId}`;
     await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", version: "3.2", text: "y", embedding: axis(1) });
     const c = await getCase(userId, sessionId);
-    expect(c!.superseded).toEqual([{ title: "Anaphylaxis Management (Adult)", old: "3.1", new: "3.2", date: "2026-01-01" }]);
+    expect(c!.superseded).toEqual([{ versionId: old.versionId, title: "Anaphylaxis Management (Adult)", old: "3.1", new: "3.2", date: "2026-01-01" }]);
     expect(c!.turns[0].sentences[0].text).toBe("Give adrenaline 0.5 mg IM.");
   });
 

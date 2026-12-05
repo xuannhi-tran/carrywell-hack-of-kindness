@@ -124,6 +124,9 @@ describe("runAsk", () => {
     expect(q.status).toBe("answered");
     expect(q.cited.length).toBeGreaterThan(0);
     expect(q.config_version).toBe("v1");
+    const [types] = await sql<{ cited: string; answer: string; flags: string }[]>`
+      select jsonb_typeof(cited) as cited, jsonb_typeof(answer) as answer, jsonb_typeof(guardrail_flags) as flags from queries where id = ${r.queryId}`;
+    expect(types).toEqual({ cited: "array", answer: "object", flags: "array" });
     const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from query_events where query_id = ${r.queryId}`;
     expect(n).toBe(r.events.length);
   });

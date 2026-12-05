@@ -35,6 +35,6 @@ export async function readRetrievalCache(key: string, corpusVersion: number): Pr
 
 export async function writeRetrievalCache(key: string, corpusVersion: number, results: CachedRetrieval): Promise<void> {
   await sql`
-    insert into retrieval_cache (key, corpus_version, results) values (${key}, ${corpusVersion}, ${JSON.stringify(results)}::jsonb)
+    insert into retrieval_cache (key, corpus_version, results) values (${key}, ${corpusVersion}, ${JSON.stringify(results)}::text::jsonb)
     on conflict (key) do update set corpus_version = excluded.corpus_version, results = excluded.results, created_at = now()`;
 }

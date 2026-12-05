@@ -13,7 +13,7 @@ export interface StoredEvent {
 export async function appendEvent(queryId: string, seq: number, e: PipelineEvent): Promise<void> {
   await sql`
     insert into query_events (query_id, seq, type, payload)
-    values (${queryId}, ${seq}, ${e.type}, ${JSON.stringify(e.data)}::jsonb)`;
+    values (${queryId}, ${seq}, ${e.type}, ${JSON.stringify(e.data)}::text::jsonb)`;
 }
 
 export async function eventsAfter(queryId: string, afterSeq: number): Promise<StoredEvent[]> {

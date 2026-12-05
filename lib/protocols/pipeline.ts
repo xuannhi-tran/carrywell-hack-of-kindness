@@ -156,24 +156,24 @@ async function saveAudit(queryId: string, a: Audit, ctx: Ctx): Promise<void> {
     update queries set
       status = ${a.status},
       standalone_question = ${a.standalone ?? null},
-      rewrite = ${json(a.rewrite)}::jsonb,
-      retrieved = ${json(scores(a.retrieved))}::jsonb,
-      reranked = ${json(scores(a.reranked))}::jsonb,
-      answer = ${json(a.answer ? { sentences } : null)}::jsonb,
-      verification = ${json(a.answer ? { dropped: a.answer.dropped, support_skipped: a.answer.supportSkipped } : null)}::jsonb,
+      rewrite = ${json(a.rewrite)}::text::jsonb,
+      retrieved = ${json(scores(a.retrieved))}::text::jsonb,
+      reranked = ${json(scores(a.reranked))}::text::jsonb,
+      answer = ${json(a.answer ? { sentences } : null)}::text::jsonb,
+      verification = ${json(a.answer ? { dropped: a.answer.dropped, support_skipped: a.answer.supportSkipped } : null)}::text::jsonb,
       thinking = ${a.answer?.thinking ?? null},
-      cited = ${JSON.stringify(cited)}::jsonb,
+      cited = ${JSON.stringify(cited)}::text::jsonb,
       version_ids = ${versionIds}::uuid[],
-      guardrail_flags = ${JSON.stringify(a.flags)}::jsonb,
+      guardrail_flags = ${JSON.stringify(a.flags)}::text::jsonb,
       langsmith_run_id = ${a.runId ?? null},
-      stage_latency_ms = ${JSON.stringify(a.latency)}::jsonb,
+      stage_latency_ms = ${JSON.stringify(a.latency)}::text::jsonb,
       models = ${JSON.stringify({
         rewrite: ctx.cfg.models.small,
         answer: ctx.cfg.models.answer.model,
         embedding: ctx.cfg.models.embedding.model,
         jev: ctx.cfg.jev.model,
         reranker: a.reranker ?? null,
-      })}::jsonb
+      })}::text::jsonb
     where id = ${queryId}`;
 }
 
