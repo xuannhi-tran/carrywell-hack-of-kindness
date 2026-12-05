@@ -7,7 +7,7 @@ import { NEW_CASE_EVENT } from "@/components/shell/NewCaseButton";
 import type { Turn } from "@/hooks/useAskStream";
 import type { CaseDetail } from "@/lib/cases/repo";
 import { COPY } from "@/lib/copy";
-import { toSourceRef } from "./Answer";
+import { siblingSources, toSourceRef } from "./Answer";
 import { QuickOpen } from "./QuickOpen";
 import { SourceSplit } from "./SourceSplit";
 import { Thread } from "./Thread";
@@ -66,11 +66,11 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
   const lastQuestion = detail.turns.at(-1)?.question;
 
   return (
-    <SourceSplit source={source} open={paneOpen} onOpenChange={setPaneOpen}>
+    <SourceSplit source={source} open={paneOpen} onOpenChange={setPaneOpen} siblings={siblingSources(turns, sourceKey(source))} onOpen={open}>
       <Thread
         turns={turns}
         readOnly
-        protocolCount={0}
+        protocolCount={null}
         skeletonDelayMs={0}
         activeKey={sourceKey(source)}
         actions={actions}

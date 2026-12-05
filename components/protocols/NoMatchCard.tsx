@@ -7,7 +7,7 @@ export function NoMatchCard({
   onOpen,
 }: {
   closest: { version_id: string; title: string; version: string }[];
-  protocolCount: number;
+  protocolCount: number | null;
   onOpen: (d: { version_id: string; title: string; version: string }) => void;
 }) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, PanelRightClose } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, PanelRightClose } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { SourceRef } from "./types";
@@ -15,7 +15,14 @@ const iconButton =
   "inline-flex size-10 flex-none items-center justify-center rounded-md text-text-muted transition-colors hover:bg-hover hover:text-brand-strong";
 
 /** The protocol page beside the answer, scrolled to the highlighted quote. */
-export function SourceViewer({ source, onHide }: { source: SourceRef | null; onHide?: () => void }) {
+export interface SourceNav {
+  /** 0-based position of the open page among the answer's sources. */
+  index: number;
+  total: number;
+  go: (index: number) => void;
+}
+
+export function SourceViewer({ source, nav, onHide }: { source: SourceRef | null; nav?: SourceNav; onHide?: () => void }) {
   const [pages, setPages] = useState<{ versionId: string; count: number } | null>(null);
   const count = source && pages?.versionId === source.versionId ? pages.count : null;
 
@@ -32,6 +39,7 @@ export function SourceViewer({ source, onHide }: { source: SourceRef | null; onH
             <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">
               <span className="truncate font-bold" title={source.title}>{source.title}</span>
               <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[0.8125rem] text-text-muted tabular-nums">{count ? `Page ${source.page} of ${count}` : `Page ${source.page}`}</span>
                 {source.replaced ? (
                   <span className="rounded-full bg-high-alert-bg px-2.5 py-0.5 text-[0.75rem] font-bold text-high-alert-text">{`Replaced: v${source.version}`}</span>
                 ) : (
@@ -40,7 +48,20 @@ export function SourceViewer({ source, onHide }: { source: SourceRef | null; onH
                 {source.derived && <span className="text-[0.75rem] text-text-muted">From a flowchart: check the diagram</span>}
               </div>
             </div>
-            <span className="flex-none pt-2 text-[0.8125rem] text-text-muted tabular-nums">{count ? `Page ${source.page} of ${count}` : `Page ${source.page}`}</span>
+            {nav && (
+              <div role="group" aria-label="Sources of this answer" className="flex flex-none items-center">
+                <button type="button" onClick={() => nav.go(nav.index - 1)} aria-label="Previous source" className={iconButton}>
+                  <ChevronLeft className="size-5" aria-hidden />
+                </button>
+                <span className="min-w-[3.25rem] text-center text-[0.8125rem] text-text-muted tabular-nums" aria-live="polite">
+                  <span className="sr-only">Source </span>
+                  {`${nav.index + 1} of ${nav.total}`}
+                </span>
+                <button type="button" onClick={() => nav.go(nav.index + 1)} aria-label="Next source" className={iconButton}>
+                  <ChevronRight className="size-5" aria-hidden />
+                </button>
+              </div>
+            )}
             <a
               href={`/api/protocols/${source.versionId}/file#page=${source.page}`}
               target="_blank"

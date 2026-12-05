@@ -6,7 +6,7 @@ import { CASES_CHANGED_EVENT } from "@/components/shell/CasesNav";
 import { NEW_CASE_EVENT } from "@/components/shell/NewCaseButton";
 import { useAskStream, type Turn } from "@/hooks/useAskStream";
 import { COPY } from "@/lib/copy";
-import { toSourceRef } from "./Answer";
+import { siblingSources, toSourceRef } from "./Answer";
 import { Composer } from "./Composer";
 import { QuickOpen } from "./QuickOpen";
 import { SourceSplit } from "./SourceSplit";
@@ -25,7 +25,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
     setSource(s);
     setPaneOpen(true);
   }, []);
-  const composerRef = useRef<HTMLInputElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -89,7 +89,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
   const send = useCallback((q: string) => void ask(q), [ask]);
 
   return (
-    <SourceSplit source={source} open={paneOpen} onOpenChange={setPaneOpen}>
+    <SourceSplit source={source} open={paneOpen} onOpenChange={setPaneOpen} siblings={siblingSources(turns, sourceKey(source))} onOpen={open}>
       <Thread
         turns={turns}
         protocolCount={protocolCount}

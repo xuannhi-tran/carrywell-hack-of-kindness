@@ -23,7 +23,7 @@ export function Thread({
   turns: Turn[];
   empty?: ReactNode;
   readOnly?: boolean;
-  protocolCount: number;
+  protocolCount: number | null;
   skeletonDelayMs: number;
   activeKey: string | null;
   actions: TurnActions;

@@ -38,7 +38,7 @@ export function TurnView({
   turn: Turn;
   latest: boolean;
   readOnly: boolean;
-  protocolCount: number;
+  protocolCount: number | null;
   skeletonDelayMs: number;
   activeKey: string | null;
   actions: TurnActions;

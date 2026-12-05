@@ -37,11 +37,16 @@ export function SourceSplit({
   source,
   open,
   onOpenChange,
+  siblings = [],
+  onOpen,
   children,
 }: {
   source: SourceRef | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The numbered sources of the answer the open page belongs to, for ‹ › in the pane. */
+  siblings?: SourceRef[];
+  onOpen?: (s: SourceRef) => void;
   children: ReactNode;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -49,6 +54,11 @@ export function SourceSplit({
   const [dragging, setDragging] = useState(false);
   const [boxWidth, setBoxWidth] = useState(0);
   const shown = open && source !== null;
+  const at = source ? siblings.findIndex((s) => s.versionId === source.versionId && s.page === source.page) : -1;
+  const nav =
+    onOpen && at >= 0 && siblings.length > 1
+      ? { index: at, total: siblings.length, go: (i: number) => onOpen(siblings[(i + siblings.length) % siblings.length]) }
+      : undefined;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -178,7 +188,7 @@ export function SourceSplit({
         } ${shown ? "w-[min(92vw,560px)] opacity-100 lg:w-(--pane-w)" : "pointer-events-none w-0 translate-x-6 opacity-0"}`}
       >
         <div className="h-full w-[min(92vw,560px)] lg:w-(--pane-w) max-lg:shadow-dialog">
-          <SourceViewer source={source} onHide={() => onOpenChange(false)} />
+          <SourceViewer source={source} nav={nav} onHide={() => onOpenChange(false)} />
         </div>
       </div>
     </div>

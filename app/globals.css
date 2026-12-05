@@ -18,10 +18,12 @@
   --color-bg-app: #eef6f7;
   --color-bg-surface: #ffffff;
   --color-bg-viewer: #dce9ec;
+  /* The cases sidebar: one step off the app background, so it reads as its own column without a card. */
+  --color-bg-sidebar: #e3eef1;
   --color-bg-subtle: #f3fafb;
   --color-question: #d5ebef;
   /* Hover wash for quiet buttons: visible on both the app background and white surfaces. */
-  --color-hover: rgb(14 116 144 / 0.12);
+  --color-hover: rgb(14 116 144 / 0.14);
 
   /* Text */
   --color-text: #12343b;
@@ -106,6 +108,7 @@
   --color-bg-app: #0f2328;
   --color-bg-surface: #16303a;
   --color-bg-viewer: #0b1c21;
+  --color-bg-sidebar: #142b32;
   --color-bg-subtle: #1c3a45;
   --color-question: #1f4a57;
   --color-hover: rgb(125 211 230 / 0.14);
@@ -189,7 +192,7 @@
   outline-offset: 2px;
 }
 /* The composer shows focus as a ring on the whole box instead. */
-[data-composer] input:focus-visible {
+[data-composer] textarea:focus-visible {
   outline: none;
 }
 .on-brand :focus-visible {

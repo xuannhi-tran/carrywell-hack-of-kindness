@@ -46,9 +46,9 @@ export function CasesMenu({
   return (
     <nav
       aria-label="Your cases"
-      className="flex min-h-0 min-w-[220px] flex-[0_1_260px] flex-col rounded-2xl border border-border bg-bg-surface"
+      className="flex min-h-0 min-w-[220px] flex-[0_1_260px] flex-col rounded-2xl bg-bg-sidebar p-2"
     >
-      <div className="flex items-center justify-between py-2 pr-2 pl-4 text-base font-bold">
+      <div className="flex items-center justify-between pr-0 pl-2 text-base font-bold">
         <span>Your cases</span>
         <button
           type="button"
@@ -60,7 +60,7 @@ export function CasesMenu({
           <PanelLeftClose className="size-5" aria-hidden />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto px-2 pb-2" aria-busy={cases === null}>
+      <div className="min-h-0 flex-1 overflow-auto pb-2" aria-busy={cases === null}>
         {cases === null && (
           <div className="space-y-2 px-2 pt-3" aria-hidden>
             <div className="skeleton h-10" />
@@ -103,13 +103,15 @@ export function CasesMenu({
         ))}
       </div>
       {cases && cases.length > 0 && (
-        <button
-          type="button"
-          onClick={onClearAll}
-          className="mx-4 mt-2 mb-4 min-h-11 rounded-md border border-border bg-bg-surface text-[0.875rem] text-high-alert-text"
-        >
-          Clear all history
-        </button>
+        <div className="border-t border-border pt-2">
+          <button
+            type="button"
+            onClick={onClearAll}
+            className="min-h-11 w-full rounded-md px-2 text-left text-[0.875rem] text-high-alert-text transition-colors hover:bg-high-alert-bg"
+          >
+            Clear all history
+          </button>
+        </div>
       )}
     </nav>
   );
