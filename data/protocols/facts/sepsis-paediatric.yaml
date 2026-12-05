@@ -1,0 +1,45 @@
+id: sepsis-paediatric
+doc_number: WCDH-PAED-022
+title: Sepsis Recognition and Management (Paediatric)
+version: "2.1"
+approved_on: 2025-06-16
+review_due: 2027-06-16
+population: [paediatric]
+department: paediatrics
+tier: main
+sources:
+  - title: "Children's Health Queensland: Paediatric sepsis pathway"
+    url: https://www.childrens.health.qld.gov.au/__data/assets/pdf_file/0025/258325/paediatric-sepsis-pathway.pdf
+  - title: "Royal Children's Hospital Melbourne CPG: Sepsis"
+    url: https://www.rch.org.au/clinicalguide/guideline_index/sepsis_assessment_and_management/
+trap_labels: [conflict, per_kg]
+facts:
+  - key: first_hour
+    statement: Care in the first hour after sepsis is identified is crucial; start empiric antibiotics early.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/sepsis_assessment_and_management/
+    source_section: Background
+  - key: initial_bolus
+    statement: Give an initial isotonic fluid bolus of 10 mL/kg IV or intraosseous (the lower end of the 10-20 mL/kg range) and reassess after each bolus.
+    quantities: ["10 mL/kg", "10-20 mL/kg"]
+    source_url: https://www.childrens.health.qld.gov.au/__data/assets/pdf_file/0025/258325/paediatric-sepsis-pathway.pdf
+    source_section: Commence fluid resuscitation
+  - key: repeat_bolus
+    statement: Consider repeating boluses up to 40-60 mL/kg within the first hour, watching for fluid overload.
+    quantities: ["40-60 mL/kg"]
+    source_url: https://www.childrens.health.qld.gov.au/__data/assets/pdf_file/0025/258325/paediatric-sepsis-pathway.pdf
+    source_section: Commence fluid resuscitation
+  - key: hypoglycaemia
+    statement: If hypoglycaemic, give 2 mL/kg glucose 10%.
+    quantities: ["2 mL/kg", "10%"]
+    source_url: https://www.childrens.health.qld.gov.au/__data/assets/pdf_file/0025/258325/paediatric-sepsis-pathway.pdf
+    source_section: Commence fluid resuscitation
+  - key: inotropes
+    statement: Consider an IV or intraosseous adrenaline infusion if there is little or no improvement after 40-60 mL/kg of fluid.
+    quantities: ["40-60 mL/kg"]
+    source_url: https://www.childrens.health.qld.gov.au/__data/assets/pdf_file/0025/258325/paediatric-sepsis-pathway.pdf
+    source_section: Consider inotropic support
+  - key: picu_transfer
+    statement: For a child with sepsis, consider transfer to intensive care if signs of shock persist despite 40 mL/kg fluid or venous lactate stays above 3 mmol/L.
+    quantities: ["40 mL/kg", "3 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/sepsis_assessment_and_management/
+    source_section: Consider transfer to intensive care unit when
