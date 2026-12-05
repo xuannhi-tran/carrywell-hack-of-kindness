@@ -111,7 +111,9 @@ describe("runAsk", () => {
   it("answers end to end and records the audit row", async () => {
     mock();
     const r = await ask({ question: "adult anaphylaxis adrenaline dose?" });
-    expect(r.types[0]).toBe("stage");
+    expect(r.types[0]).toBe("started");
+    expect(r.events[0]).toEqual({ type: "started", data: { query_id: r.queryId, session_id: r.sessionId } });
+    expect(r.types[1]).toBe("stage");
     expect(r.types).toContain("interpretation");
     expect(r.types).toContain("thinking");
     expect(r.types).toContain("sentence");

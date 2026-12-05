@@ -1,0 +1,89 @@
+"use client";
+
+import type { Turn } from "@/hooks/useAskStream";
+import { useDelayedFlag } from "@/hooks/useDelayedFlag";
+import { COPY } from "@/lib/copy";
+import type { Override, Population } from "@/lib/protocols/types";
+import { Answer } from "./Answer";
+import { ClarifyCard } from "./ClarifyCard";
+import { ConflictBlock } from "./ConflictBlock";
+import { DroppedNotice } from "./DroppedNotice";
+import { HighAlertBlock } from "./HighAlertBlock";
+import { NoMatchCard } from "./NoMatchCard";
+import { PassagesList } from "./PassagesList";
+import { QuestionBubble } from "./QuestionBubble";
+import { ReadAs } from "./ReadAs";
+import { RefineChips } from "./RefineChips";
+import { AnswerSkeleton } from "./Skeletons";
+import { ThinkingPanel } from "./ThinkingPanel";
+import type { SourceRef } from "./types";
+
+export interface TurnActions {
+  onOpen: (s: SourceRef) => void;
+  onClarify: (turn: Turn, choice: string) => void;
+  onOverride: (turn: Turn, o: Override) => void;
+  onRefine: (turn: Turn, p: Population) => void;
+  onToggleThinking: (id: string) => void;
+}
+
+export function TurnView({
+  turn,
+  latest,
+  readOnly,
+  protocolCount,
+  skeletonDelayMs,
+  activeKey,
+  actions,
+}: {
+  turn: Turn;
+  latest: boolean;
+  readOnly: boolean;
+  protocolCount: number;
+  skeletonDelayMs: number;
+  activeKey: string | null;
+  actions: TurnActions;
+}) {
+  const live = turn.phase === "streaming";
+  const hasContent =
+    turn.sentences.length > 0 || Boolean(turn.clarification || turn.noMatch || turn.conflict || turn.unverified || turn.fallback || turn.documents || turn.outOfScope);
+  const showSkeleton = useDelayedFlag(live && !hasContent, skeletonDelayMs);
+  const showThinking = turn.stages.length > 0 || turn.thinking.length > 0;
+
+  return (
+    <article className="flex flex-col gap-3" aria-label={`Question: ${turn.question}`}>
+      <QuestionBubble text={turn.question} />
+      {showThinking && (
+        <ThinkingPanel live={live} open={turn.thinkingOpen} seconds={turn.thoughtSeconds} stages={turn.stages} thinking={turn.thinking}
+          onToggle={() => actions.onToggleThinking(turn.id)} />
+      )}
+      {turn.interpretation && !turn.clarification && !readOnly && (
+        <ReadAs interpretation={turn.interpretation} onChange={(o) => actions.onOverride(turn, o)} />
+      )}
+      {showSkeleton && <AnswerSkeleton />}
+
+      {turn.clarification && (
+        <ClarifyCard term={turn.clarification.term} options={turn.clarification.options} disabled={readOnly}
+          onPick={(choice) => actions.onClarify(turn, choice)} />
+      )}
+      {turn.outOfScope && <p role="status" className="text-text-secondary">{turn.outOfScope}</p>}
+      {turn.noMatch && (
+        <NoMatchCard closest={turn.noMatch} protocolCount={protocolCount}
+          onOpen={(d) => actions.onOpen({ versionId: d.version_id, title: d.title, version: d.version, page: 1 })} />
+      )}
+      {turn.conflict && <ConflictBlock passages={turn.conflict} onOpen={actions.onOpen} />}
+      {!turn.conflict && <Answer sentences={turn.sentences} latest={latest} activeKey={activeKey} onOpen={actions.onOpen} />}
+      {turn.dropped > 0 && <DroppedNotice />}
+      {turn.fullTables.length > 0 && <HighAlertBlock question={turn.question} tables={turn.fullTables} />}
+      {turn.unverified && <PassagesList intro={COPY.unverified} passages={turn.unverified} onOpen={actions.onOpen} />}
+      {turn.fallback && <PassagesList intro={COPY.fallback} passages={turn.fallback.passages} onOpen={actions.onOpen} />}
+      {turn.documents && (
+        <NoMatchCard closest={turn.documents} protocolCount={protocolCount}
+          onOpen={(d) => actions.onOpen({ versionId: d.version_id, title: d.title, version: d.version, page: 1 })} />
+      )}
+      {!readOnly && turn.refine.length > 0 && <RefineChips options={turn.refine} onPick={(p) => actions.onRefine(turn, p)} />}
+      {turn.phase === "error" && (
+        <p role="alert" className="text-danger">{turn.error === "question_invalid" ? "Questions need 1 to 1,000 characters." : turn.error}</p>
+      )}
+    </article>
+  );
+}

@@ -1,0 +1,90 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CASES_CHANGED_EVENT } from "@/components/shell/CasesNav";
+import { NEW_CASE_EVENT } from "@/components/shell/NewCaseButton";
+import { useAskStream, type Turn } from "@/hooks/useAskStream";
+import { COPY } from "@/lib/copy";
+import { toSourceRef } from "./Answer";
+import { Composer } from "./Composer";
+import { SourceViewer } from "./SourceViewer";
+import { Thread } from "./Thread";
+import type { TurnActions } from "./TurnView";
+import type { SourceRef } from "./types";
+
+export const sourceKey = (s: SourceRef | null) => (s ? `${s.versionId}:${s.page}` : null);
+
+export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protocolCount: number; maxChars: number; skeletonDelayMs: number }) {
+  const { turns, ask, stop, reset, toggleThinking, state } = useAskStream();
+  const [source, setSource] = useState<SourceRef | null>(null);
+  const composerRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const last = turns.at(-1);
+
+  // New case: forget everything about the previous patient.
+  useEffect(() => {
+    const onNew = () => {
+      reset();
+      setSource(null);
+      composerRef.current?.focus();
+    };
+    window.addEventListener(NEW_CASE_EVENT, onNew);
+    return () => window.removeEventListener(NEW_CASE_EVENT, onNew);
+  }, [reset]);
+
+  // A reloaded ?case= URL has no live state: start fresh rather than mixing cases.
+  useEffect(() => {
+    if (turns.length === 0 && params.get("case")) router.replace(pathname);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- first load only
+
+  // Open the first cited page of the newest answer as soon as it arrives.
+  const firstCitation = last?.sentences[0]?.citations[0];
+  useEffect(() => {
+    if (firstCitation) setSource(toSourceRef(firstCitation)); // eslint-disable-line react-hooks/set-state-in-effect -- follow the stream
+  }, [firstCitation]);
+
+  // When an answer finishes: focus the composer, refresh the case list, mark the case in the URL.
+  const lastPhase = last?.phase;
+  const lastSession = last?.sessionId;
+  useEffect(() => {
+    if (lastPhase !== "done") return;
+    composerRef.current?.focus();
+    window.dispatchEvent(new Event(CASES_CHANGED_EVENT));
+    if (lastSession && params.get("case") !== lastSession) router.replace(`/?case=${lastSession}`);
+  }, [lastPhase, lastSession]); // eslint-disable-line react-hooks/exhaustive-deps -- react to completion only
+
+  const actions: TurnActions = {
+    onOpen: setSource,
+    onClarify: (t: Turn, choice) => {
+      if (t.clarification) void ask(t.question, { clarification: { term: t.clarification.term, choice } });
+    },
+    onOverride: (t, override) => void ask(t.question, { override, refinesQueryId: t.queryId }),
+    onRefine: (t, population) => void ask(t.question, { override: { population }, refinesQueryId: t.queryId }),
+    onToggleThinking: toggleThinking,
+  };
+
+  const send = useCallback((q: string) => void ask(q), [ask]);
+
+  return (
+    <>
+      <Thread
+        turns={turns}
+        protocolCount={protocolCount}
+        skeletonDelayMs={skeletonDelayMs}
+        activeKey={sourceKey(source)}
+        actions={actions}
+        empty={
+          <div className="flex max-w-[620px] flex-col gap-3">
+            <h1 className="text-[1.75rem] leading-tight font-bold">{COPY.emptyHeading}</h1>
+            <p className="text-text-secondary">{COPY.emptyBody(protocolCount)}</p>
+          </div>
+        }
+        footer={<Composer ref={composerRef} hasTurns={turns.length > 0} busy={state === "streaming"} maxChars={maxChars} onSend={send} onStop={stop} />}
+      />
+      <SourceViewer source={source} />
+    </>
+  );
+}

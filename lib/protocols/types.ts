@@ -127,6 +127,7 @@ export interface Interpretation {
 }
 
 export type PipelineEvent =
+  | { type: "started"; data: { query_id: string; session_id: string } }
   | { type: "stage"; data: { name: StageName; ms: number; summary: string } }
   | { type: "thinking"; data: { delta: string } }
   | { type: "clarification_needed"; data: { term: string; options: string[] } }

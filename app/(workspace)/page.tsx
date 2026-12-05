@@ -1,7 +1,20 @@
-export default function WorkspacePage() {
+import { Suspense } from "react";
+import { Workspace } from "@/components/protocols/Workspace";
+import { appConfig } from "@/lib/config/config";
+import { sql } from "@/lib/db/client";
+
+export const dynamic = "force-dynamic";
+
+async function currentProtocolCount(): Promise<number> {
+  const [row] = await sql<{ n: number }[]>`select count(*)::int as n from document_versions where status = 'current'`;
+  return row?.n ?? 0;
+}
+
+export default async function WorkspacePage() {
+  const cfg = appConfig();
   return (
-    <section aria-label="Case" className="flex min-w-0 flex-[1_1_420px] flex-col rounded-xl border border-border bg-bg-surface p-6">
-      <h1 className="text-[1.75rem] leading-tight font-bold">Ask about this hospital&apos;s protocols</h1>
-    </section>
+    <Suspense>
+      <Workspace protocolCount={await currentProtocolCount()} maxChars={cfg.limits.question_max_chars} skeletonDelayMs={cfg.skeleton.show_after_ms} />
+    </Suspense>
   );
 }
