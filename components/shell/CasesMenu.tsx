@@ -64,8 +64,8 @@ export function CasesMenu({
           <PanelLeftClose className="size-5" aria-hidden />
         </button>
       </div>
-      <div className="px-1 pt-1 pb-2">
-        <NewCaseButton />
+      <div className="pt-1">
+        <NewCaseButton variant="menu" />
       </div>
       <div className="min-h-0 flex-1 overflow-auto pb-2" aria-busy={cases === null}>
         {cases === null && (
