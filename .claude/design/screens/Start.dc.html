@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New patient, empty</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E5A6E}a:hover{color:#12343B}
+.app{font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;color:#12343B;background:#EEF6F7;height:100vh;min-height:720px;display:flex;flex-direction:column;font-size:15px;line-height:1.5}
+.bar{display:flex;align-items:center;gap:16px;padding:10px 24px;min-height:60px;box-sizing:border-box;background:#0E7490;color:#fff;flex-wrap:wrap}
+.brand{font-weight:700;font-size:16px}
+.brand .sub{font-weight:400;opacity:.9}
+.theme{margin-left:auto;display:inline-flex;gap:2px;background:rgba(255,255,255,.14);border-radius:10px;padding:3px}
+.tbtn{min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.tbtn.on{background:#fff;color:#0E5A6E;font-weight:700}
+.tbtn:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}
+.np{margin-left:0;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#fff;color:#0E5A6E;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.main{flex:1;display:flex;flex-wrap:wrap;gap:20px;padding:20px 24px;min-height:0}
+.side{flex:0 1 260px;min-width:220px;display:flex;flex-direction:column;background:#fff;border-radius:12px;border:1px solid #CFE3E7;min-height:0}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 4px 16px;font-weight:700;font-size:16px}
+.rb{width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#0E5A6E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.list{flex:1;overflow:auto;padding:0 8px 8px}
+.grp{font-size:13px;color:#4A6670;padding:12px 8px 4px}
+.open{width:100%;display:flex;flex-direction:column;align-items:flex-start;min-height:48px;padding:6px 8px;border:0;background:transparent;font:inherit;color:#12343B;text-align:left;cursor:pointer;border-radius:8px}
+.open .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.open .m{font-size:12px;color:#4A6670}
+.thread{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:12px;border:1px solid #CFE3E7;min-height:0}
+.empty{flex:1;padding:48px 40px;display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:560px}
+.empty h1{font-size:28px;line-height:1.25;margin:0;color:#0E5A6E}
+.empty p{margin:0;color:#3A5A63}
+.ex{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.exb{text-align:left;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #B9DDE3;background:#F3FAFB;color:#12343B;font:inherit;cursor:pointer}
+.exlabel{font-size:13px;color:#4A6670;margin-top:8px}
+.compose{border-top:1px solid #CFE3E7;padding:16px 24px;display:flex;gap:10px;align-items:center}
+.field{flex:1;min-height:46px;border:1.5px solid #0E7490;border-radius:8px;padding:0 14px;font:inherit;color:#12343B;box-sizing:border-box;box-shadow:0 0 0 3px rgba(14,116,144,.15)}
+.send{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border:0;border-radius:8px;background:#0E7490;color:#fff;cursor:pointer}
+.kbd{font-size:13px;color:#4A6670}
+.kbd b{display:inline-block;border:1px solid #B9DDE3;border-radius:4px;padding:0 6px;background:#fff;font-weight:700}
+.viewer{flex:1.25 1 520px;min-width:0;display:flex;align-items:center;justify-content:center;background:#DCE9EC;border-radius:12px;border:1px dashed #9FCAD3;min-height:0}
+.vempty{text-align:center;color:#3A5A63;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:10px}
+</style>
+</helmet>
+<div class="app">
+  <header class="bar">
+    <div class="brand" style="display:flex;align-items:center;gap:10px"><svg width="28" height="28" viewBox="0 0 64 64" role="img" aria-label="Carrywell"><path d="M23 21v-5a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v5" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"></path><rect x="6" y="20" width="52" height="38" rx="11" fill="#FFFFFF"></rect><path d="M21 29a2 2 0 0 1 2-2h13l7 7v15a2 2 0 0 1-2 2H23a2 2 0 0 1-2-2z" fill="#0E7490"></path><rect x="25" y="38" width="14" height="4" rx="2" fill="#FFFFFF"></rect><rect x="25" y="44" width="10" height="3" rx="1.5" fill="#FFFFFF"></rect></svg><span style="font-size:19px" aria-hidden="true">Carrywell</span><span aria-hidden="true" style="width:1px;height:20px;background:rgba(255,255,255,.45)"></span><span class="sub">Wattle Creek District Hospital</span></div>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" class="tbtn" aria-pressed="false">System</button><button type="button" class="tbtn on" aria-pressed="true">Light</button><button type="button" class="tbtn" aria-pressed="false">Dark</button></div>
+    <button class="np" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New case</button>
+  </header>
+  <main class="main">
+    <nav class="side" aria-label="Your cases">
+      <div class="sh"><span>Your cases</span><button class="rb" type="button" aria-label="Hide your cases" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg></button></div>
+      <div class="list">
+        <div class="grp">Today</div>
+        <button class="open" type="button"><span class="t">Child with septic shock: fluid bolus</span><span class="m">19:48 · 1 question</span></button>
+        <button class="open" type="button"><span class="t">Insulin infusion, DKA</span><span class="m">04:12 · 1 question</span></button>
+        <div class="grp">Earlier this week</div>
+        <button class="open" type="button"><span class="t">Adult anaphylaxis: adrenaline</span><span class="m">Tue 02:14 · 2 questions</span></button>
+        <button class="open" type="button"><span class="t">Chest pain: thrombolysis criteria</span><span class="m">Mon 23:05 · 3 questions</span></button>
+      </div>
+    </nav>
+    <section class="thread" aria-label="Questions and answers">
+      <div class="empty">
+        <h1>Ask about this hospital's protocols</h1>
+        <p>Answers come only from Wattle Creek's 40 current protocols, with the exact source page beside each one. If no protocol covers your question, you'll be told so.</p>
+        <div class="exlabel">Try one</div>
+        <div class="ex">
+          <button class="exb" type="button">Adult anaphylaxis: adrenaline dose?</button>
+          <button class="exb" type="button">Sepsis in a 4-year-old: first-hour antibiotics?</button>
+          <button class="exb" type="button">Chest pain with ST elevation: thrombolysis criteria?</button>
+        </div>
+        <div class="kbd">Open a protocol by name: <b>Ctrl</b> <b>K</b></div>
+      </div>
+      <form class="compose">
+        <label for="ask0" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Ask a question</label>
+        <input id="ask0" class="field" type="text" placeholder="Ask a clinical question…">
+        <button class="send" type="submit" aria-label="Ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+      </form>
+    </section>
+    <section class="viewer" aria-label="Source protocol">
+      <div class="vempty">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0E7490" stroke-width="1.6" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path><path d="M8 13h8M8 17h5"></path></svg>
+        <div>The source page appears here, with the passage behind the answer highlighted.</div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

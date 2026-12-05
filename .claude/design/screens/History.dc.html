@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case history and delete</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&amp;family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&amp;family=Source+Serif+4:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E5A6E}a:hover{color:#12343B}
+.app{position:relative;font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,sans-serif;color:#12343B;background:#EEF6F7;height:100vh;min-height:720px;display:flex;flex-direction:column;font-size:15px;line-height:1.5}
+.bar{display:flex;align-items:center;gap:16px;padding:10px 24px;min-height:60px;box-sizing:border-box;background:#0E7490;color:#fff;flex-wrap:wrap}
+.brand{font-weight:700;font-size:16px}
+.brand .sub{font-weight:400;opacity:.9}
+.me{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;background:#fff;color:#0E5A6E;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.theme{display:inline-flex;gap:2px;background:rgba(255,255,255,.14);border-radius:10px;padding:3px}
+.tbtn{min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.tbtn.on{background:#fff;color:#0E5A6E;font-weight:700}
+.tbtn:focus-visible{outline:3px solid #FDE68A;outline-offset:2px}
+.np{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:8px;border:0;background:#fff;color:#0E5A6E;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.main{flex:1;display:flex;flex-wrap:wrap;gap:20px;padding:20px 24px;min-height:0}
+.side{flex:0 1 260px;min-width:220px;display:flex;flex-direction:column;background:#fff;border-radius:12px;border:1px solid #CFE3E7;min-height:0}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 4px 16px;font-weight:700;font-size:16px}
+.rail{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;background:#fff;border-radius:12px;border:1px solid #CFE3E7}
+.rb{width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#0E5A6E;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.rb:hover{background:#E3F1F4}
+.rb:focus-visible,.del:focus-visible,.open:focus-visible{outline:3px solid #0E7490;outline-offset:2px}
+.list{flex:1;overflow:auto;padding:0 8px 8px}
+.grp{font-size:13px;color:#4A6670;padding:12px 8px 4px}
+.item{display:flex;align-items:center;gap:4px;border-radius:8px}
+.item.on{background:#D5EBEF}
+.open{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;min-height:48px;padding:6px 8px;border:0;background:transparent;font:inherit;color:#12343B;text-align:left;cursor:pointer;border-radius:8px}
+.open .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.open .m{font-size:12px;color:#4A6670}
+.del{flex:none;width:44px;height:44px;border:0;background:transparent;color:#4A6670;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.clear{margin:8px 16px 16px;min-height:44px;border:1px solid #CFE3E7;border-radius:8px;background:#fff;color:#912018;font:inherit;font-size:14px;cursor:pointer}
+.thread{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;background:#fff;border-radius:12px;border:1px solid #CFE3E7;min-height:0}
+.scroll{flex:1;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.old{display:flex;gap:10px;align-items:flex-start;background:#FFF7E6;border:1.5px solid #E9B460;border-radius:10px;padding:12px 14px;color:#6B3A00}
+.old b{display:block}
+.reask{margin-top:8px;min-height:40px;padding:0 14px;border-radius:8px;border:0;background:#0E7490;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.q{align-self:flex-end;max-width:85%;background:#D5EBEF;border-radius:12px 12px 4px 12px;padding:10px 14px}
+.ans{display:flex;flex-direction:column;gap:8px;max-width:600px}
+.lead{font-size:20px;font-weight:700;line-height:1.3;color:#0E5A6E;font-variant-numeric:tabular-nums}
+.cite{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:6px;border:1px solid #B9DDE3;background:#F3FAFB;color:#0E5A6E;font:inherit;font-size:13px;cursor:pointer;align-self:flex-start}
+.ro{border-top:1px solid #CFE3E7;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:#4A6670;font-size:14px}
+.ro button{margin-left:auto;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid #0E7490;background:#fff;color:#0E5A6E;font:inherit;font-weight:700;cursor:pointer}
+.viewer{flex:1.1 1 440px;min-width:0;display:flex;flex-direction:column;background:#DCE9EC;border-radius:12px;border:1px solid #CFE3E7;min-height:0;overflow:hidden}
+.vhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #CFE3E7}
+.doc{font-weight:700}
+.chip{font-size:12px;border-radius:999px;padding:2px 10px;font-weight:700}
+.sup{background:#FEE4E2;color:#912018}
+.pagewrap{flex:1;overflow:auto;padding:24px;display:flex;justify-content:center;align-items:flex-start}
+.paper{background:#fff;width:100%;max-width:560px;box-shadow:0 1px 2px rgba(18,52,59,.12),0 8px 24px rgba(18,52,59,.10);padding:40px 44px;font-family:'Source Serif 4',Georgia,serif;font-size:14px;line-height:1.65;color:#1D2B30;box-sizing:border-box;position:relative}
+.stamp{position:absolute;top:16px;right:16px;font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',sans-serif;font-size:12px;font-weight:700;color:#912018;border:2px solid #912018;border-radius:4px;padding:2px 8px}
+.dh{font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',sans-serif;font-size:11px;color:#4A6670;border-bottom:1px solid #D6E2E5;padding-bottom:8px;margin-bottom:20px}
+.paper h2{font-size:18px;margin:0 0 12px}
+.paper p{margin:0 0 10px}
+.mark{background:#FDE68A;box-shadow:0 0 0 3px #FDE68A;border-radius:2px}
+.foot{margin-top:24px;font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',sans-serif;font-size:11px;color:#8A4B00;border-top:1px solid #D6E2E5;padding-top:8px}
+.scrim{position:absolute;inset:0;background:rgba(18,52,59,.45);display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(18,52,59,.3)}
+.dlg h2{margin:0;font-size:20px}
+.dlg p{margin:0;color:#3A5A63}
+.keep{background:#F3FAFB;border:1px solid #CFE3E7;border-radius:8px;padding:10px 12px;font-size:14px;color:#3A5A63}
+.acts{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:4px}
+.cancel{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid #9FCAD3;background:#fff;color:#12343B;font:inherit;font-weight:700;cursor:pointer}
+.danger{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:#B42318;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+</style>
+</helmet>
+<div class="app">
+  <header class="bar">
+    <div class="brand" style="display:flex;align-items:center;gap:10px"><svg width="28" height="28" viewBox="0 0 64 64" role="img" aria-label="Carrywell"><path d="M23 21v-5a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v5" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"></path><rect x="6" y="20" width="52" height="38" rx="11" fill="#FFFFFF"></rect><path d="M21 29a2 2 0 0 1 2-2h13l7 7v15a2 2 0 0 1-2 2H23a2 2 0 0 1-2-2z" fill="#0E7490"></path><rect x="25" y="38" width="14" height="4" rx="2" fill="#FFFFFF"></rect><rect x="25" y="44" width="10" height="3" rx="1.5" fill="#FFFFFF"></rect></svg><span style="font-size:19px" aria-hidden="true">Carrywell</span><span aria-hidden="true" style="width:1px;height:20px;background:rgba(255,255,255,.45)"></span><span class="sub">Wattle Creek District Hospital</span></div>
+    <span class="me"><span class="av" aria-hidden="true">DD</span>Dr Demo</span>
+    <div class="theme" role="group" aria-label="Colour theme"><button type="button" class="tbtn" aria-pressed="false">System</button><button type="button" class="tbtn on" aria-pressed="true">Light</button><button type="button" class="tbtn" aria-pressed="false">Dark</button></div>
+    <button class="np" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New case</button>
+  </header>
+  <main class="main">
+    <sc-if value="{{collapsed}}" hint-placeholder-val="{{ false }}">
+      <nav class="rail" aria-label="Your cases">
+        <button class="rb" type="button" aria-label="Show your cases" aria-expanded="false" onClick="{{expand}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M13 10l2 2-2 2"></path></svg></button>
+        <button class="rb" type="button" aria-label="Your cases: 4 saved" onClick="{{expand}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 8v4l3 2"></path><circle cx="12" cy="12" r="9"></circle></svg></button>
+      </nav>
+    </sc-if>
+    <sc-if value="{{expanded}}" hint-placeholder-val="{{ true }}">
+    <nav class="side" aria-label="Your cases">
+      <div class="sh"><span>Your cases</span><button class="rb" type="button" aria-label="Hide your cases" aria-expanded="true" onClick="{{collapse}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path><path d="M15 10l-2 2 2 2"></path></svg></button></div>
+      <div class="list">
+        <div class="grp">Today</div>
+        <div class="item"><button class="open" type="button"><span class="t">Child with septic shock: fluid bolus</span><span class="m">19:48 · 1 question</span></button><button class="del" type="button" aria-label="Delete case: Child with septic shock" onClick="{{openDlg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></div>
+        <div class="item"><button class="open" type="button"><span class="t">Insulin infusion, DKA</span><span class="m">04:12 · 1 question</span></button><button class="del" type="button" aria-label="Delete case: Insulin infusion, DKA" onClick="{{openDlg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></div>
+        <div class="grp">Earlier this week</div>
+        <div class="item on"><button class="open" type="button" aria-current="true"><span class="t">Adult anaphylaxis: adrenaline</span><span class="m">Tue 02:14 · 2 questions</span></button><button class="del" type="button" aria-label="Delete case: Adult anaphylaxis" onClick="{{openDlg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></div>
+        <div class="item"><button class="open" type="button"><span class="t">Chest pain: thrombolysis criteria</span><span class="m">Mon 23:05 · 3 questions</span></button><button class="del" type="button" aria-label="Delete case: Chest pain" onClick="{{openDlg}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></button></div>
+      </div>
+      <button class="clear" type="button">Clear all history</button>
+    </nav>
+    </sc-if>
+    <section class="thread" aria-label="Past case, read-only">
+      <div class="scroll">
+        <div class="old" role="status"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg><div><b>This answer came from an older version.</b>Anaphylaxis Management v3.1 has been replaced by v3.2 since Tuesday. Ask again for the current answer.<br><button class="reask" type="button">Ask again in a new case</button></div></div>
+        <div class="q">Adult anaphylaxis: adrenaline dose?</div>
+        <div class="ans">
+          <div class="lead">Adrenaline 0.5 mg IM (0.5 mL of 1 mg/mL) into the anterolateral thigh.</div>
+          <div>Repeat every 5–15 minutes if there is no improvement.</div>
+          <button type="button" class="cite">Anaphylaxis Management (Adult) v3.1 · page 2</button>
+        </div>
+      </div>
+      <div class="ro"><span>Past cases are read-only, so two patients never mix.</span><button type="button">Start a new case</button></div>
+    </section>
+    <section class="viewer" aria-label="Source protocol">
+      <div class="vhead"><span class="doc">Anaphylaxis Management (Adult)</span><span class="chip sup">Replaced: v3.1</span></div>
+      <div class="pagewrap">
+        <article class="paper">
+          <span class="stamp">SUPERSEDED</span>
+          <div class="dh">WCDH-CLIN-014 · Anaphylaxis Management (Adult) · v3.1 · Page 2 of 6</div>
+          <h2>3. Immediate management</h2>
+          <p><span class="mark">Give adrenaline 0.5 mg IM (0.5 mL of 1 mg/mL) into the anterolateral thigh. Repeat every 5–15 minutes as required.</span></p>
+          <div class="foot">SYNTHETIC: NOT FOR CLINICAL USE</div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <sc-if value="{{showDlg}}" hint-placeholder-val="{{ true }}">
+    <div class="scrim">
+      <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+        <h2 id="dtitle">Delete this case?</h2>
+        <p>"Adult anaphylaxis: adrenaline" will be removed from your history. This can't be undone.</p>
+        <div class="keep">The hospital's audit log still keeps a minimal record: the question with patient details removed, which protocol version and page were cited, and when.</div>
+        <div class="acts">
+          <button class="cancel" type="button" onClick="{{closeDlg}}">Cancel</button>
+          <button class="danger" type="button" onClick="{{closeDlg}}">Delete case</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { dlg: true, side: true }; }
+  renderVals() {
+    return {
+      expanded: this.state.side,
+      collapsed: !this.state.side,
+      expand: () => this.setState({ side: true }),
+      collapse: () => this.setState({ side: false, dlg: false }),
+      showDlg: this.state.dlg,
+      openDlg: () => this.setState({ dlg: true }),
+      closeDlg: () => this.setState({ dlg: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
