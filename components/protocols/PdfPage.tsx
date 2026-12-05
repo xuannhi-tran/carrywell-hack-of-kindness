@@ -26,6 +26,7 @@ export default function PdfPage({
   const [width, setWidth] = useState(MAX_WIDTH);
   const [ranges, setRanges] = useState<ItemRange[]>([]);
   const [notFound, setNotFound] = useState(false);
+  const [numPages, setNumPages] = useState<number | null>(null);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -64,19 +65,28 @@ export default function PdfPage({
     <div ref={wrapRef} className="flex w-full justify-center">
       <Document
         file={`/api/protocols/${versionId}/file`}
-        onLoadSuccess={(doc) => onPageCount(doc.numPages)}
+        onLoadSuccess={(doc) => {
+          setNumPages(doc.numPages);
+          onPageCount(doc.numPages);
+        }}
+        onLoadError={() => setNumPages(null)}
         loading={<div className="skeleton h-[800px] w-full max-w-[620px]" aria-label="Loading the protocol page" />}
         error={<p className="text-text-muted">This protocol page couldn&apos;t be loaded.</p>}
       >
-        <Page
-          pageNumber={page}
-          width={width}
-          renderAnnotationLayer={false}
-          onGetTextSuccess={onText}
-          customTextRenderer={renderText}
-          onRenderTextLayerSuccess={scrollToMark}
-          className={`shadow-paper ${notFound ? "ring-4 ring-source-highlight" : ""}`}
-        />
+        {numPages !== null && page >= 1 && page <= numPages ? (
+          <Page
+            pageNumber={page}
+            width={width}
+            renderAnnotationLayer={false}
+            onGetTextSuccess={onText}
+            customTextRenderer={renderText}
+            onRenderTextLayerSuccess={scrollToMark}
+            className={`shadow-paper ${notFound ? "ring-4 ring-source-highlight" : ""}`}
+          />
+        ) : numPages !== null ? (
+          // Never ask pdf.js for a page the file doesn't have: it throws and takes the viewer down.
+          <p role="status" className="text-text-muted">{`Page ${page} isn't in this protocol file. It has ${numPages} pages.`}</p>
+        ) : null}
       </Document>
     </div>
   );
