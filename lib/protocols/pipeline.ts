@@ -213,7 +213,10 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
 
   const body = async (): Promise<RunAskResult> => {
     audit.runId = currentRunId();
-    await ctx.emit({ type: "started", data: { query_id: queryId, session_id: sessionId } });
+    await ctx.emit({
+      type: "started",
+      data: { query_id: queryId, session_id: sessionId, ...(req.clarification ? { clarification: req.clarification } : {}) },
+    });
     // 1. Glossary, memory, rewrite (+ Jev manipulation double-check in parallel).
     const glossary = matchGlossary(scrubbed, await loadGlossary());
     let memory: TurnMemory[] = await loadMemory(sessionId, turnNo, ctx);

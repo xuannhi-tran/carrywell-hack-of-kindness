@@ -179,6 +179,15 @@ describe("runAsk", () => {
     expect(seen.rewrite).toHaveLength(0);
   });
 
+  it("records the chosen meaning on the started event, so the question shows it later", async () => {
+    mock();
+    const r = await ask({ question: "MS dose for pre-eclampsia", clarification: { term: "MS", choice: "magnesium sulfate" } });
+    expect(r.events[0]).toEqual({
+      type: "started",
+      data: { query_id: r.queryId, session_id: r.sessionId, clarification: { term: "MS", choice: "magnesium sulfate" } },
+    });
+  });
+
   it("passes the previous turn's verified sentences into a follow-up", async () => {
     mock();
     const first = await ask({ question: "adult anaphylaxis adrenaline dose?" });

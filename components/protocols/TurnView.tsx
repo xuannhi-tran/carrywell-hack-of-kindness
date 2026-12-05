@@ -51,7 +51,7 @@ export function TurnView({
 
   return (
     <article className="flex flex-col gap-3" aria-label={`Question: ${turn.question}`}>
-      <QuestionBubble text={turn.question} />
+      <QuestionBubble text={turn.label ?? turn.question} />
       {showThinking && (
         <ThinkingPanel live={live} open={turn.thinkingOpen} seconds={turn.thoughtSeconds} stages={turn.stages} thinking={turn.thinking}
           onToggle={() => actions.onToggleThinking(turn.id)} />

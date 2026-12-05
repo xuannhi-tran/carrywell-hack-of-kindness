@@ -15,6 +15,8 @@ export interface TurnSentence {
 export interface Turn {
   id: string; // client_request_id
   question: string;
+  /** What the question bubble shows when it differs from the question sent (a clarified abbreviation). */
+  label?: string;
   queryId?: string;
   sessionId?: string;
   phase: "streaming" | "done" | "error";
@@ -38,6 +40,13 @@ export interface Turn {
   documents?: { version_id: string; title: string; version: string; page_no?: number }[];
   outOfScope?: string;
   fullTables: { chunk_id: string; version_id: string; page_no: number; markdown: string }[];
+}
+
+/** The question as the clinician meant it: the chosen meaning in place of the abbreviation. */
+export function clarifiedQuestion(question: string, c: { term: string; choice: string }): string {
+  const escaped = c.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const term = new RegExp(`\\b${escaped}\\b`, "i");
+  return term.test(question) ? question.replace(term, c.choice) : `${question} (${c.term}: ${c.choice})`;
 }
 
 export function newTurn(id: string, question: string, now: number): Turn {
@@ -64,7 +73,7 @@ export function reduceTurn(t: Turn, seq: number, type: string, data: unknown, no
   const next: Turn = { ...t, lastSeq: seq };
   switch (type) {
     case "started":
-      return { ...next, queryId: d.query_id, sessionId: d.session_id };
+      return { ...next, queryId: d.query_id, sessionId: d.session_id, ...(d.clarification ? { label: clarifiedQuestion(t.question, d.clarification) } : {}) };
     case "stage":
       return { ...next, stages: [...t.stages, data as Turn["stages"][number]] };
     case "thinking":
@@ -173,7 +182,9 @@ export function useAskStream() {
       abortRef.current = controller;
       const id = crypto.randomUUID();
       const sessionId = [...turnsRef.current].reverse().find((t) => t.sessionId)?.sessionId;
-      turnsRef.current = [...turnsRef.current, newTurn(id, question, Date.now())];
+      const turn = newTurn(id, question, Date.now());
+      if (opts.clarification) turn.label = clarifiedQuestion(question, opts.clarification);
+      turnsRef.current = [...turnsRef.current, turn];
       setTurns(turnsRef.current);
       const at = new Date().toISOString();
       if (sessionId) announceCase({ kind: "touch", sessionId, at });
