@@ -1,0 +1,177 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Source of truth: .claude/design/tokens.css. Keep the two in sync. */
+
+/* Dark mode follows next-themes' data-theme attribute on <html>. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* Brand + surfaces */
+  --color-brand: #0e7490;
+  --color-brand-strong: #0e5a6e;
+  --color-on-brand: #ffffff;
+  --color-top-bar: #0e7490;
+  --color-bg-app: #eef6f7;
+  --color-bg-surface: #ffffff;
+  --color-bg-viewer: #dce9ec;
+  --color-bg-subtle: #f3fafb;
+  --color-question: #d5ebef;
+
+  /* Text */
+  --color-text: #12343b;
+  --color-text-secondary: #3a5a63;
+  --color-text-muted: #4a6670;
+  --color-text-thinking: #5b7278;
+  --color-paper-ink: #1d2b30;
+
+  /* Lines */
+  --color-border: #cfe3e7;
+  --color-border-strong: #9fcad3;
+
+  /* Meaning */
+  --color-source-highlight: #fde68a;
+  --color-status-current-bg: #dcfce7;
+  --color-status-current-text: #166534;
+  --color-status-review-bg: #fef3c7;
+  --color-status-review-text: #92400e;
+  --color-warning-bg: #fff7e6;
+  --color-warning-border: #e9b460;
+  --color-warning-icon: #b45309;
+  --color-warning-text: #6b3a00;
+  --color-high-alert-bg: #fee4e2;
+  --color-high-alert-text: #912018;
+  --color-danger: #b42318;
+  --color-synthetic-stamp: #8a4b00;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-dialog: 14px;
+
+  /* Shadows */
+  --shadow-paper: 0 1px 2px rgba(18, 52, 59, 0.12), 0 8px 24px rgba(18, 52, 59, 0.1);
+  --shadow-dialog: 0 20px 50px rgba(18, 52, 59, 0.3);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Fonts come from next/font variables set on <html> in app/layout.tsx. */
+@theme inline {
+  --font-ui: var(--font-atkinson), "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-document: var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-ui);
+
+  /* shadcn/ui semantic names, mapped onto the Carrywell tokens.
+     (--color-border is already a Carrywell token, so it is not remapped.) */
+  --color-background: var(--color-bg-app);
+  --color-foreground: var(--color-text);
+  --color-card: var(--color-bg-surface);
+  --color-card-foreground: var(--color-text);
+  --color-popover: var(--color-bg-surface);
+  --color-popover-foreground: var(--color-text);
+  --color-primary: var(--color-brand);
+  --color-primary-foreground: var(--color-on-brand);
+  --color-secondary: var(--color-bg-subtle);
+  --color-secondary-foreground: var(--color-text);
+  --color-muted: var(--color-bg-subtle);
+  --color-muted-foreground: var(--color-text-muted);
+  --color-accent: var(--color-question);
+  --color-accent-foreground: var(--color-text);
+  --color-destructive: var(--color-danger);
+  --color-input: var(--color-border-strong);
+  --color-ring: var(--color-brand);
+}
+
+/* Dark theme: deep teal-slate, never pure black. */
+[data-theme="dark"] {
+  --color-brand: #22a3c3;
+  --color-on-brand: #06222a;
+  --color-brand-strong: #7dd3e6;
+  --color-top-bar: #0e4f61;
+  --color-bg-app: #0f2328;
+  --color-bg-surface: #16303a;
+  --color-bg-viewer: #0b1c21;
+  --color-bg-subtle: #1c3a45;
+  --color-question: #1f4a57;
+  --color-text: #e6f1f3;
+  --color-text-secondary: #bfd3d8;
+  --color-text-muted: #a7c0c6;
+  --color-text-thinking: #9db5bb;
+  --color-border: #2a4c57;
+  --color-border-strong: #3b6573;
+  --color-status-current-bg: #12351f;
+  --color-status-current-text: #86efac;
+  --color-status-review-bg: #3a2c0e;
+  --color-status-review-text: #fcd34d;
+  --color-warning-bg: #2e2410;
+  --color-warning-border: #b7791f;
+  --color-warning-text: #fcd9a0;
+  --color-high-alert-bg: #3b1512;
+  --color-high-alert-text: #fca5a5;
+  /* Source highlight stays #FDE68A: it only ever sits on the (light) protocol page. */
+}
+
+/* The protocol page stays paper-white in dark mode, dimmed instead of inverted. */
+[data-theme="dark"] .paper,
+[data-theme="dark"] .react-pdf__Page {
+  filter: brightness(0.86);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: var(--font-ui);
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Skeleton shimmer: shown only for waits over 300 ms; still in reduced motion. */
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #e3eef0 0%, #f1f7f8 40%, #e3eef0 80%);
+  background-size: 300% 100%;
+  animation: cw-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes cw-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+    background: #e3eef0;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+/* Focus: always visible. */
+:focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.on-brand :focus-visible {
+  outline-color: var(--color-source-highlight);
+}
