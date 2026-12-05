@@ -1,6 +1,15 @@
 // Exact UI strings from .claude/docs/03-UX-UI-Design.md §7 (copy deck). Change them there first.
 export const COPY = {
   emptyHeading: "Ask about this hospital's protocols",
+  /** Suggested questions on an empty case: one per demo moment the corpus supports. */
+  suggestedQuestions: [
+    "Adult anaphylaxis: adrenaline dose?",
+    "Insulin infusion for an 18 kg child in DKA?",
+    "Fluid bolus for a child in septic shock?",
+    "MS dose for pre-eclampsia?",
+  ],
+  suggestedLabel: "Suggested questions",
+  quickOpenHint: "Open a protocol by name:",
   emptyBody: (n: number) =>
     n === 0
       ? "No protocols are loaded yet. Once they are, answers come only from Wattle Creek's current protocols, with the exact source page beside each one."
