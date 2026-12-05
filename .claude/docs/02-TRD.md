@@ -24,7 +24,7 @@ Authoritative detail: `docs/superpowers/specs/2026-12-05-protocol-rag-pipeline-d
 | LLM | OpenAI Responses API: `gpt-5`, `gpt-5-mini` | `openai` npm SDK |
 | Embeddings | OpenAI `text-embedding-3-large`, `dimensions: 1536` | |
 | Decision model | TypeSafe Jev, pinned `jev-1.14.0`, `POST https://api.typesafe.ai/v1/systemone` | Only non-OpenAI AI |
-| Tracing and evals | LangSmith (APAC region), `langsmith` npm | `wrapOpenAI`, `traceable`, `evaluate` |
+| Tracing and evals | LangSmith (US region for the hackathon; APAC before real use), `langsmith` npm | `wrapOpenAI`, `traceable`, `evaluate` |
 | Auth (demo) | Passcode → signed cookie via `jose` | One demo user |
 | PDF text / render (ingest) | pdfjs-dist, @napi-rs/canvas | Node scripts |
 | Corpus PDFs | Playwright `page.pdf()` from an HTML template | |
@@ -123,7 +123,7 @@ Prompts live in `config/prompts/*.md`. Every query row and trace records `config
 | SEC-6 | Ingest injection scan, hidden-text check and quarantine. Nonce-delimited data blocks in prompts |
 | SEC-7 | Answer model has no tools. Chunk-id allow-list on citations |
 | SEC-8 | Storage bucket private. File access only via the server route |
-| SEC-9 | Data stays in Australian regions (Vercel `syd1`, Supabase Sydney, LangSmith APAC) |
+| SEC-9 | Data stays in Australian regions (Vercel `syd1`, Supabase Sydney). LangSmith runs in the US region for the hackathon *(hackathon: US region, 5 Dec — traces hold only scrubbed questions and synthetic text; APAC before real use)* |
 | SEC-10 | OpenAI project spend cap set |
 
 ## 7. Observability requirements

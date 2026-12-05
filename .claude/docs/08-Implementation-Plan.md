@@ -30,7 +30,7 @@
 - Copy strings exactly as in 03-UX-UI-Design §7. One word for a conversation: "case".
 - Accessibility: contrast ≥ 4.5:1 in both themes, targets ≥ 44 px, visible focus, `prefers-reduced-motion` respected.
 - Every PDF page footer reads `SYNTHETIC: NOT FOR CLINICAL USE`.
-- Data regions: Vercel `syd1`, Supabase Sydney, LangSmith APAC.
+- Data regions: Vercel `syd1`, Supabase Sydney, LangSmith APAC. *(hackathon: US region, 5 Dec — traces hold only scrubbed questions and synthetic text; APAC before real use)*
 - Commits: Conventional Commits. Tests run with `npm test` (unit) and `npm run test:int` (Docker Postgres).
 
 ## Review Focus
