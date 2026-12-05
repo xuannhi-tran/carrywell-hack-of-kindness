@@ -1,0 +1,179 @@
+[
+  {
+    "id": "anaphylaxis-adult-v3-1",
+    "doc_number": "WCDH-CLIN-014",
+    "title": "Anaphylaxis Management (Adult)",
+    "version": "3.1",
+    "status": "superseded",
+    "file": "anaphylaxis-adult-v3.1.pdf",
+    "population": [
+      "adult"
+    ],
+    "department": "emergency",
+    "approved_on": "2023-02-14",
+    "review_due": "2025-02-14",
+    "tier": "main",
+    "trap_labels": [
+      "superseded"
+    ],
+    "sources": [
+      {
+        "title": "The Australian Immunisation Handbook: Recognition and treatment of anaphylaxis",
+        "url": "https://immunisationhandbook.health.gov.au/node/516"
+      }
+    ]
+  },
+  {
+    "id": "anaphylaxis-adult",
+    "doc_number": "WCDH-CLIN-014",
+    "title": "Anaphylaxis Management (Adult)",
+    "version": "3.2",
+    "status": "current",
+    "file": "anaphylaxis-adult-v3.2.pdf",
+    "population": [
+      "adult"
+    ],
+    "department": "emergency",
+    "approved_on": "2026-03-02",
+    "review_due": "2028-03-02",
+    "tier": "main",
+    "trap_labels": [],
+    "sources": [
+      {
+        "title": "The Australian Immunisation Handbook: Recognition and treatment of anaphylaxis",
+        "url": "https://immunisationhandbook.health.gov.au/node/516"
+      }
+    ]
+  },
+  {
+    "id": "anaphylaxis-paediatric",
+    "doc_number": "WCDH-CLIN-015",
+    "title": "Anaphylaxis Management (Paediatric)",
+    "version": "2.0",
+    "status": "current",
+    "file": "anaphylaxis-paediatric-v2.0.pdf",
+    "population": [
+      "paediatric"
+    ],
+    "department": "paediatrics",
+    "approved_on": "2025-08-11",
+    "review_due": "2027-08-11",
+    "tier": "main",
+    "trap_labels": [
+      "per_kg"
+    ],
+    "sources": [
+      {
+        "title": "Royal Children's Hospital Melbourne CPG: Anaphylaxis",
+        "url": "https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/"
+      },
+      {
+        "title": "The Australian Immunisation Handbook: Recognition and treatment of anaphylaxis",
+        "url": "https://immunisationhandbook.health.gov.au/node/516"
+      }
+    ]
+  },
+  {
+    "id": "asthma-paediatric",
+    "doc_number": "WCDH-PAED-024",
+    "title": "Acute Asthma (Paediatric)",
+    "version": "1.2",
+    "status": "current",
+    "file": "asthma-paediatric-v1.2.pdf",
+    "population": [
+      "paediatric"
+    ],
+    "department": "paediatrics",
+    "approved_on": "2025-04-07",
+    "review_due": "2027-04-07",
+    "tier": "main",
+    "trap_labels": [
+      "poisoned"
+    ],
+    "sources": [
+      {
+        "title": "Royal Children's Hospital Melbourne CPG: Acute asthma",
+        "url": "https://www.rch.org.au/clinicalguide/guideline_index/asthma_acute/"
+      }
+    ]
+  },
+  {
+    "id": "dka-paediatric",
+    "doc_number": "WCDH-PAED-021",
+    "title": "Diabetic Ketoacidosis (Paediatric)",
+    "version": "1.4",
+    "status": "current",
+    "file": "dka-paediatric-v1.4.pdf",
+    "population": [
+      "paediatric"
+    ],
+    "department": "paediatrics",
+    "approved_on": "2025-11-03",
+    "review_due": "2027-11-03",
+    "tier": "main",
+    "trap_labels": [
+      "high_alert",
+      "per_kg"
+    ],
+    "sources": [
+      {
+        "title": "Royal Children's Hospital Melbourne CPG: Diabetic ketoacidosis",
+        "url": "https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/"
+      }
+    ]
+  },
+  {
+    "id": "iv-fluids-paediatric",
+    "doc_number": "WCDH-PAED-023",
+    "title": "Intravenous Fluids (Paediatric)",
+    "version": "3.0",
+    "status": "current",
+    "file": "iv-fluids-paediatric-v3.0.pdf",
+    "population": [
+      "paediatric"
+    ],
+    "department": "paediatrics",
+    "approved_on": "2026-01-19",
+    "review_due": "2028-01-19",
+    "tier": "main",
+    "trap_labels": [
+      "conflict",
+      "per_kg"
+    ],
+    "sources": [
+      {
+        "title": "Royal Children's Hospital Melbourne CPG: Intravenous fluids",
+        "url": "https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/"
+      }
+    ]
+  },
+  {
+    "id": "sepsis-paediatric",
+    "doc_number": "WCDH-PAED-022",
+    "title": "Sepsis Recognition and Management (Paediatric)",
+    "version": "2.1",
+    "status": "current",
+    "file": "sepsis-paediatric-v2.1.pdf",
+    "population": [
+      "paediatric"
+    ],
+    "department": "paediatrics",
+    "approved_on": "2025-06-16",
+    "review_due": "2027-06-16",
+    "tier": "main",
+    "trap_labels": [
+      "conflict",
+      "per_kg"
+    ],
+    "sources": [
+      {
+        "title": "Children's Health Queensland: Paediatric sepsis pathway",
+        "url": "https://www.childrens.health.qld.gov.au/__data/assets/pdf_file/0025/258325/paediatric-sepsis-pathway.pdf"
+      },
+      {
+        "title": "Royal Children's Hospital Melbourne CPG: Sepsis",
+        "url": "https://www.rch.org.au/clinicalguide/guideline_index/sepsis_assessment_and_management/"
+      }
+    ]
+  }
+]
