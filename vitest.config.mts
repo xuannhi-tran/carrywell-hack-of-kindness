@@ -31,6 +31,8 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           environment: "node",
+          globalSetup: ["tests/integration/global-setup.ts"],
+          env: { DATABASE_URL: "postgres://postgres:postgres@localhost:54329/carrywell_test" },
           fileParallelism: false,
           testTimeout: 30_000,
         },

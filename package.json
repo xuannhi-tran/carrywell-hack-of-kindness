@@ -14,13 +14,13 @@
     "db:up": "docker compose up -d db",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx scripts/seed.ts",
-    "corpus:check": "tsx scripts/corpus/check-facts.ts",
-    "corpus:generate": "tsx scripts/corpus/generate.ts",
-    "corpus:render": "tsx scripts/corpus/render.ts",
-    "ingest": "tsx scripts/ingest.ts",
-    "eval": "tsx scripts/eval.ts",
-    "warm": "tsx scripts/warm-examples.ts"
+    "db:seed": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/seed.ts",
+    "corpus:check": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/corpus/check-facts.ts",
+    "corpus:generate": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/corpus/generate.ts",
+    "corpus:render": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/corpus/render.ts",
+    "ingest": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/ingest.ts",
+    "eval": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval.ts",
+    "warm": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/warm-examples.ts"
   },
   "dependencies": {
     "@microsoft/fetch-event-source": "^2.0.1",
