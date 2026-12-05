@@ -1,7 +1,8 @@
 import { http, HttpResponse, delay } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { matchGlossary, readGlossaryFile } from "@/lib/protocols/glossary";
+import { matchGlossary } from "@/lib/protocols/glossary";
+import { readGlossaryFile } from "@/lib/protocols/glossaryFile";
 import { rewrite } from "@/lib/protocols/rewrite";
 import { RESPONSES_URL, responsesBody, testCtx } from "../helpers/openai";
 

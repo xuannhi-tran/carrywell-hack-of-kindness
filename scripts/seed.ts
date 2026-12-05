@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { sql as dsql } from "drizzle-orm";
 import { db, sql } from "@/lib/db/client";
 import { corpusState, DEMO_USER_NAME, glossary } from "@/lib/db/schema";
-import { readGlossaryFile } from "@/lib/protocols/glossary";
+import { readGlossaryFile } from "@/lib/protocols/glossaryFile";
 
 export async function seed(): Promise<void> {
   await db.transaction(async (tx) => {

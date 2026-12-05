@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchGlossary, readGlossaryFile } from "@/lib/protocols/glossary";
+import { matchGlossary } from "@/lib/protocols/glossary";
+import { readGlossaryFile } from "@/lib/protocols/glossaryFile";
 
 const entries = readGlossaryFile();
 
