@@ -339,7 +339,7 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
         ),
       );
     } catch (err) {
-      log.warn("answer_failed", { query_id: queryId, reason: err instanceof Error ? err.name : "unknown" });
+      log.warn("answer_failed", { query_id: queryId, reason: err instanceof Error ? `${err.name}: ${err.message}` : "unknown" });
       await ctx.emit({ type: "fallback", data: { passages: ranked.map((r) => toPassage(r.chunk)), reason: "answer_failed" } });
       return finish("fallback");
     }
