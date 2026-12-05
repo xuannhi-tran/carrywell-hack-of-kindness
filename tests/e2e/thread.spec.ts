@@ -50,6 +50,20 @@ test("a dangerous abbreviation asks first, and a choice re-asks with it", async 
   expect(posted[1]).toMatchObject({ question: "MS dose for pre-eclampsia", clarification: { term: "MS", choice: "magnesium sulfate" } });
 });
 
+test("a clarification choice shows in the new question and can't be sent twice", async ({ page }) => {
+  const posted = await serve(page, fx.clarify, 800);
+  await ask(page, "MS dose for pre-eclampsia");
+  const choice = page.getByRole("button", { name: /magnesium sulfate/ });
+  await choice.click();
+  await choice.click({ force: true });
+  await page.getByRole("button", { name: /morphine sulfate/ }).click({ force: true });
+  await expect(page.getByText("magnesium sulfate dose for pre-eclampsia", { exact: true })).toBeVisible();
+  await expect(choice).toBeDisabled();
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(500);
+  expect(posted.length).toBe(2);
+});
+
 test("no protocol covers it", async ({ page }) => {
   await serve(page, fx.noMatch);
   await ask(page, "hyperbaric oxygen referral");

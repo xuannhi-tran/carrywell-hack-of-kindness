@@ -127,7 +127,7 @@ Built for the MLAI Hacks of Kindness challenge "Nothing stays with the doctor" (
 - **Safety:** zero computed doses, zero superseded-dose leaks, and no unverified sentence ever shown.
 - **Privacy:**
   - only scrubbed questions are stored or sent anywhere;
-  - data in Australia (Vercel Sydney functions, Supabase Sydney, LangSmith APAC);
+  - data in Australia (Vercel Sydney functions, Supabase Sydney; LangSmith US for the hackathon, APAC before real use);
   - no raw question in any log.
 - **Performance:** first verified sentence p50 ≤ 5 s; completion p50 ≤ 12 s.
 - **Accessibility:** WCAG 2.2 AA intent. Contrast ≥ 4.5:1, targets ≥ 44 px, full keyboard use, visible focus, reduced motion respected, status messages announced.

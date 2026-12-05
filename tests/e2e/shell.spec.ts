@@ -5,10 +5,16 @@ test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
 
-test("the top bar shows the hospital name and the New case button", async ({ page }) => {
+test("the top bar shows the hospital name; New case sits under Your cases", async ({ page }) => {
   const bar = page.getByRole("banner");
   await expect(bar.getByText("Wattle Creek District Hospital")).toBeVisible();
-  await expect(bar.getByRole("button", { name: "New case" })).toBeVisible();
+  await expect(bar.getByRole("button", { name: "New case" })).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "Your cases" });
+  await expect(nav.getByRole("button", { name: "New case" })).toBeVisible();
+  // Folded to the rail, New case is still one click away.
+  await page.getByRole("button", { name: "Hide your cases" }).click();
+  await expect(page.getByRole("navigation", { name: "Your cases" }).getByRole("button", { name: "New case" })).toBeVisible();
+  await page.getByRole("button", { name: "Show your cases" }).click();
 });
 
 test("Dark is remembered across reloads and applied before first paint", async ({ page }) => {

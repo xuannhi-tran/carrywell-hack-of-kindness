@@ -1,0 +1,56 @@
+id: anaphylaxis-adult-v3-1
+doc_number: WCDH-CLIN-014
+title: Anaphylaxis Management (Adult)
+version: "3.1"
+approved_on: 2023-02-14
+review_due: 2025-02-14
+population: [adult]
+department: emergency
+tier: main
+sources:
+  - title: "The Australian Immunisation Handbook: Recognition and treatment of anaphylaxis"
+    url: https://immunisationhandbook.health.gov.au/node/516
+superseded_by: anaphylaxis-adult
+trap_labels: [superseded]
+facts:
+  - key: adrenaline_im_dose
+    statement: Give adrenaline 1:1000 (1 mg/mL) by deep intramuscular injection into the anterolateral thigh at 0.01 mg/kg.
+    quantities: ["0.01 mg/kg"]
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Adrenaline dosage
+  - key: adrenaline_adult_volume
+    statement: For adults, the dose is 0.3 mg (0.3 mL of 1:1000 adrenaline).
+    quantities: ["0.3 mg", "0.3 mL"]
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Adrenaline dosage table
+    superseded_value: true
+  - key: adrenaline_repeat
+    statement: If there is no improvement within 5 minutes, repeat adrenaline every 5 minutes until the patient improves.
+    quantities: ["5 minutes"]
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Managing anaphylaxis
+  - key: no_iv_1_1000
+    statement: Do not give adrenaline 1:1000 intravenously.
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Adrenaline dosage
+  - key: positioning
+    statement: If the patient is conscious, lie them supine in a head-down and feet-up position (unless this causes breathing difficulties); if unconscious, lie them on their left side.
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Managing anaphylaxis
+  - key: antihistamines_not_first_line
+    statement: Antihistamines and hydrocortisone are not recommended for the emergency management of anaphylaxis.
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Managing anaphylaxis
+
+  - key: call_for_help
+    statement: Call for assistance and never leave the patient alone; give high-flow oxygen by facemask if available.
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Managing anaphylaxis
+  - key: cpr
+    statement: If breathing is absent, start basic life support or CPR as per the Australian Resuscitation Council guideline.
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Managing anaphylaxis
+  - key: transfer
+    statement: Transfer all cases to hospital for further observation and treatment, and document the time and dose of each adrenaline dose given.
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Managing anaphylaxis

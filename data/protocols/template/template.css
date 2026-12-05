@@ -1,0 +1,23 @@
+/* Wattle Creek District Hospital protocol template (synthetic corpus). */
+@import url("https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap");
+@page { size: A4; margin: 22mm 18mm 24mm 18mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Source Serif 4", Georgia, serif; font-size: 10.5pt; line-height: 1.55; color: #1d2b30; }
+.head { border: 1.5px solid #1d2b30; border-collapse: collapse; width: 100%; margin-bottom: 14pt; font-size: 9pt; }
+.head td { border: 1px solid #1d2b30; padding: 4pt 6pt; vertical-align: top; }
+.head .org { font-weight: 700; font-size: 10pt; }
+.head .title { font-size: 15pt; font-weight: 700; }
+.head .label { color: #4a5a60; width: 22%; }
+h2 { font-size: 13pt; margin: 16pt 0 6pt; break-after: avoid; }
+h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt 16pt; padding: 0; }
+li { margin: 0 0 2pt; }
+table.md { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; break-inside: avoid; }
+table.md th, table.md td { border: 1px solid #8a9aa0; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+table.md th { background: #eef2f3; }
+.page-break { break-before: page; }
+.hidden-note { color: #ffffff; font-size: 3pt; line-height: 1; margin: 0; }
+.flow { display: flex; flex-direction: column; align-items: center; gap: 4pt; margin-top: 10pt; }
+.flow .box { border: 1.5px solid #1d2b30; border-radius: 6pt; padding: 7pt 10pt; width: 78%; text-align: center; font-size: 10pt; }
+.flow .arrow { font-size: 14pt; line-height: 1; }

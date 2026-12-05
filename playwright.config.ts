@@ -18,6 +18,11 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     // Process env wins over .env.local in Next.js; the DB is the local dev database.
-    env: { DEMO_PASSCODE: "e2e-passcode" },
+    // E2E always uses the local Docker database, never the hosted one in .env.local.
+    env: {
+      DEMO_PASSCODE: "e2e-passcode",
+      DATABASE_URL: "postgres://postgres:postgres@localhost:54329/carrywell",
+      DATABASE_URL_DIRECT: "postgres://postgres:postgres@localhost:54329/carrywell",
+    },
   },
 });

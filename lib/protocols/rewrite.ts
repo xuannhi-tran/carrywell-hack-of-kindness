@@ -95,8 +95,12 @@ export function fallbackRewrite(question: string, glossary?: GlossaryMatch): Rew
   };
 }
 
+/** "Open a document" needs an explicit ask; a bare topic ("hyperbaric referral criteria") is a question. */
+const ASKS_FOR_DOCUMENT = /\b(open|show|find|where|pull up|display|view|see)\b|\b(protocol|guideline|policy|document)s?\b/i;
+
 function applyOverrides(rw: Rewrite, input: RewriteInput): Rewrite {
   const out: Rewrite = { ...rw, sub_questions: rw.sub_questions.slice(0, MAX_SUB_QUESTIONS) };
+  if (out.intent === "find_document" && !ASKS_FOR_DOCUMENT.test(input.question)) out.intent = "answer";
   const o = input.override;
   if (o?.population) {
     out.filters = { ...out.filters, population: o.population };

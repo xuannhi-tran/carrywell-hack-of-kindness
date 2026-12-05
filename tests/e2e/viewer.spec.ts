@@ -74,3 +74,19 @@ test("a citation from a flowchart is labelled as such", async ({ page }) => {
   await box.press("Enter");
   await expect(page.getByRole("button", { name: /page 3.*From a flowchart: check the diagram/ })).toBeVisible();
 });
+
+test("a citation to a page the file doesn't have shows a message, not a crash", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await routes(page, sse([
+    ["started", { query_id: V, session_id: V }],
+    ["sentence", { text: "Commence at 0.5–1 mL/kg/hour.", citations: [cite(9, "Commence at 0.5–1 mL/kg/hour")] }],
+    ["done", { query_id: V, status: "answered" }],
+  ]));
+  const box = page.getByRole("textbox", { name: "Question" });
+  await box.fill("DKA fluids");
+  await box.press("Enter");
+  const viewer = page.getByRole("region", { name: "Source protocol" });
+  await expect(viewer.getByText("Page 9 isn't in this protocol file. It has 4 pages.")).toBeVisible({ timeout: 15_000 });
+  expect(errors).toEqual([]);
+});

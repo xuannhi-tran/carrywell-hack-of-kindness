@@ -1,0 +1,38 @@
+id: iv-fluids-paediatric
+doc_number: WCDH-PAED-023
+title: Intravenous Fluids (Paediatric)
+version: "3.0"
+approved_on: 2026-01-19
+review_due: 2028-01-19
+population: [paediatric]
+department: paediatrics
+tier: main
+sources:
+  - title: "Royal Children's Hospital Melbourne CPG: Intravenous fluids"
+    url: https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/
+trap_labels: [conflict, per_kg]
+facts:
+  - key: shock_bolus
+    statement: In children with shock, give an IV bolus of 20 mL/kg sodium chloride 0.9% (the upper end of the 10-20 mL/kg range) as fast as possible, and reassess whether additional IV fluid is required.
+    quantities: ["20 mL/kg", "10-20 mL/kg", "0.9%"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/
+    source_section: Shock
+  - key: senior_review
+    statement: In children, involve a senior clinician once 20 mL/kg or more has been given in fluid boluses.
+    quantities: ["20 mL/kg"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/
+    source_section: Shock
+  - key: inotropes
+    statement: In children, consider inotropes once 40 mL/kg or more has been given in fluid boluses.
+    quantities: ["40 mL/kg"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/
+    source_section: Shock
+  - key: maintenance_potassium
+    statement: Maintenance fluid may contain potassium chloride 20 mmol/L once electrolytes and renal function are known.
+    quantities: ["20 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/
+    source_section: Potassium in maintenance fluids
+  - key: restriction
+    statement: Use 2/3 maintenance rates for most unwell children.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/
+    source_section: Fluid restriction

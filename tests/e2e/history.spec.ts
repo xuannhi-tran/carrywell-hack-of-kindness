@@ -31,7 +31,27 @@ test.beforeAll(async ({ browser }) => {
   const answer = { sentences: [{ text: "Give adrenaline 0.5 mg IM.", citations: [{ chunk_id: "c1", version_id: old.id, title: "Anaphylaxis Management (Adult)", version: "3.1", page_no: 1, quote: "Give adrenaline 0.5 mg IM" }] }] };
   await sql`
     insert into queries (session_id, turn_no, client_request_id, status, scrubbed_question, answer, version_ids, config_version)
-    values (${s.id}, 1, ${crypto.randomUUID()}, 'answered', 'Adult anaphylaxis: adrenaline dose?', ${JSON.stringify(answer)}::text::jsonb, ${[old.id]}::uuid[], 'v1')`;
+    values (${s.id}, 1, ${crypto.randomUUID()}, 'answered', 'Adult anaphylaxis: adrenaline dose?', ${JSON.stringify(answer)}::jsonb, ${[old.id]}::uuid[], 'v1')`;
+  const [q1] = await sql<{ id: string }[]>`select id from queries where session_id = ${s.id} and turn_no = 1`;
+  const [q2] = await sql<{ id: string }[]>`
+    insert into queries (session_id, turn_no, client_request_id, status, scrubbed_question, config_version)
+    values (${s.id}, 2, ${crypto.randomUUID()}, 'no_match', 'hyperbaric oxygen referral criteria', 'v1') returning id`;
+  const events = (qid: string, list: [string, unknown, string][]) =>
+    Promise.all(list.map(([type, data, at], i) => sql`
+      insert into query_events (query_id, seq, type, payload, created_at)
+      values (${qid}, ${i + 1}, ${type}, ${JSON.stringify(data)}::text::jsonb, ${at}::timestamptz)`));
+  await events(q1.id, [
+    ["started", { query_id: q1.id, session_id: s.id }, "2026-12-05T03:00:00Z"],
+    ["stage", { name: "rewrite", ms: 400, summary: "Read as: Adult anaphylaxis: adrenaline dose" }, "2026-12-05T03:00:01Z"],
+    ["thinking", { delta: "Section 3 gives the IM dose." }, "2026-12-05T03:00:03Z"],
+    ["sentence", answer.sentences[0], "2026-12-05T03:00:06Z"],
+    ["done", { query_id: q1.id, status: "answered" }, "2026-12-05T03:00:07Z"],
+  ]);
+  await events(q2.id, [
+    ["started", { query_id: q2.id, session_id: s.id }, "2026-12-05T03:01:00Z"],
+    ["no_match", { closest: [{ version_id: old.id, title: "Anaphylaxis Management (Adult)", version: "3.1" }] }, "2026-12-05T03:01:04Z"],
+    ["done", { query_id: q2.id, status: "no_match" }, "2026-12-05T03:01:05Z"],
+  ]);
 });
 
 test.afterAll(async () => {
@@ -58,6 +78,16 @@ test("a superseded source shows the banner and the old version in the viewer", a
   await page.goto(`/cases/${caseId}`);
   await expect(page.getByText(/This answer came from an older version\. Anaphylaxis Management \(Adult\) v3\.1 has been replaced by v3\.2/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Source protocol" }).getByText("Replaced: v3.1")).toBeVisible();
+});
+
+test("a reopened case shows how each answer was found, and turns without an answer", async ({ page }) => {
+  await page.goto(`/cases/${caseId}`);
+  const chip = page.getByRole("button", { name: /Thought for 7 s/ });
+  await expect(chip).toBeVisible();
+  await chip.click();
+  await expect(page.getByText("Section 3 gives the IM dose.")).toBeVisible();
+  await expect(page.getByText("Read as: Adult anaphylaxis: adrenaline dose")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No Wattle Creek protocol covers this." })).toBeVisible();
 });
 
 test("Ask again opens a new case with the question filled in", async ({ page }) => {

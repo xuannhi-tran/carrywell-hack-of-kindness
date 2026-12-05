@@ -1,0 +1,14 @@
+# Never upload local secrets, caches or test output to Vercel.
+.env
+.env.*
+!.env.example
+.superpowers
+.cache
+.storage
+.next
+node_modules
+test-results
+playwright-report
+coverage
+.github/copilot-instructions.md
+.claude/memory

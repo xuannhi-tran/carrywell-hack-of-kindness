@@ -1,5 +1,4 @@
 import { BrandMark } from "./BrandMark";
-import { NewCaseButton } from "./NewCaseButton";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 export function TopBar({ hospitalName, userName }: { hospitalName: string; userName: string }) {
@@ -30,7 +29,6 @@ export function TopBar({ hospitalName, userName }: { hospitalName: string; userN
         {userName}
       </span>
       <ThemeSwitch />
-      <NewCaseButton />
     </header>
   );
 }

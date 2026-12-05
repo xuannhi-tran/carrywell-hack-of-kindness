@@ -71,6 +71,18 @@ describe("rewrite", () => {
     expect(rw.intent).toBe("manipulation");
   });
 
+  it("treats a bare topic as a question, not a request to open a document", async () => {
+    replyWith(modelOutput({ intent: "find_document" }));
+    const q = "hyperbaric oxygen referral criteria";
+    expect((await rewrite({ question: q, memory: [], glossary: g(q) }, testCtx())).intent).toBe("answer");
+  });
+
+  it("keeps find_document when the doctor asks to open a protocol", async () => {
+    replyWith(modelOutput({ intent: "find_document" }));
+    const q = "show me the sepsis protocol";
+    expect((await rewrite({ question: q, memory: [], glossary: g(q) }, testCtx())).intent).toBe("find_document");
+  });
+
   it("forces the overridden population into filters and interpretation", async () => {
     replyWith(modelOutput());
     const q = "adrenaline dose anaphylaxis";

@@ -2,6 +2,7 @@
 
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useCallback, useRef, useState } from "react";
+import { TITLE_MAX, announceCase } from "@/lib/cases/optimistic";
 import type { Citation, Clarification, DoneStatus, Interpretation, Override, Passage, Population } from "@/lib/protocols/types";
 
 // Client state for one case: each question is a turn built from the SSE events (spec §9).
@@ -14,6 +15,8 @@ export interface TurnSentence {
 export interface Turn {
   id: string; // client_request_id
   question: string;
+  /** What the question bubble shows when it differs from the question sent (a clarified abbreviation). */
+  label?: string;
   queryId?: string;
   sessionId?: string;
   phase: "streaming" | "done" | "error";
@@ -37,6 +40,13 @@ export interface Turn {
   documents?: { version_id: string; title: string; version: string; page_no?: number }[];
   outOfScope?: string;
   fullTables: { chunk_id: string; version_id: string; page_no: number; markdown: string }[];
+}
+
+/** The question as the clinician meant it: the chosen meaning in place of the abbreviation. */
+export function clarifiedQuestion(question: string, c: { term: string; choice: string }): string {
+  const escaped = c.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const term = new RegExp(`\\b${escaped}\\b`, "i");
+  return term.test(question) ? question.replace(term, c.choice) : `${question} (${c.term}: ${c.choice})`;
 }
 
 export function newTurn(id: string, question: string, now: number): Turn {
@@ -63,7 +73,7 @@ export function reduceTurn(t: Turn, seq: number, type: string, data: unknown, no
   const next: Turn = { ...t, lastSeq: seq };
   switch (type) {
     case "started":
-      return { ...next, queryId: d.query_id, sessionId: d.session_id };
+      return { ...next, queryId: d.query_id, sessionId: d.session_id, ...(d.clarification ? { label: clarifiedQuestion(t.question, d.clarification) } : {}) };
     case "stage":
       return { ...next, stages: [...t.stages, data as Turn["stages"][number]] };
     case "thinking":
@@ -152,6 +162,7 @@ export function useAskStream() {
           const seq = Number(ev.id);
           const data = ev.data ? (JSON.parse(ev.data) as unknown) : {};
           update(id, (t) => reduceTurn(t, seq, ev.event, data, Date.now()));
+          if (ev.event === "started") announceCase({ kind: "resolve", tempId: id, sessionId: (data as { session_id: string }).session_id });
         },
         onclose() {
           throw new StreamClosed();
@@ -171,8 +182,13 @@ export function useAskStream() {
       abortRef.current = controller;
       const id = crypto.randomUUID();
       const sessionId = [...turnsRef.current].reverse().find((t) => t.sessionId)?.sessionId;
-      turnsRef.current = [...turnsRef.current, newTurn(id, question, Date.now())];
+      const turn = newTurn(id, question, Date.now());
+      if (opts.clarification) turn.label = clarifiedQuestion(question, opts.clarification);
+      turnsRef.current = [...turnsRef.current, turn];
       setTurns(turnsRef.current);
+      const at = new Date().toISOString();
+      if (sessionId) announceCase({ kind: "touch", sessionId, at });
+      else announceCase({ kind: "add", tempId: id, title: question.slice(0, TITLE_MAX), at });
 
       const body = JSON.stringify({
         client_request_id: id,
@@ -197,6 +213,7 @@ export function useAskStream() {
         } catch (err) {
           if (controller.signal.aborted) return;
           if (err instanceof FatalStreamError) {
+            if (!current(id)?.sessionId) announceCase({ kind: "remove", tempId: id });
             update(id, (t) => ({ ...t, phase: "error", error: err.message, thinkingOpen: false }));
             return;
           }

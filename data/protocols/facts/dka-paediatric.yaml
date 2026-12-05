@@ -1,0 +1,58 @@
+id: dka-paediatric
+doc_number: WCDH-PAED-021
+title: Diabetic Ketoacidosis (Paediatric)
+version: "1.4"
+approved_on: 2025-11-03
+review_due: 2027-11-03
+population: [paediatric]
+department: paediatrics
+tier: main
+sources:
+  - title: "Royal Children's Hospital Melbourne CPG: Diabetic ketoacidosis"
+    url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+trap_labels: [high_alert, per_kg]
+facts:
+  - key: diagnosis
+    statement: DKA is diagnosed when glucose is over 11 mmol/L, venous pH is under 7.3 or bicarbonate under 18 mmol/L, and there is ketonaemia (ketones 3 mmol/L or more) or ketonuria (ketones 2+ or more on urinalysis).
+    quantities: ["11 mmol/L", "7.3", "18 mmol/L", "3 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Background
+  - key: shock_bolus
+    statement: A bolus of 10 mL/kg sodium chloride 0.9% can be given over 30 minutes to a child who is tachycardic with delayed central capillary refill, then reassess.
+    quantities: ["10 mL/kg", "0.9%", "30 minutes"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Resuscitation
+  - key: potassium_start
+    statement: Use fluid containing potassium chloride 40 mmol/L if serum potassium is 5.5 mmol/L or less and the child is passing urine.
+    quantities: ["40 mmol/L", "5.5 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Initial fluid replacement
+  - key: potassium_max
+    statement: In children with DKA, potassium chloride in the IV fluid may be increased to a maximum of 60 mmol/L if needed to keep serum potassium in the normal range.
+    quantities: ["60 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Potassium
+  - key: hypokalaemia_first
+    statement: If a child with DKA is hypokalaemic (potassium under 3.0 mmol/L), replace potassium before starting insulin.
+    quantities: ["3.0 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Potassium
+  - key: no_insulin_bolus
+    statement: Do not give an insulin bolus when starting treatment.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Initial insulin infusion rates
+  - key: insulin_standard
+    statement: All other children with DKA (not in the lower-rate groups) are commenced on an insulin infusion at 0.1 units/kg/hour. Calculate the rate for the child's weight.
+    quantities: ["0.1 units/kg/hour"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Initial insulin infusion rates
+  - key: insulin_low
+    statement: Use 0.05 units/kg/hour for children under 5 years old, during inter-hospital transfer, or with BGL under 15 mmol/L at the start.
+    quantities: ["0.05 units/kg/hour", "5 years", "15 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Initial insulin infusion rates
+  - key: add_glucose
+    statement: Once BGL is 15 mmol/L or less, change fluids to 0.9% sodium chloride with 5% glucose and potassium chloride as required; aim to keep the BGL between 5-10 mmol/L.
+    quantities: ["15 mmol/L", "0.9%", "5%", "5-10 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/diabetic_ketoacidosis/
+    source_section: Glucose

@@ -100,6 +100,25 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
           <div className="flex max-w-[620px] flex-col items-center gap-3">
             <h1 className="text-[2rem] leading-tight font-bold text-balance">{COPY.emptyHeading}</h1>
             <p className="text-pretty text-text-secondary">{COPY.emptyBody(protocolCount)}</p>
+            {protocolCount > 0 && (
+              <div role="group" aria-label={COPY.suggestedLabel} className="mt-2 flex flex-wrap justify-center gap-2">
+                {COPY.suggestedQuestions.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => send(q)}
+                    className="min-h-11 rounded-full border border-border bg-bg-surface px-4 text-[0.875rem] text-text transition-colors hover:border-brand hover:bg-hover"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="mt-1 text-[0.8125rem] text-text-muted">
+              {COPY.quickOpenHint}{" "}
+              <kbd className="rounded-xs border border-border-strong bg-bg-surface px-1.5 font-sans text-[0.75rem]">Ctrl</kbd>{" "}
+              <kbd className="rounded-xs border border-border-strong bg-bg-surface px-1.5 font-sans text-[0.75rem]">K</kbd>
+            </p>
           </div>
         }
         footer={<Composer ref={composerRef} initialValue={params.get("q") ?? ""} hasTurns={turns.length > 0} busy={state === "streaming"} maxChars={maxChars} onSend={send} onStop={stop} />}

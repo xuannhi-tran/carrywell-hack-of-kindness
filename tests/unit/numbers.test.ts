@@ -11,6 +11,11 @@ describe("extractQuantities", () => {
     expect(extractQuantities("500 µg")[0].unit).toBe("mcg");
   });
 
+  it("reads microg (RCH style) as mcg, alone and in compound units", () => {
+    expect(extractQuantities("150 microg")).toEqual([{ value: "150", unit: "mcg" }]);
+    expect(extractQuantities("0.1 microg/kg/min")).toEqual([{ value: "0.1", unit: "mcg/kg/min" }]);
+  });
+
   it("never collapses mg and mcg", () => {
     expect(extractQuantities("0.5 mg")[0].unit).not.toBe(extractQuantities("0.5 mcg")[0].unit);
   });

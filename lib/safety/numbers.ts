@@ -8,7 +8,7 @@ export interface Quantity {
 
 // Longest alternatives first so "mcg" wins over "m…", "mmol" over "mm…".
 const BASE_UNITS: [RegExp, string][] = [
-  [/^(?:micrograms?|mcg|µg|μg)$/i, "mcg"],
+  [/^(?:micrograms?|microg|mcg|µg|μg)$/i, "mcg"],
   [/^(?:milligrams?|mg)$/i, "mg"],
   [/^(?:grams?|g)$/i, "g"],
   [/^(?:kilograms?|kg)$/i, "kg"],
@@ -31,7 +31,7 @@ const BASE_UNITS: [RegExp, string][] = [
 ];
 
 const UNIT_WORD =
-  "international units?|micrograms?|milligrams?|kilograms?|millilit(?:re|er)s?|lit(?:re|er)s?|grams?|" +
+  "international units?|micrograms?|microg|milligrams?|kilograms?|millilit(?:re|er)s?|lit(?:re|er)s?|grams?|" +
   "mcg|µg|μg|mg|kg|ml|mmol|meq|mmhg|joules?|units?|iu|minutes?|mins?|hours?|hrs?|days?|weeks?|" +
   "years?|yrs?|breaths?|bpm|beats|doses?|g|l|j|h|%";
 

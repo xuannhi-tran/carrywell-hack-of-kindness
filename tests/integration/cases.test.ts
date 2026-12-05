@@ -102,6 +102,18 @@ describe("cases", () => {
   });
 });
 
+describe("past case events", () => {
+  it("returns each turn's stored events in order, for rebuilding the view", async () => {
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x", embedding: axis(1) });
+    const { sessionId, queryId } = await seedCase(userId, v.versionId, v.chunkId);
+    await appendEvent(queryId, 2, { type: "thinking", data: { delta: "Checking section 3." } });
+    const c = await getCase(userId, sessionId);
+    expect(c!.turns[0].events.map((e) => [e.seq, e.type])).toEqual([[1, "done"], [2, "thinking"]]);
+    expect(c!.turns[0].events[1].payload).toEqual({ delta: "Checking section 3." });
+    expect(typeof c!.turns[0].events[0].at).toBe("string");
+  });
+});
+
 describe("protocol search", () => {
   it("finds current protocols by partial title", async () => {
     await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", text: "x", embedding: axis(1) });

@@ -4,8 +4,8 @@ import { TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { NEW_CASE_EVENT } from "@/components/shell/NewCaseButton";
-import type { Turn } from "@/hooks/useAskStream";
-import type { CaseDetail } from "@/lib/cases/repo";
+import { newTurn, reduceTurn, type Turn } from "@/hooks/useAskStream";
+import type { CaseDetail, CaseTurn } from "@/lib/cases/repo";
 import { COPY } from "@/lib/copy";
 import { siblingSources, toSourceRef } from "./Answer";
 import { QuickOpen } from "./QuickOpen";
@@ -24,25 +24,12 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
   const replaced = useMemo(() => new Set(detail.superseded.map((s) => s.versionId)), [detail.superseded]);
   const mark = (s: SourceRef): SourceRef => ({ ...s, replaced: replaced.has(s.versionId) });
 
-  const turns: Turn[] = detail.turns.map((t) => ({
-    id: t.queryId,
-    question: t.question,
-    queryId: t.queryId,
-    sessionId: detail.id,
-    phase: "done",
-    doneStatus: t.status as Turn["doneStatus"],
-    startedAt: 0,
-    lastSeq: 0,
-    stages: [],
-    thinking: "",
-    thinkingOpen: false,
-    refine: [],
-    sentences: t.sentences,
-    dropped: 0,
-    fullTables: [],
-  }));
+  const rebuilt = useMemo(() => detail.turns.map((t) => rebuildTurn(t, detail.id)), [detail]);
+  // Which turns have their "how this answer was found" panel open (folded by default, as after a live answer).
+  const [openThinking, setOpenThinking] = useState<Set<string>>(new Set());
+  const turns: Turn[] = rebuilt.map((t) => ({ ...t, thinkingOpen: openThinking.has(t.id) }));
 
-  const first = detail.turns[0]?.sentences[0]?.citations[0];
+  const first = rebuilt.flatMap((t) => t.sentences)[0]?.citations[0];
   const [source, setSource] = useState<SourceRef | null>(first ? mark(toSourceRef(first)) : null);
   const [paneOpen, setPaneOpen] = useState(first !== undefined);
   const open = (s: SourceRef) => {
@@ -55,7 +42,13 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
     onClarify: () => {},
     onOverride: () => {},
     onRefine: () => {},
-    onToggleThinking: () => {},
+    onToggleThinking: (id) =>
+      setOpenThinking((s) => {
+        const next = new Set(s);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      }),
   };
 
   const newCase = (question?: string) => {
@@ -63,7 +56,10 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
     router.push(question ? `/?q=${encodeURIComponent(question)}` : "/");
   };
 
-  const lastQuestion = detail.turns.at(-1)?.question;
+  // "Ask again" re-asks the question whose answer cited the replaced version (else the last one).
+  const staleQuestion =
+    rebuilt.find((t) => t.sentences.some((s) => s.citations.some((c) => replaced.has(c.version_id))))?.question ??
+    detail.turns.at(-1)?.question;
 
   return (
     <SourceSplit source={source} open={paneOpen} onOpenChange={setPaneOpen} siblings={siblingSources(turns, sourceKey(source))} onOpen={open}>
@@ -79,7 +75,7 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
             <TriangleAlert className="mt-0.5 size-5 flex-none text-warning-icon" aria-hidden />
             <div>
               <p>{COPY.supersededBanner(s.title, s.old, s.new, formatDate(s.date))}</p>
-              <button type="button" onClick={() => newCase(lastQuestion)} className="mt-2 min-h-10 rounded-md bg-brand px-3.5 text-[0.875rem] font-bold text-on-brand">
+              <button type="button" onClick={() => newCase(staleQuestion)} className="mt-2 min-h-10 rounded-md bg-brand px-3.5 text-[0.875rem] font-bold text-on-brand">
                 Ask again in a new case
               </button>
             </div>
@@ -97,4 +93,15 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
       <QuickOpen onOpen={open} />
     </SourceSplit>
   );
+}
+
+/** A past turn exactly as it was shown live: its stored events replayed through the same reducer. */
+export function rebuildTurn(t: CaseTurn, sessionId: string): Turn {
+  if (t.events.length === 0) {
+    // Events can be cleaned up after a while; fall back to the stored verified sentences.
+    return { ...newTurn(t.queryId, t.question, 0), queryId: t.queryId, sessionId, phase: "done", doneStatus: t.status as Turn["doneStatus"], thinkingOpen: false, sentences: t.sentences };
+  }
+  const start = Date.parse(t.events[0].at);
+  const turn = t.events.reduce((acc, e) => reduceTurn(acc, e.seq, e.type, e.payload, Date.parse(e.at)), newTurn(t.queryId, t.question, start));
+  return { ...turn, queryId: t.queryId, sessionId, phase: "done", thinkingOpen: false };
 }

@@ -14,8 +14,8 @@ import { toPassage, type AnswerSentence, type Chunk, type Citation, type Ctx, ty
 export const SUPPORT_QUESTION = "Is this sentence fully supported by this quote?";
 
 export class AnswerFormatError extends Error {
-  constructor() {
-    super("The answer model returned malformed JSON");
+  constructor(detail = "malformed JSON") {
+    super(`The answer model returned no usable answer: ${detail}`);
     this.name = "AnswerFormatError";
   }
 }
@@ -80,6 +80,7 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   let supportSkipped = 0;
   let thinking = "";
   let index = 0;
+  let incomplete: string | null = null;
 
   const citationsFor = (s: AnswerSentence): Citation[] =>
     s.citations.map((c) => {
@@ -148,6 +149,8 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
           if (buffering()) buffered.push({ s, index: i });
           else await emitVerified(s, i);
         }
+      } else if (ev.type === "response.incomplete") {
+        incomplete = ev.response.incomplete_details?.reason ?? "incomplete";
       } else if (ev.type === "response.failed" || ev.type === "error") {
         throw new Error(`answer stream ${ev.type}`);
       }
@@ -156,14 +159,20 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   await withTimeout(run(), ctx.cfg.timeouts_ms.answer, "answer");
 
   const draft = ss.draft();
-  if (!draft) throw new AnswerFormatError();
+  if (!draft) throw new AnswerFormatError(incomplete ?? "malformed JSON");
 
   if (draft.status === "conflict") {
     // Rare: sentences streamed before the conflict was known (spec §8.8 step 4).
     if (emittedCount > 0) await ctx.emit({ type: "retract", data: {} });
     for (const b of buffered) await check(b.s, b.index);
     const citedIds = [...new Set((verified.length ? verified : draft.sentences).flatMap((s) => s.citations.map((c) => c.chunk_id)))];
-    const passages = citedIds.filter((id) => chunks.has(id)).map((id) => toPassage(chunks.get(id)!));
+    // One passage per protocol version: the first one cited.
+    const byVersion = new Map<string, Chunk>();
+    for (const id of citedIds) {
+      const ch = chunks.get(id);
+      if (ch && !byVersion.has(ch.versionId)) byVersion.set(ch.versionId, ch);
+    }
+    const passages = [...byVersion.values()].map(toPassage);
     await ctx.emit({ type: "conflict", data: { passages } });
   } else {
     // A pre-flagged conflict the model did not confirm: release the buffered sentences in order.

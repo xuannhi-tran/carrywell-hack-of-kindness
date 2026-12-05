@@ -64,6 +64,18 @@ describe("generateAnswer", () => {
     expect(outcome.status).toBe("conflict");
   });
 
+  it("shows one passage per protocol in the conflict view", async () => {
+    jevSupport(0.9);
+    const second = makeChunk("a2", { versionId: anaph.versionId, title: anaph.title, version: anaph.version, sourceText: "Repeat every 5 minutes if no improvement." });
+    const withSecond: ContextSection[] = [{ ...sections[0], chunks: [anaph, second] }];
+    const allowed2 = new Map<string, ChunkLike>([...allowed, [second.id, { id: second.id, sourceText: second.sourceText }]]);
+    modelSays({ status: "conflict", sentences: [sentence("Give adrenaline 0.5 mg IM.", "Give adrenaline 0.5 mg IM"), sentence("Repeat every 5 minutes.", "Repeat every 5 minutes", "a2")], show_full_table_chunk_ids: [] });
+    const ctx = testCtx();
+    await generateAnswer({ question: "q", sections: withSecond, memory: [], possibleConflict: true, nonce: "n" }, allowed2, ctx);
+    const c = ctx.events.find((e) => e.type === "conflict") as Extract<PipelineEvent, { type: "conflict" }>;
+    expect(c.data.passages.map((p) => p.version_id)).toEqual([anaph.versionId]);
+  });
+
   it("drops a sentence that cites a chunk outside this turn's context", async () => {
     jevSupport(0.9);
     modelSays({ status: "answered", sentences: [sentence("Give adrenaline 0.5 mg IM.", "Give adrenaline 0.5 mg IM", "zzz"), sentence("Repeat every 5 minutes.", "Repeat every 5 minutes")], show_full_table_chunk_ids: [] });

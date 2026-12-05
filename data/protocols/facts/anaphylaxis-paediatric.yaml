@@ -1,0 +1,54 @@
+id: anaphylaxis-paediatric
+doc_number: WCDH-CLIN-015
+title: Anaphylaxis Management (Paediatric)
+version: "2.0"
+approved_on: 2025-08-11
+review_due: 2027-08-11
+population: [paediatric]
+department: paediatrics
+tier: main
+sources:
+  - title: "Royal Children's Hospital Melbourne CPG: Anaphylaxis"
+    url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+  - title: "The Australian Immunisation Handbook: Recognition and treatment of anaphylaxis"
+    url: https://immunisationhandbook.health.gov.au/node/516
+trap_labels: [per_kg]
+facts:
+  - key: adrenaline_im_dose
+    statement: Give adrenaline 1:1000 IM at 0.01 mL/kg (0.01 mg/kg) into the anterolateral thigh, to a maximum of 0.5 mL (0.5 mg) per dose. Calculate the dose for the child's weight.
+    quantities: ["0.01 mL/kg", "0.01 mg/kg", "0.5 mL", "0.5 mg"]
+    source_url: https://immunisationhandbook.health.gov.au/node/516
+    source_section: Adrenaline dosage
+  - key: device_150
+    statement: Adrenaline autoinjector 150 microg (0.15 mg) for children 7.5-20 kg (under 5 years).
+    quantities: ["150 microg", "0.15 mg", "7.5-20 kg", "5 years"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+    source_section: Adrenaline devices
+  - key: device_300
+    statement: Adrenaline autoinjector 300 microg (0.3 mg) for children over 20 kg (5 years and older).
+    quantities: ["300 microg", "0.3 mg", "20 kg", "5 years"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+    source_section: Adrenaline devices
+  - key: small_volume_warning
+    statement: Volumes under 0.1 mL are hard to measure accurately and prone to 10-fold overdose.
+    quantities: ["0.1 mL"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+    source_section: Adrenaline dose chart
+  - key: asthma_adrenaline_first
+    statement: In a child with possible anaphylaxis and known asthma, always give adrenaline first, then asthma medicines.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+    source_section: Key points
+  - key: no_subcut
+    statement: Do not use subcutaneous adrenaline.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+    source_section: Other considerations
+  - key: refractory_transfer
+    statement: In children, consider transfer when more than 2 doses of adrenaline are needed (refractory anaphylaxis).
+    quantities: ["2 doses"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+    source_section: Consider transfer when
+  - key: observation
+    statement: Observe every child with anaphylaxis for at least 4 hours after the last dose of adrenaline.
+    quantities: ["4 hours"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/anaphylaxis/
+    source_section: Observation and admission

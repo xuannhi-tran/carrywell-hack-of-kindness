@@ -53,3 +53,9 @@ yarn-error.log*
 
 # editor local history (from the initial commit)
 .history/
+
+.vercel
+.env*
+
+# archify working files and receipts
+.archify/
