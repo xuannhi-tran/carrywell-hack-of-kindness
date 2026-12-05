@@ -32,5 +32,6 @@
     "answer": 30000
   },
   "session": { "idle_minutes": 30 },
+  "ingest": { "low_text_chars": 40, "image_scale": 2, "diagram_max_chars": 400 },
   "skeleton": { "show_after_ms": 300 }
 }
