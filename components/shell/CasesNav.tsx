@@ -1,10 +1,11 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import type { CaseSummary } from "@/lib/cases/repo";
-import { CasesMenu } from "./CasesMenu";
+import { OPTIMISTIC_CASE_EVENT, type OptimisticCase, type OptimisticCaseAction } from "@/lib/cases/optimistic";
+import { CasesMenu, type CaseRow } from "./CasesMenu";
 import { CasesRail } from "./CasesRail";
 import { DeleteCaseDialog } from "./DeleteCaseDialog";
 
@@ -42,6 +43,21 @@ export function CasesNav() {
   const [override, setOverride] = useState<Remembered>({});
   const [pending, setPending] = useState<CaseSummary | "all" | null>(null);
   const [busy, setBusy] = useState(false);
+  // Questions sent but not yet in the server list, and follow-ups in cases already listed.
+  const [optimistic, setOptimistic] = useState<OptimisticCase[]>([]);
+  const [touched, setTouched] = useState<Record<string, { at: string; asking: boolean }>>({});
+
+  useEffect(() => {
+    const onAction = (e: Event) => {
+      const a = (e as CustomEvent<OptimisticCaseAction>).detail;
+      if (a.kind === "add") setOptimistic((o) => [{ tempId: a.tempId, title: a.title, at: a.at, asking: true }, ...o]);
+      else if (a.kind === "resolve") setOptimistic((o) => o.map((x) => (x.tempId === a.tempId ? { ...x, sessionId: a.sessionId } : x)));
+      else if (a.kind === "remove") setOptimistic((o) => o.filter((x) => x.tempId !== a.tempId));
+      else setTouched((t) => ({ ...t, [a.sessionId]: { at: a.at, asking: true } }));
+    };
+    window.addEventListener(OPTIMISTIC_CASE_EVENT, onAction);
+    return () => window.removeEventListener(OPTIMISTIC_CASE_EVENT, onAction);
+  }, []);
 
   useEffect(() => {
     setOverride(readRemembered()); // eslint-disable-line react-hooks/set-state-in-effect -- browser-only storage
@@ -59,10 +75,29 @@ export function CasesNav() {
 
   useEffect(() => {
     void load(); // eslint-disable-line react-hooks/set-state-in-effect -- fetch on mount
-    const onChange = () => void load();
+    const onChange = () => {
+      // An answer finished: nothing is "asking" any more; the refreshed list takes over.
+      setOptimistic((o) => o.map((x) => ({ ...x, asking: false })));
+      setTouched((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, { ...v, asking: false }])));
+      void load();
+    };
     window.addEventListener(CASES_CHANGED_EVENT, onChange);
     return () => window.removeEventListener(CASES_CHANGED_EVENT, onChange);
   }, [load]);
+
+  const rows = useMemo<CaseRow[] | null>(() => {
+    if (cases === null && optimistic.length === 0) return null;
+    const server = cases ?? [];
+    const listed = new Set(server.map((c) => c.id));
+    const extra: CaseRow[] = optimistic
+      .filter((o) => !(o.sessionId && listed.has(o.sessionId)))
+      .map((o) => ({ id: o.sessionId ?? o.tempId, title: o.title, lastActiveAt: o.at, questionCount: 1, asking: o.asking }));
+    const fromServer: CaseRow[] = server.map((c) => {
+      const t = touched[c.id];
+      return t && t.at > c.lastActiveAt ? { ...c, lastActiveAt: t.at, asking: t.asking } : c;
+    });
+    return [...extra, ...fromServer].sort((a, b) => b.lastActiveAt.localeCompare(a.lastActiveAt));
+  }, [cases, optimistic, touched]);
 
   const toggle = (next: boolean) => {
     setOverride((o) => ({ ...o, [mode]: next }));
@@ -81,6 +116,7 @@ export function CasesNav() {
     }
     const deletedActive = all || pending.id === activeId;
     setCases((cs) => (all ? [] : (cs ?? []).filter((c) => c.id !== pending.id)));
+    setOptimistic((o) => (all ? [] : o.filter((x) => x.sessionId !== pending.id)));
     setPending(null);
     toast.success(all ? "All cases deleted" : "Case deleted");
     if (deletedActive && activeId) router.push("/");
@@ -90,7 +126,7 @@ export function CasesNav() {
     <>
       {open ? (
         <CasesMenu
-          cases={cases}
+          cases={rows}
           activeId={activeId}
           onCollapse={() => toggle(false)}
           onOpen={(id) => router.push(`/cases/${id}`)}
@@ -98,7 +134,7 @@ export function CasesNav() {
           onClearAll={() => setPending("all")}
         />
       ) : (
-        <CasesRail count={cases?.length ?? 0} onExpand={() => toggle(true)} />
+        <CasesRail count={rows?.length ?? 0} onExpand={() => toggle(true)} />
       )}
       <DeleteCaseDialog
         open={pending !== null}

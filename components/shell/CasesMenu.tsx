@@ -1,5 +1,9 @@
 import { PanelLeftClose, Trash2 } from "lucide-react";
 import type { CaseSummary } from "@/lib/cases/repo";
+import { NewCaseButton } from "./NewCaseButton";
+
+/** A case row; `asking` while its first answer is still on the way (shown before the server confirms). */
+export type CaseRow = CaseSummary & { asking?: boolean };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_DAYS = 7;
@@ -27,15 +31,15 @@ export function CasesMenu({
   onDelete,
   onClearAll,
 }: {
-  cases: CaseSummary[] | null;
+  cases: CaseRow[] | null;
   activeId: string | null;
   onCollapse: () => void;
   onOpen: (id: string) => void;
-  onDelete: (c: CaseSummary) => void;
+  onDelete: (c: CaseRow) => void;
   onClearAll: () => void;
 }) {
   const now = new Date();
-  const groups: { name: string; items: CaseSummary[] }[] = [];
+  const groups: { name: string; items: CaseRow[] }[] = [];
   for (const c of cases ?? []) {
     const name = groupOf(c.lastActiveAt, now);
     const g = groups.find((x) => x.name === name);
@@ -60,6 +64,9 @@ export function CasesMenu({
           <PanelLeftClose className="size-5" aria-hidden />
         </button>
       </div>
+      <div className="px-1 pt-1 pb-2">
+        <NewCaseButton />
+      </div>
       <div className="min-h-0 flex-1 overflow-auto pb-2" aria-busy={cases === null}>
         {cases === null && (
           <div className="space-y-2 px-2 pt-3" aria-hidden>
@@ -79,22 +86,23 @@ export function CasesMenu({
                     <button
                       type="button"
                       aria-current={on ? "true" : undefined}
-                      onClick={() => onOpen(c.id)}
+                      aria-disabled={c.asking || undefined}
+                      onClick={() => !c.asking && onOpen(c.id)}
                       className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-left transition-colors hover:bg-hover"
                     >
                       <span className="max-w-full truncate text-[0.875rem]">{c.title}</span>
                       <span className="text-[0.75rem] text-text-muted">
-                        {when(c.lastActiveAt, now)} · {plural(c.questionCount)}
+                        {c.asking ? "Asking…" : `${when(c.lastActiveAt, now)} · ${plural(c.questionCount)}`}
                       </span>
                     </button>
-                    <button
+                    {!c.asking && <button
                       type="button"
                       aria-label={`Delete case: ${c.title}`}
                       onClick={() => onDelete(c)}
                       className="inline-flex size-11 flex-none items-center justify-center rounded-md text-text-muted transition-colors hover:bg-high-alert-bg hover:text-danger"
                     >
                       <Trash2 className="size-[18px]" aria-hidden />
-                    </button>
+                    </button>}
                   </li>
                 );
               })}

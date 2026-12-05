@@ -2,6 +2,7 @@
 
 import { fetchEventSource } from "@microsoft/fetch-event-source";
 import { useCallback, useRef, useState } from "react";
+import { TITLE_MAX, announceCase } from "@/lib/cases/optimistic";
 import type { Citation, Clarification, DoneStatus, Interpretation, Override, Passage, Population } from "@/lib/protocols/types";
 
 // Client state for one case: each question is a turn built from the SSE events (spec §9).
@@ -152,6 +153,7 @@ export function useAskStream() {
           const seq = Number(ev.id);
           const data = ev.data ? (JSON.parse(ev.data) as unknown) : {};
           update(id, (t) => reduceTurn(t, seq, ev.event, data, Date.now()));
+          if (ev.event === "started") announceCase({ kind: "resolve", tempId: id, sessionId: (data as { session_id: string }).session_id });
         },
         onclose() {
           throw new StreamClosed();
@@ -173,6 +175,9 @@ export function useAskStream() {
       const sessionId = [...turnsRef.current].reverse().find((t) => t.sessionId)?.sessionId;
       turnsRef.current = [...turnsRef.current, newTurn(id, question, Date.now())];
       setTurns(turnsRef.current);
+      const at = new Date().toISOString();
+      if (sessionId) announceCase({ kind: "touch", sessionId, at });
+      else announceCase({ kind: "add", tempId: id, title: question.slice(0, TITLE_MAX), at });
 
       const body = JSON.stringify({
         client_request_id: id,
@@ -197,6 +202,7 @@ export function useAskStream() {
         } catch (err) {
           if (controller.signal.aborted) return;
           if (err instanceof FatalStreamError) {
+            if (!current(id)?.sessionId) announceCase({ kind: "remove", tempId: id });
             update(id, (t) => ({ ...t, phase: "error", error: err.message, thinkingOpen: false }));
             return;
           }
