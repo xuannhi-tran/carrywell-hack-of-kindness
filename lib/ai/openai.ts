@@ -32,6 +32,17 @@ export async function asRetryable<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Concatenated output_text parts of a Responses API result. */
+export function responseText(res: { output?: unknown[] }): string {
+  const parts: string[] = [];
+  for (const item of res.output ?? []) {
+    const it = item as { type?: string; content?: { type?: string; text?: string }[] };
+    if (it.type !== "message") continue;
+    for (const c of it.content ?? []) if (c.type === "output_text" && typeof c.text === "string") parts.push(c.text);
+  }
+  return parts.join("");
+}
+
 export interface EmbeddingCache {
   get(keys: string[]): Promise<Map<string, number[]>>;
   set(entries: { key: string; embedding: number[] }[]): Promise<void>;

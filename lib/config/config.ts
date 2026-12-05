@@ -19,6 +19,7 @@ const AppConfigSchema = z.object({
       }),
     }),
     small: z.string(),
+    small_effort: z.enum(["minimal", "low", "medium", "high"]),
     vision_diagram: z.string(),
     embedding: z.object({ model: z.string(), dimensions: z.number().int().positive() }),
   }),

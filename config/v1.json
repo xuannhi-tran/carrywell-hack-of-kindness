@@ -3,6 +3,7 @@
   "models": {
     "answer": { "model": "gpt-5", "reasoning": { "effort": "medium", "summary": "auto" } },
     "small": "gpt-5-mini",
+    "small_effort": "minimal",
     "vision_diagram": "gpt-5",
     "embedding": { "model": "text-embedding-3-large", "dimensions": 1536 }
   },
