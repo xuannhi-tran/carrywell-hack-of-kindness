@@ -117,3 +117,5 @@
 /* Focus: always visible */
 :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
 .on-brand :focus-visible { outline-color: var(--color-source-highlight); }
+
+/* Text on the white controls in the top bar (same in both themes): --color-bar-ink #0E5A6E, defined in app/globals.css. */

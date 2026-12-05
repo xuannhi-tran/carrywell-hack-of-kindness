@@ -13,6 +13,8 @@
   --color-brand-strong: #0e5a6e;
   --color-on-brand: #ffffff;
   --color-top-bar: #0e7490;
+  /* Text on the white controls in the top bar: the same in both themes. */
+  --color-bar-ink: #0e5a6e;
   --color-bg-app: #eef6f7;
   --color-bg-surface: #ffffff;
   --color-bg-viewer: #dce9ec;
