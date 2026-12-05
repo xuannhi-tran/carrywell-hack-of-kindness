@@ -6,7 +6,7 @@ import { loadPrompt } from "@/lib/config/config";
 import { verifySentence, type ChunkLike } from "@/lib/safety/verify";
 import { formatContext, type ContextSection } from "./assemble";
 import { SentenceStream } from "./sentenceStream";
-import { toPassage, type AnswerSentence, type Chunk, type Citation, type Ctx, type TurnMemory } from "./types";
+import { toPassage, type AnswerSentence, type Chunk, type Citation, type Ctx, type TurnMemory, type VerifiedSentence } from "./types";
 
 // Answer generation (spec §8.6–§8.8, §8.11): gpt-5 streams a structured answer;
 // each sentence is verified as soon as it is complete and only then emitted.
@@ -31,7 +31,7 @@ export interface AnswerInput {
 
 export interface AnswerOutcome {
   status: "answered" | "not_covered" | "conflict" | "unverified";
-  sentences: (AnswerSentence & { citations: Citation[] })[];
+  sentences: VerifiedSentence[];
   dropped: number;
   supportSkipped: number;
   thinking: string;
@@ -102,13 +102,13 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
     return true;
   }
 
-  async function check(s: AnswerSentence, i: number): Promise<(AnswerSentence & { citations: Citation[] }) | null> {
+  async function check(s: AnswerSentence, i: number): Promise<VerifiedSentence | null> {
     if (!verifySentence(s, allowed).ok || !(await supported(s))) {
       dropped += 1;
       await ctx.emit({ type: "unverified_sentence_dropped", data: { index: i } });
       return null;
     }
-    const v = { text: s.text, citations: citationsFor(s) };
+    const v: VerifiedSentence = { text: s.text, citations: citationsFor(s) };
     verified.push(v);
     return v;
   }

@@ -29,6 +29,7 @@ const AppConfigSchema = z.object({
     relevance_threshold: unit,
     answerable_threshold: unit,
     support_threshold: unit,
+    manipulation_threshold: unit,
     max_in_flight: z.number().int().positive(),
   }),
   retrieval: z.object({

@@ -13,6 +13,7 @@
     "relevance_threshold": 0.5,
     "answerable_threshold": 0.5,
     "support_threshold": 0.5,
+    "manipulation_threshold": 0.5,
     "max_in_flight": 8
   },
   "retrieval": { "k_each": 30, "rrf_k": 60, "keep": 8, "population_min_hits": 5 },

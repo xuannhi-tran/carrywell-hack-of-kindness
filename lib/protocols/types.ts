@@ -62,6 +62,12 @@ export interface AnswerSentence extends AnswerSentenceLike {
   citations: { chunk_id: string; quote: string }[];
 }
 
+/** A sentence that passed verification, with display-ready citations. */
+export interface VerifiedSentence {
+  text: string;
+  citations: Citation[];
+}
+
 export type AnswerStatus = "answered" | "not_covered" | "conflict";
 
 export interface AnswerDraft {
