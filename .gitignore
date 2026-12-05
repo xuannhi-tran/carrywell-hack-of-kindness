@@ -56,3 +56,6 @@ yarn-error.log*
 
 .vercel
 .env*
+
+# archify working files and receipts
+.archify/
