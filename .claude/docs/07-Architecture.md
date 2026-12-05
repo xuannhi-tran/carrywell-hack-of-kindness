@@ -46,7 +46,7 @@ Version 1.0 · 5 Dec 2026 · Protocol assistant v1. Full rationale and detail: `
 app/api/*  ──►  lib/protocols/pipeline  ──►  lib/protocols/{rewrite, retrieve, rerank, assemble, answer, conflict, memory, cache}
      │                 │                              │
      │                 ├──► lib/safety/{pii, verify, injection}
-     │                 ├──► lib/http/{events, idempotency, rateLimit, sse}
+     │                 ├──► lib/http/{events, idempotency, sse}
      │                 └──► lib/tracing/langsmith
      ├──► lib/cases/repo           (history)
      └──► lib/auth/session
@@ -65,7 +65,6 @@ components/*           talk to the server only via /api/* and hooks/useAskStream
 ```
 Browser            Route /ask          Pipeline                 Postgres          OpenAI        Jev
   │ POST ask ─────────►│                   │                        │                │            │
-  │                    │ rateLimit ────────┼───────────────────────►│                │            │
   │                    │ idempotency ──────┼───────────────────────►│ (insert query) │            │
   │◄── SSE open ───────│ run(ctx) ────────►│ scrub (local)          │                │            │
   │◄─ stage ───────────│◄── emit ──────────│ rewrite ───────────────┼───────────────►│ mini       │

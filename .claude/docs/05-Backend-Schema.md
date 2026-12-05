@@ -10,7 +10,7 @@ Version 1.0 · 5 Dec 2026 · Postgres 15+ with `pgvector` (Supabase, Sydney). So
 documents 1─* document_versions 1─* pages 1─* (ingest_quarantine)
                        │ 1─* sections 1─* chunks
 users 1─* sessions 1─* queries 1─* query_events
-glossary · corpus_state · rate_limits · retrieval_cache · embedding_cache · example_answers
+glossary · corpus_state · ~~rate_limits~~ · retrieval_cache · embedding_cache · example_answers
 ```
 
 ## 2. DDL
@@ -178,6 +178,7 @@ CREATE TABLE query_events (                            -- SSE replay for resume
 );
 
 -- ── Operational ──────────────────────────────────────────────────────────
+-- DROPPED 5 Dec (migration 0001_drop_rate_limits): rate limiting removed from scope.
 CREATE TABLE rate_limits (
   key           text NOT NULL,                        -- "<session_cookie_id>:<ip>"
   window_start  timestamptz NOT NULL,                 -- floored to 10 minutes
@@ -264,7 +265,7 @@ DELETE FROM query_events WHERE query_id IN (SELECT id FROM queries WHERE session
 
 Kept after delete: `cited`, `version_ids`, `status`, timestamps, `config_version`, `guardrail_flags`, `models`, `stage_latency_ms`.
 
-**Rate limit** (atomic)
+~~**Rate limit** (atomic)~~ *(dropped 5 Dec)* Table removed by migration 0001.
 
 ```sql
 INSERT INTO rate_limits (key, window_start, count) VALUES ($1, $2, 1)
@@ -297,4 +298,4 @@ SELECT seq, type, payload FROM query_events WHERE query_id = $1 AND seq > $2 ORD
 - Cases and audit rows are kept until deleted.
 - `query_events` are deleted 24 h after `done` by a cleanup in the ask route (cheap) or a cron later.
 - `retrieval_cache` and `example_answers` are invalidated by `corpus_version`.
-- `rate_limits` older than 1 day are deleted opportunistically.
+- ~~`rate_limits` older than 1 day are deleted opportunistically.~~ *(dropped 5 Dec)*

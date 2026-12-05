@@ -1,0 +1,371 @@
+{
+  "_note": "Seeded into the glossary table. kind: abbreviation (expansions[0] is the reading, the rest are alternatives), synonym (maps to the protocol's word), drug (tagging only). Sources: ACSQHC Recommendations for terminology, abbreviations and symbols (2016); APINCHS high-risk medicines.",
+  "entries": [
+    {
+      "term": "MS",
+      "kind": "abbreviation",
+      "expansions": [
+        "magnesium sulfate",
+        "morphine sulfate"
+      ],
+      "is_dangerous_ambiguous": true,
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "HCT",
+      "kind": "abbreviation",
+      "expansions": [
+        "hydrocortisone",
+        "hydrochlorothiazide"
+      ],
+      "is_dangerous_ambiguous": true,
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "MSO4",
+      "kind": "abbreviation",
+      "expansions": [
+        "morphine sulfate"
+      ],
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "MgSO4",
+      "kind": "abbreviation",
+      "expansions": [
+        "magnesium sulfate"
+      ],
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "U",
+      "kind": "abbreviation",
+      "expansions": [
+        "units"
+      ],
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "IU",
+      "kind": "abbreviation",
+      "expansions": [
+        "units"
+      ],
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "cc",
+      "kind": "abbreviation",
+      "expansions": [
+        "mL"
+      ],
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "QD",
+      "kind": "abbreviation",
+      "expansions": [
+        "daily"
+      ],
+      "source": "ACSQHC error-prone abbreviations"
+    },
+    {
+      "term": "AF",
+      "kind": "abbreviation",
+      "expansions": [
+        "atrial fibrillation",
+        "atrial flutter"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "DKA",
+      "kind": "abbreviation",
+      "expansions": [
+        "diabetic ketoacidosis"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "ACS",
+      "kind": "abbreviation",
+      "expansions": [
+        "acute coronary syndrome"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "STEMI",
+      "kind": "abbreviation",
+      "expansions": [
+        "ST-elevation myocardial infarction"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "PE",
+      "kind": "abbreviation",
+      "expansions": [
+        "pulmonary embolism",
+        "pre-eclampsia"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "PPH",
+      "kind": "abbreviation",
+      "expansions": [
+        "postpartum haemorrhage"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "COPD",
+      "kind": "abbreviation",
+      "expansions": [
+        "chronic obstructive pulmonary disease"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "SVT",
+      "kind": "abbreviation",
+      "expansions": [
+        "supraventricular tachycardia"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "IM",
+      "kind": "abbreviation",
+      "expansions": [
+        "intramuscular"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "IV",
+      "kind": "abbreviation",
+      "expansions": [
+        "intravenous"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "IO",
+      "kind": "abbreviation",
+      "expansions": [
+        "intraosseous"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "BGL",
+      "kind": "abbreviation",
+      "expansions": [
+        "blood glucose level"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "KCl",
+      "kind": "abbreviation",
+      "expansions": [
+        "potassium chloride"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
+      "term": "epinephrine",
+      "kind": "synonym",
+      "expansions": [
+        "adrenaline"
+      ],
+      "source": "INN / Australian name"
+    },
+    {
+      "term": "adrenalin",
+      "kind": "synonym",
+      "expansions": [
+        "adrenaline"
+      ],
+      "source": "common misspelling"
+    },
+    {
+      "term": "epi",
+      "kind": "synonym",
+      "expansions": [
+        "adrenaline"
+      ],
+      "source": "common short form"
+    },
+    {
+      "term": "acetaminophen",
+      "kind": "synonym",
+      "expansions": [
+        "paracetamol"
+      ],
+      "source": "US name / Australian name"
+    },
+    {
+      "term": "albuterol",
+      "kind": "synonym",
+      "expansions": [
+        "salbutamol"
+      ],
+      "source": "US name / Australian name"
+    },
+    {
+      "term": "normal saline",
+      "kind": "synonym",
+      "expansions": [
+        "sodium chloride 0.9%"
+      ],
+      "source": "common name"
+    },
+    {
+      "term": "glyceryl trinitrate",
+      "kind": "synonym",
+      "expansions": [
+        "GTN"
+      ],
+      "source": "common name"
+    },
+    {
+      "term": "nitroglycerin",
+      "kind": "synonym",
+      "expansions": [
+        "GTN"
+      ],
+      "source": "US name"
+    },
+    {
+      "term": "insulin",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: insulin"
+    },
+    {
+      "term": "heparin",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: heparin and anticoagulants"
+    },
+    {
+      "term": "enoxaparin",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: heparin and anticoagulants"
+    },
+    {
+      "term": "warfarin",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: heparin and anticoagulants"
+    },
+    {
+      "term": "potassium chloride",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: potassium and other electrolytes"
+    },
+    {
+      "term": "magnesium sulfate",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: potassium and other electrolytes"
+    },
+    {
+      "term": "morphine",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: narcotics (opioids)"
+    },
+    {
+      "term": "fentanyl",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: narcotics (opioids)"
+    },
+    {
+      "term": "oxycodone",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: narcotics (opioids)"
+    },
+    {
+      "term": "hydromorphone",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: narcotics (opioids)"
+    },
+    {
+      "term": "midazolam",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: sedatives"
+    },
+    {
+      "term": "gentamicin",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: antimicrobials (aminoglycosides)"
+    },
+    {
+      "term": "vancomycin",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: antimicrobials"
+    },
+    {
+      "term": "methotrexate",
+      "kind": "drug",
+      "expansions": [],
+      "is_high_alert_drug": true,
+      "source": "APINCHS: chemotherapy"
+    },
+    {
+      "term": "adrenaline",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "paracetamol",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "sodium chloride",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "ceftriaxone",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "GTN",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    }
+  ]
+}

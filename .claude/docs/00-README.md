@@ -8,7 +8,7 @@ Read in this order before coding.
 | 02 | [TRD](02-TRD.md) | Stack, env vars, config values, API, performance, security, testing, deployment requirements |
 | 03 | [UX/UI Design](03-UX-UI-Design.md) | Visual system, layout, screen inventory, components, copy deck, accessibility |
 | 04 | [App Flow](04-App-Flow.md) | Every user flow and the SSE events behind it, error flows |
-| 05 | [Backend Schema](05-Backend-Schema.md) | Full DDL, key SQL (hybrid search, delete, rate limit), storage, retention |
+| 05 | [Backend Schema](05-Backend-Schema.md) | Full DDL, key SQL (hybrid search, delete, ~~rate limit~~), storage, retention |
 | 06 | [Scaffolding](06-Scaffolding.md) | Repo tree, dependencies, scripts, `.env.example`, local and hosted setup, conventions |
 | 07 | [Architecture](07-Architecture.md) | System context, patterns, module boundaries, sequences, deployment, failure handling, ADRs |
 | 08 | [Implementation Plan](08-Implementation-Plan.md) | 27 test-first tasks with interfaces, tests and commits; delivery tiers and Milestone A |

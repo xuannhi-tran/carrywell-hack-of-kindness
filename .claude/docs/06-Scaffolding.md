@@ -39,7 +39,7 @@ carrywell/
 │  ├─ ai/      openai.ts  jev.ts            # wrapped clients, timeouts, retry
 │  ├─ tracing/ langsmith.ts                 # shared Client, traceable helpers, flush()
 │  ├─ auth/    session.ts                   # jose-signed cookie
-│  ├─ http/    sse.ts  rateLimit.ts  idempotency.ts  events.ts
+│  ├─ http/    sse.ts  idempotency.ts  events.ts
 │  ├─ safety/  pii.ts  numbers.ts  quotes.ts  verify.ts  injection.ts
 │  ├─ protocols/
 │  │  types.ts  glossary.ts  rewrite.ts  retrieve.ts  assemble.ts  answer.ts  sentenceStream.ts
