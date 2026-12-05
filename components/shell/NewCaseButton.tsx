@@ -15,7 +15,7 @@ export function NewCaseButton() {
         window.dispatchEvent(new Event(NEW_CASE_EVENT));
         router.push("/");
       }}
-      className="inline-flex min-h-10 items-center gap-2 rounded-md bg-white px-4 text-[0.875rem] font-bold text-bar-ink"
+      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 text-[0.875rem] font-bold text-on-brand transition-colors hover:bg-brand-strong"
     >
       <Plus className="size-[18px]" strokeWidth={2.2} aria-hidden />
       New case

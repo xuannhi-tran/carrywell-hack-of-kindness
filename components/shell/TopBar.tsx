@@ -10,17 +10,20 @@ export function TopBar({ hospitalName, userName }: { hospitalName: string; userN
     .slice(0, 2)
     .toUpperCase();
   return (
-    <header className="on-brand flex min-h-[60px] flex-wrap items-center gap-4 bg-top-bar px-6 py-2.5 text-white">
+    // Flat, on the app background: the case and the composer carry the page, not the bar.
+    <header className="flex min-h-14 flex-wrap items-center gap-3 px-5 pt-2 text-text">
       <div className="flex items-center gap-2.5 font-bold">
-        <BrandMark title="Carrywell" />
-        <span className="text-[1.1875rem]" aria-hidden>
+        <span className="text-brand">
+          <BrandMark title="Carrywell" size={26} cutout="var(--color-bg-app)" />
+        </span>
+        <span className="text-[1.125rem]" aria-hidden>
           Carrywell
         </span>
-        <span aria-hidden className="h-5 w-px bg-white/45" />
-        <span className="font-normal opacity-90">{hospitalName}</span>
+        <span aria-hidden className="h-4 w-px bg-border-strong" />
+        <span className="text-[0.875rem] font-normal text-text-muted">{hospitalName}</span>
       </div>
-      <span className="ml-auto inline-flex items-center gap-2 text-[0.875rem]">
-        <span aria-hidden className="inline-flex size-[30px] items-center justify-center rounded-full bg-white text-[0.8125rem] font-bold text-bar-ink">
+      <span className="ml-auto inline-flex items-center gap-2 text-[0.875rem] text-text-secondary">
+        <span aria-hidden className="inline-flex size-[30px] items-center justify-center rounded-full bg-question text-[0.75rem] font-bold text-brand-strong">
           {initials}
         </span>
         {userName}

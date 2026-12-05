@@ -2,7 +2,9 @@
 export const COPY = {
   emptyHeading: "Ask about this hospital's protocols",
   emptyBody: (n: number) =>
-    `Answers come only from Wattle Creek's ${n} current protocols, with the exact source page beside each one. If no protocol covers your question, you'll be told so.`,
+    n === 0
+      ? "No protocols are loaded yet. Once they are, answers come only from Wattle Creek's current protocols, with the exact source page beside each one."
+      : `Answers come only from Wattle Creek's ${n} current ${n === 1 ? "protocol" : "protocols"}, with the exact source page beside each one. If no protocol covers your question, you'll be told so.`,
   placeholderFirst: "Ask a clinical question…",
   placeholderFollow: "Ask a follow-up…",
   placeholderBusy: "Wait for the answer to finish…",
@@ -16,8 +18,13 @@ export const COPY = {
     "One sentence was removed because a number in it didn't match the protocol. Read the highlighted page for the full detail.",
   unverified: "This answer couldn't be checked against the protocols, so it isn't shown. Here are the most relevant passages.",
   noMatchHeading: "No Wattle Creek protocol covers this.",
-  noMatchBody: (n: number) =>
-    `None of the hospital's ${n} current protocols answer this question, so no answer is given. This tool doesn't fill gaps with general medical knowledge.`,
+  /** n is null where the count isn't known (a past case). */
+  noMatchBody: (n: number | null) =>
+    n === null
+      ? "None of the hospital's current protocols answer this question, so no answer is given. This tool doesn't fill gaps with general medical knowledge."
+      : n === 0
+      ? "No protocols are loaded yet, so no answer is given. This tool doesn't fill gaps with general medical knowledge."
+      : `None of the hospital's ${n} current ${n === 1 ? "protocol answers" : "protocols answer"} this question, so no answer is given. This tool doesn't fill gaps with general medical knowledge.`,
   clarifyHeading: (term: string) => `Which medicine do you mean by "${term}"?`,
   clarifyFooter: "Neither meaning was guessed. Nothing has been searched yet.",
   highAlertBadge: "High-alert medicine: full dosing table shown",
