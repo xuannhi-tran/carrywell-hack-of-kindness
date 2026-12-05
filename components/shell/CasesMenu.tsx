@@ -46,7 +46,7 @@ export function CasesMenu({
   return (
     <nav
       aria-label="Your cases"
-      className="flex min-h-0 min-w-[220px] flex-[0_1_260px] flex-col rounded-xl border border-border bg-bg-surface"
+      className="flex min-h-0 min-w-[220px] flex-[0_1_260px] flex-col rounded-2xl border border-border bg-bg-surface"
     >
       <div className="flex items-center justify-between py-2 pr-2 pl-4 text-base font-bold">
         <span>Your cases</span>
@@ -55,7 +55,7 @@ export function CasesMenu({
           aria-label="Hide your cases"
           aria-expanded
           onClick={onCollapse}
-          className="inline-flex size-11 items-center justify-center rounded-md text-brand-strong hover:bg-bg-subtle"
+          className="inline-flex size-11 items-center justify-center rounded-md text-brand-strong transition-colors hover:bg-hover"
         >
           <PanelLeftClose className="size-5" aria-hidden />
         </button>
@@ -80,7 +80,7 @@ export function CasesMenu({
                       type="button"
                       aria-current={on ? "true" : undefined}
                       onClick={() => onOpen(c.id)}
-                      className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-left"
+                      className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-left transition-colors hover:bg-hover"
                     >
                       <span className="max-w-full truncate text-[0.875rem]">{c.title}</span>
                       <span className="text-[0.75rem] text-text-muted">
@@ -91,7 +91,7 @@ export function CasesMenu({
                       type="button"
                       aria-label={`Delete case: ${c.title}`}
                       onClick={() => onDelete(c)}
-                      className="inline-flex size-11 flex-none items-center justify-center rounded-md text-text-muted hover:text-danger"
+                      className="inline-flex size-11 flex-none items-center justify-center rounded-md text-text-muted transition-colors hover:bg-high-alert-bg hover:text-danger"
                     >
                       <Trash2 className="size-[18px]" aria-hidden />
                     </button>

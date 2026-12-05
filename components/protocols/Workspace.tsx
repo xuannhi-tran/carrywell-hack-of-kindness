@@ -9,7 +9,7 @@ import { COPY } from "@/lib/copy";
 import { toSourceRef } from "./Answer";
 import { Composer } from "./Composer";
 import { QuickOpen } from "./QuickOpen";
-import { SourceViewer } from "./SourceViewer";
+import { SourceSplit } from "./SourceSplit";
 import { Thread } from "./Thread";
 import type { TurnActions } from "./TurnView";
 import type { SourceRef } from "./types";
@@ -19,6 +19,12 @@ export const sourceKey = (s: SourceRef | null) => (s ? `${s.versionId}:${s.page}
 export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protocolCount: number; maxChars: number; skeletonDelayMs: number }) {
   const { turns, ask, stop, reset, toggleThinking, state } = useAskStream();
   const [source, setSource] = useState<SourceRef | null>(null);
+  const [paneOpen, setPaneOpen] = useState(false);
+  // Any request to see a page (tag, Ctrl+K, closest match) also brings the pane back.
+  const open = useCallback((s: SourceRef) => {
+    setSource(s);
+    setPaneOpen(true);
+  }, []);
   const composerRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -30,6 +36,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
     const onNew = () => {
       reset();
       setSource(null);
+      setPaneOpen(false);
       composerRef.current?.focus();
     };
     window.addEventListener(NEW_CASE_EVENT, onNew);
@@ -42,11 +49,11 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
     if (params.get("q")) composerRef.current?.focus();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- first load only
 
-  // Open the first cited page of the newest answer as soon as it arrives.
+  // Slide the first cited page of the newest answer in as soon as it arrives.
   const firstCitation = last?.sentences[0]?.citations[0];
   useEffect(() => {
-    if (firstCitation) setSource(toSourceRef(firstCitation)); // eslint-disable-line react-hooks/set-state-in-effect -- follow the stream
-  }, [firstCitation]);
+    if (firstCitation) open(toSourceRef(firstCitation)); // eslint-disable-line react-hooks/set-state-in-effect -- follow the stream
+  }, [firstCitation, open]);
 
   // When an answer finishes: focus the composer, refresh the case list, mark the case in the URL.
   const lastPhase = last?.phase;
@@ -70,7 +77,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
   }, [citedVersions]);
 
   const actions: TurnActions = {
-    onOpen: setSource,
+    onOpen: open,
     onClarify: (t: Turn, choice) => {
       if (t.clarification) void ask(t.question, { clarification: { term: t.clarification.term, choice } });
     },
@@ -82,7 +89,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
   const send = useCallback((q: string) => void ask(q), [ask]);
 
   return (
-    <>
+    <SourceSplit source={source} open={paneOpen} onOpenChange={setPaneOpen}>
       <Thread
         turns={turns}
         protocolCount={protocolCount}
@@ -90,15 +97,14 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
         activeKey={sourceKey(source)}
         actions={actions}
         empty={
-          <div className="flex max-w-[620px] flex-col gap-3">
-            <h1 className="text-[1.75rem] leading-tight font-bold">{COPY.emptyHeading}</h1>
-            <p className="text-text-secondary">{COPY.emptyBody(protocolCount)}</p>
+          <div className="flex max-w-[620px] flex-col items-center gap-3">
+            <h1 className="text-[2rem] leading-tight font-bold text-balance">{COPY.emptyHeading}</h1>
+            <p className="text-pretty text-text-secondary">{COPY.emptyBody(protocolCount)}</p>
           </div>
         }
         footer={<Composer ref={composerRef} initialValue={params.get("q") ?? ""} hasTurns={turns.length > 0} busy={state === "streaming"} maxChars={maxChars} onSend={send} onStop={stop} />}
       />
-      <SourceViewer source={source} />
-      <QuickOpen onOpen={setSource} />
-    </>
+      <QuickOpen onOpen={open} />
+    </SourceSplit>
   );
 }

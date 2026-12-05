@@ -6,6 +6,9 @@ import type { Turn } from "@/hooks/useAskStream";
 import { useStickyScroll } from "@/hooks/useStickyScroll";
 import { TurnView, type TurnActions } from "./TurnView";
 
+/** Reading width of the answer column, like a chat app: wide enough for tables, short enough to scan. */
+const COLUMN = "mx-auto w-full max-w-[760px]";
+
 export function Thread({
   turns,
   empty,
@@ -29,22 +32,33 @@ export function Thread({
 }) {
   const last = turns.at(-1);
   const { ref, onScroll, pinned, jump } = useStickyScroll<HTMLDivElement>(`${turns.length}:${last?.lastSeq ?? 0}`);
+  // No card: the case sits straight on the app background, like a chat app; only the composer is lifted.
+  // Empty: the heading and composer sit together in the middle. The tree stays the same in both
+  // states so the composer keeps focus when the first question is sent.
+  const centred = turns.length === 0 && !header;
   return (
-    <section aria-label={readOnly ? "Past case, read-only" : "Case"} className="relative flex min-h-0 min-w-0 flex-[1_1_420px] flex-col rounded-xl border border-border bg-bg-surface">
-      <div ref={ref} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col gap-[18px] overflow-auto p-6">
-        {header}
-        {turns.length === 0 && empty}
-        {turns.map((t, i) => (
-          <TurnView key={t.id} turn={t} latest={i === turns.length - 1} readOnly={readOnly} protocolCount={protocolCount}
-            skeletonDelayMs={skeletonDelayMs} activeKey={activeKey} actions={actions} />
-        ))}
+    <section
+      aria-label={readOnly ? "Past case, read-only" : "Case"}
+      className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${centred ? "justify-center" : ""}`}
+    >
+      <div ref={ref} onScroll={onScroll} className={`min-h-0 overflow-auto ${centred ? "flex-none" : "flex-1"}`}>
+        <div className={`${COLUMN} flex flex-col gap-[18px] px-6 ${centred ? "items-center pb-8 text-center" : "pt-14 pb-6"}`}>
+          {header}
+          {turns.length === 0 && empty}
+          {turns.map((t, i) => (
+            <TurnView key={t.id} turn={t} latest={i === turns.length - 1} readOnly={readOnly} protocolCount={protocolCount}
+              skeletonDelayMs={skeletonDelayMs} activeKey={activeKey} actions={actions} />
+          ))}
+        </div>
       </div>
       {!pinned && (
-        <button type="button" onClick={jump} className="absolute bottom-24 left-1/2 inline-flex min-h-10 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-bg-surface px-4 text-[0.8125rem] font-bold text-brand-strong shadow-paper">
+        <button type="button" onClick={jump} className="absolute bottom-28 left-1/2 z-10 inline-flex min-h-10 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-bg-surface px-4 text-[0.8125rem] font-bold text-brand-strong shadow-paper">
           <ArrowDown className="size-4" aria-hidden /> Jump to latest
         </button>
       )}
-      {footer}
+      <div className={`px-6 ${centred ? "" : "pt-1 pb-5"}`}>
+        <div className={COLUMN}>{footer}</div>
+      </div>
     </section>
   );
 }
