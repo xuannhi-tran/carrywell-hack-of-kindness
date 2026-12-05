@@ -10,7 +10,7 @@ import { dbEmbeddingCache } from "@/lib/db/embeddingCache";
 import { appendEvent } from "@/lib/http/events";
 import { log } from "@/lib/log";
 import { scrub } from "@/lib/safety/pii";
-import { traced } from "@/lib/tracing/langsmith";
+import { currentRunId, traced } from "@/lib/tracing/langsmith";
 import { generateAnswer, type AnswerOutcome } from "./answer";
 import { assemble, formatContext, isAnswerable } from "./assemble";
 import { matchGlossary } from "./glossary";
@@ -132,6 +132,7 @@ interface Audit {
   answer?: AnswerOutcome;
   flags: string[];
   latency: Record<string, number>;
+  runId?: string;
 }
 
 async function saveAudit(queryId: string, a: Audit, ctx: Ctx): Promise<void> {
@@ -164,6 +165,7 @@ async function saveAudit(queryId: string, a: Audit, ctx: Ctx): Promise<void> {
       cited = ${JSON.stringify(cited)}::jsonb,
       version_ids = ${versionIds}::uuid[],
       guardrail_flags = ${JSON.stringify(a.flags)}::jsonb,
+      langsmith_run_id = ${a.runId ?? null},
       stage_latency_ms = ${JSON.stringify(a.latency)}::jsonb,
       models = ${JSON.stringify({
         rewrite: ctx.cfg.models.small,
@@ -210,6 +212,7 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
   };
 
   const body = async (): Promise<RunAskResult> => {
+    audit.runId = currentRunId();
     // 1. Glossary, memory, rewrite (+ Jev manipulation double-check in parallel).
     const glossary = matchGlossary(scrubbed, await loadGlossary());
     let memory: TurnMemory[] = await loadMemory(sessionId, turnNo, ctx);

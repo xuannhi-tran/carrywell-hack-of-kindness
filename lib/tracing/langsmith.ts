@@ -1,6 +1,6 @@
 import "server-only";
 import { Client } from "langsmith";
-import { traceable } from "langsmith/traceable";
+import { getCurrentRunTree, traceable } from "langsmith/traceable";
 import { env } from "@/lib/config/env";
 
 // LangSmith tracing (spec §12). Only scrubbed text ever reaches a trace.
@@ -40,4 +40,13 @@ export function traced<A extends unknown[], R>(
 
 export async function flushTraces(): Promise<void> {
   await client?.awaitPendingTraceBatches();
+}
+
+/** Id of the LangSmith run currently executing (inside a traced function), if any. */
+export function currentRunId(): string | undefined {
+  try {
+    return getCurrentRunTree(true)?.id;
+  } catch {
+    return undefined;
+  }
 }
