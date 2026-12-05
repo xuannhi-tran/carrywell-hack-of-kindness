@@ -20,7 +20,8 @@
   "answer": { "max_output_tokens": 1500 },
   "limits": {
     "question_max_chars": 1000,
-    "rate": { "max": 20, "window_s": 600 }
+    "rate": { "max": 20, "window_s": 600 },
+    "passcode": { "max": 5, "window_s": 600 }
   },
   "timeouts_ms": {
     "rewrite": 4000,

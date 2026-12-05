@@ -42,6 +42,7 @@ const AppConfigSchema = z.object({
   limits: z.object({
     question_max_chars: z.number().int().positive(),
     rate: z.object({ max: z.number().int().positive(), window_s: z.number().int().positive() }),
+    passcode: z.object({ max: z.number().int().positive(), window_s: z.number().int().positive() }),
   }),
   timeouts_ms: z.object({
     rewrite: ms,
