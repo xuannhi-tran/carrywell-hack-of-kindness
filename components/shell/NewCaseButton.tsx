@@ -1,24 +1,34 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export const NEW_CASE_EVENT = "cw:new-case";
 
 /** Clears the current case so nothing from one patient shapes the next answer. */
-export function NewCaseButton() {
+export function useNewCase(): () => void {
   const router = useRouter();
+  return () => {
+    window.dispatchEvent(new Event(NEW_CASE_EVENT));
+    router.push("/");
+  };
+}
+
+const styles = {
+  /** The top bar's one accent. */
+  bar: "inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 text-[0.875rem] font-bold text-on-brand transition-colors hover:bg-brand-strong",
+  /** Icon only, in the folded rail (as in Gemini); same quiet style as the rail's other buttons. */
+  rail: "inline-flex size-11 items-center justify-center rounded-md text-brand-strong transition-colors hover:bg-hover",
+  /** A full-width row at the top of the open cases menu. */
+  menu: "flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 text-[0.875rem] font-bold text-brand-strong transition-colors hover:bg-hover",
+} as const;
+
+export function NewCaseButton({ variant = "bar" }: { variant?: keyof typeof styles }) {
+  const newCase = useNewCase();
   return (
-    <button
-      type="button"
-      onClick={() => {
-        window.dispatchEvent(new Event(NEW_CASE_EVENT));
-        router.push("/");
-      }}
-      className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 text-[0.875rem] font-bold text-on-brand transition-colors hover:bg-brand-strong"
-    >
-      <Plus className="size-[18px]" strokeWidth={2.2} aria-hidden />
-      New case
+    <button type="button" onClick={newCase} aria-label={variant === "rail" ? "New case" : undefined} title={variant === "rail" ? "New case" : undefined} className={styles[variant]}>
+      <SquarePen className="size-[18px]" strokeWidth={2} aria-hidden />
+      {variant !== "rail" && "New case"}
     </button>
   );
 }

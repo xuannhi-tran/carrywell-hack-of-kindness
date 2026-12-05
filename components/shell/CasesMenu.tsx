@@ -1,5 +1,6 @@
 import { PanelLeftClose, Trash2 } from "lucide-react";
 import type { CaseSummary } from "@/lib/cases/repo";
+import { NewCaseButton } from "./NewCaseButton";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_DAYS = 7;
@@ -59,6 +60,9 @@ export function CasesMenu({
         >
           <PanelLeftClose className="size-5" aria-hidden />
         </button>
+      </div>
+      <div className="pt-1">
+        <NewCaseButton variant="menu" />
       </div>
       <div className="min-h-0 flex-1 overflow-auto pb-2" aria-busy={cases === null}>
         {cases === null && (
