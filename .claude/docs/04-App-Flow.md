@@ -19,7 +19,7 @@ Event payloads: [TRD §4](02-TRD.md) and spec §9. Screens: [UX/UI §4](03-UX-UI
 
 1. Any route without a session cookie redirects to `/passcode`.
 2. A correct passcode sets a signed cookie for the demo user "Dr Demo" and redirects to `/`.
-3. A wrong passcode shows "That passcode isn't right." Attempts are rate limited.
+3. A wrong passcode shows "That passcode isn't right." ~~Attempts are rate limited.~~ *(dropped 5 Dec)*
 
 ## 3. Core flow: ask → answer
 
@@ -28,7 +28,7 @@ Doctor types question, presses Enter
   │  client: client_request_id = uuid(); append question bubble; start 300ms skeleton timer
   ▼
 POST /api/protocols/ask ─────────────── server ───────────────────────────────────────────
-  1. rate limit ── over ──► event rate_limited ─► done(status=rate_limited)
+  1. (rate limit step dropped 5 Dec)
   2. idempotency: existing query with client_request_id? ─► attach to its event stream
   3. PII scrub ─► create queries row (scrubbed) ─► stage(pii)
   4. kill switch off? ─► search only ─► fallback ─► done
@@ -109,7 +109,7 @@ Refinement turns show the original question with a small "(for children)" suffix
 |---|---|---|
 | Network drop mid-answer | Nothing (silent resume); after 3 failed retries "Connection lost. Try again" with the partial answer kept | `GET …/stream` with `Last-Event-ID` |
 | Double-click / retry | One answer | `client_request_id` unique |
-| Rate limited | The rateLimited message with seconds | 429 → `rate_limited` |
+| ~~Rate limited~~ | ~~The rateLimited message with seconds~~ | ~~429 → `rate_limited`~~ *(dropped 5 Dec)* |
 | OpenAI slow or down | Fallback passages + message | Timeouts → `fallback` |
 | Jev down | Nothing visible (slightly slower) | gpt-5-mini rerank fallback |
 | Kill switch | Fallback for every question | `ANSWERS_ENABLED=false` |

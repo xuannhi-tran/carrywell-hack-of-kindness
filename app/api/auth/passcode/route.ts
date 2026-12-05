@@ -1,12 +1,10 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { SESSION_COOKIE, clientIp, createSessionCookie, sessionCookieOptions } from "@/lib/auth/session";
-import { appConfig } from "@/lib/config/config";
+import { SESSION_COOKIE, createSessionCookie, sessionCookieOptions } from "@/lib/auth/session";
 import { env } from "@/lib/config/env";
 import { sql } from "@/lib/db/client";
 import { DEMO_USER_NAME } from "@/lib/db/schema";
-import { hitRateLimit, peekRateLimit } from "@/lib/http/rateLimit";
 
 export const runtime = "nodejs";
 
@@ -22,16 +20,7 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "passcode_invalid" }, { status: 400 });
 
-  // Only wrong attempts count towards the limit, so a correct passcode is never locked out by its own use.
-  const { max, window_s } = appConfig().limits.passcode;
-  const key = `passcode:${clientIp(req)}`;
-  const current = await peekRateLimit(key, max, window_s);
-  if (!current.ok) {
-    return NextResponse.json({ error: "rate_limited", retry_after_s: current.retryAfterS }, { status: 429 });
-  }
-
   if (!sameSecret(parsed.data.passcode, env().DEMO_PASSCODE)) {
-    await hitRateLimit(key, max, window_s);
     return NextResponse.json({ error: "wrong_passcode" }, { status: 401 });
   }
 

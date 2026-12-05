@@ -75,7 +75,7 @@ Validated at boot by zod (`lib/config/env.ts`). A missing or invalid value fails
 | `memory.max_tokens` | 2000 |
 | `answer.max_output_tokens` | 1500 |
 | `limits.question_max_chars` | 1000 |
-| `limits.rate` | 20 per 600 s per session + IP |
+| ~~`limits.rate`~~ | ~~20 per 600 s per session + IP~~ *(dropped 5 Dec)* |
 | `timeouts_ms` | rewrite 4000 · embed 3000 · jev_rerank 3000 · llm_rerank 6000 · answerable 2000 · answer 30000 |
 | `session.idle_minutes` | 30 |
 | `skeleton.show_after_ms` | 300 |
@@ -97,7 +97,7 @@ Prompts live in `config/prompts/*.md`. Every query row and trace records `config
 | `DELETE /api/cases/:id` | Soft delete one | 204 |
 | `DELETE /api/cases` | Clear all | 204 |
 
-**SSE event types:** `stage`, `thinking`, `interpretation`, `refine_options`, `clarification_needed`, `no_match`, `sentence`, `unverified_sentence_dropped`, `full_table`, `conflict`, `retract`, `documents`, `out_of_scope`, `unverified`, `fallback`, `rate_limited`, `done`. Payloads are in spec §9. Each event carries `id: <seq>`.
+**SSE event types:** `stage`, `thinking`, `interpretation`, `refine_options`, `clarification_needed`, `no_match`, `sentence`, `unverified_sentence_dropped`, `full_table`, `conflict`, `retract`, `documents`, `out_of_scope`, `unverified`, `fallback`, ~~`rate_limited`~~, `done`. Payloads are in spec §9. Each event carries `id: <seq>`.
 
 ## 5. Performance requirements
 
@@ -118,7 +118,7 @@ Prompts live in `config/prompts/*.md`. Every query row and trace records `config
 | SEC-1 | PII scrub runs before any model call, storage or log. No raw question in logs (unit-tested) |
 | SEC-2 | All secrets server-only. No `NEXT_PUBLIC_` secrets |
 | SEC-3 | Passcode gate, httpOnly + Secure + SameSite=Lax cookie, signed with `SESSION_SECRET` |
-| SEC-4 | Rate limit 20 / 10 min per session + IP. Question ≤ 1,000 chars |
+| SEC-4 | ~~Rate limit 20 / 10 min per session + IP.~~ *(dropped 5 Dec)* Question ≤ 1,000 chars |
 | SEC-5 | Model output rendered as plain text only (no HTML, markdown, links or images) |
 | SEC-6 | Ingest injection scan, hidden-text check and quarantine. Nonce-delimited data blocks in prompts |
 | SEC-7 | Answer model has no tools. Chunk-id allow-list on citations |

@@ -27,9 +27,6 @@ export default function PasscodePage() {
       }
       if (res.status === 401) {
         setError("That passcode isn't right.");
-      } else if (res.status === 429) {
-        const body = (await res.json().catch(() => ({}))) as { retry_after_s?: number };
-        setError(`Too many tries. Try again in ${body.retry_after_s ?? 60} seconds.`);
       } else {
         setError("Something went wrong. Try again.");
       }

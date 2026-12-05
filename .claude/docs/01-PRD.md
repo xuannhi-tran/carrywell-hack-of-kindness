@@ -56,7 +56,7 @@ Built for the MLAI Hacks of Kindness challenge "Nothing stays with the doctor" (
 7. **Thinking panel:** pipeline steps plus the model's reasoning summary, labelled as not checked.
 8. **Case history** for the demo user: list, reopen read-only, superseded-source banner, delete one, clear all.
 9. Light / dark / system theme.
-10. Hosted demo with passcode, rate limit and kill switch.
+10. Hosted demo with passcode, ~~rate limit~~ and kill switch. *(dropped 5 Dec)*
 11. ~40 synthetic protocols for the fictional **Wattle Creek District Hospital**, including the trap documents.
 12. Evals, tracing, audit trail.
 
@@ -117,7 +117,7 @@ Built for the MLAI Hacks of Kindness challenge "Nothing stays with the doctor" (
 | FR-10 | Thinking panel from the reasoning summary plus pipeline steps | 8.11 |
 | FR-11 | Layered guardrails, including ingest quarantine | 8.12 |
 | FR-12 | Caching: embeddings, retrieval results, PDFs, demo examples; no semantic answer cache | 8.13 |
-| FR-13 | Idempotent requests, resumable SSE, rate limit, Jev concurrency cap, kill switch | 8.14 |
+| FR-13 | Idempotent requests, resumable SSE, ~~rate limit~~, Jev concurrency cap, kill switch | 8.14 |
 | FR-14 | Case history, read-only reopen, soft delete | 7 |
 | FR-15 | Synthetic corpus with provenance-checked fact sheets | 10, 10a |
 | FR-16 | Evals in LangSmith; zero-tolerance safety metrics | 11 |

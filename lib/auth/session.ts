@@ -52,10 +52,3 @@ export function sessionCookieOptions() {
     maxAge: SESSION_TTL_S,
   };
 }
-
-/** Client IP as seen by the platform (Vercel sets these; local dev may not). */
-export function clientIp(req: Request): string {
-  const h = req.headers;
-  const forwarded = h.get("x-vercel-forwarded-for") ?? h.get("x-real-ip") ?? h.get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "local";
-}

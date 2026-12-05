@@ -1,10 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-// A fresh client IP per test so the passcode rate limit never carries over between runs.
-test.beforeEach(async ({ page }) => {
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
-});
-
 test("unauthenticated visit redirects to the passcode page", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/\/passcode$/);

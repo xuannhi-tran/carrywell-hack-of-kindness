@@ -143,7 +143,7 @@ Version 1.0 · 5 Dec 2026
 | conflict.body | Both are current, and they give different {topic}, so no single answer is shown. |
 | superseded.banner | This answer came from an older version. {title} v{old} has been replaced by v{new} since {date}. Ask again for the current answer. |
 | outOfScope | I can only answer from this hospital's protocols. |
-| rateLimited | You've asked a lot of questions in a short time. Try again in {s} seconds. |
+| ~~rateLimited~~ | ~~You've asked a lot of questions in a short time. Try again in {s} seconds.~~ *(dropped 5 Dec)* |
 | fallback | Answers are unavailable right now. Here are the most relevant protocol passages. |
 | delete.title | Delete this case? |
 | delete.body | "{title}" will be removed from your history. This can't be undone. |
@@ -161,7 +161,7 @@ Version 1.0 · 5 Dec 2026
 - **Contrast:** ≥ 4.5:1 for all text, in both themes.
 - **Targets:** ≥ 44 px (source tags 34 px tall inside a 44 px row).
 - **Focus:** visible everywhere; yellow on the teal bar, teal elsewhere.
-- **Status messages:** streaming answer in `aria-live="polite"`; dropped, conflict and rate-limited messages use `role="status"`.
+- **Status messages:** streaming answer in `aria-live="polite"`; dropped and conflict ~~and rate-limited~~ messages use `role="status"`.
 - **Labels:** every input has a `<label>`. Icon buttons have `aria-label`. The theme group uses `aria-pressed`.
 - **Meaning never by colour alone:** warnings pair colour with an icon and words.
 - **Tables:** use proper header semantics.

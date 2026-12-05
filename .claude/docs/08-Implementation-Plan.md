@@ -100,7 +100,7 @@ Judging rewards **what has been built** (Technical 10). Build in this order. Eve
 - Test: `tests/integration/db.test.ts`
 
 **Interfaces:**
-- Produces: `db` (Drizzle instance), `sql` (postgres.js tagged template), table objects named as the DDL (`documents`, `documentVersions`, `pages`, `sections`, `chunks`, `glossary`, `corpusState`, `users`, `sessions`, `queries`, `queryEvents`, `rateLimits`, `retrievalCache`, `embeddingCache`, `exampleAnswers`, `ingestQuarantine`); `DEMO_USER_NAME = "Dr Demo"`.
+- Produces: `db` (Drizzle instance), `sql` (postgres.js tagged template), table objects named as the DDL (`documents`, `documentVersions`, `pages`, `sections`, `chunks`, `glossary`, `corpusState`, `users`, `sessions`, `queries`, `queryEvents`, ~~`rateLimits`~~, `retrievalCache`, `embeddingCache`, `exampleAnswers`, `ingestQuarantine`); `DEMO_USER_NAME = "Dr Demo"`.
 
 - [ ] **Step 1: Write the failing integration tests:**
   - After migrate + seed, `select count(*) from users where display_name='Dr Demo'` = 1.
@@ -125,7 +125,7 @@ Judging rewards **what has been built** (Technical 10). Build in this order. Eve
   - **Unit:** a cookie round-trips to the same `userId`; a tampered cookie returns `null`.
   - **E2E:** unauthenticated `/` redirects to `/passcode`; a wrong code shows `That passcode isn't right.`; the right code lands on `/`.
 - [ ] **Step 2:** Run both. Expected: FAIL.
-- [ ] **Step 3:** Implement the passcode route (compare with `DEMO_PASSCODE` using a timing-safe compare; 5 attempts per 10 min per IP using `rate_limits`), the middleware redirect for everything except `/passcode`, `/api/auth/*` and static assets, and the passcode page with a labelled input.
+- [ ] **Step 3:** Implement the passcode route (compare with `DEMO_PASSCODE` using a timing-safe compare~~; 5 attempts per 10 min per IP using `rate_limits`~~ *(dropped 5 Dec)*), the middleware redirect for everything except `/passcode`, `/api/auth/*` and static assets, and the passcode page with a labelled input.
 - [ ] **Step 4:** Run both. Expected: PASS.
 - [ ] **Step 5: Commit** `feat: add demo passcode gate and signed session`
 
@@ -488,29 +488,29 @@ Judging rewards **what has been built** (Technical 10). Build in this order. Eve
 - [ ] **Step 4:** Run. Expected: PASS.
 - [ ] **Step 5: Commit** `feat: orchestrate the protocol pipeline with memory and audit`
 
-### Task 20: Ask and resume routes: SSE, idempotency, rate limit
+### Task 20: Ask and resume routes: SSE, idempotency, ~~rate limit~~ *(dropped 5 Dec)*
 
 **Files:**
-- Create: `lib/http/sse.ts`, `lib/http/idempotency.ts`, `lib/http/rateLimit.ts`, `app/api/protocols/ask/route.ts`, `app/api/protocols/ask/[queryId]/stream/route.ts`
+- Create: `lib/http/sse.ts`, `lib/http/idempotency.ts`, ~~`lib/http/rateLimit.ts`~~, `app/api/protocols/ask/route.ts`, `app/api/protocols/ask/[queryId]/stream/route.ts`
 - Test: `tests/integration/ask-route.test.ts`
 
 **Interfaces:**
 - Produces:
   - `POST /api/protocols/ask` (body zod: `client_request_id` uuid, `session_id?`, `question` 1–1,000 characters after trim, `clarification?`, `override?`, `refines_query_id?`) → `text/event-stream`, each event `id: <seq>`.
   - `GET …/[queryId]/stream` replays `seq > Last-Event-ID`, then tails live events until `done`.
-  - `rateLimit(key): Promise<{ ok: boolean; retryAfterS: number }>` (20 per 600 s).
+  - ~~`rateLimit(key): Promise<{ ok: boolean; retryAfterS: number }>` (20 per 600 s).~~ *(dropped 5 Dec)*
   - LangSmith flush in `after()`.
 
 - [ ] **Step 1: Write the failing tests:**
   - The same `client_request_id` posted twice runs the pipeline once (spy) and both streams end with the same `done.query_id`.
-  - The 21st request in a window → `rate_limited` with `retry_after_s > 0`.
+  - ~~The 21st request in a window → `rate_limited` with `retry_after_s > 0`.~~ *(dropped 5 Dec)*
   - **(Review Focus 2)** `question: "   "` and a 1,001-character question → HTTP 400 with JSON `{ error: "question_invalid" }` and no pipeline call.
   - **(Review Focus 5)** After `done`, `GET stream` with `Last-Event-ID: 2` returns events 3…`done` and closes.
   - Resume mid-run receives the stored events, then live ones, without duplicates.
 - [ ] **Step 2:** Run. Expected: FAIL.
 - [ ] **Step 3:** Implement (route `export const maxDuration = 60; export const runtime = 'nodejs';`).
 - [ ] **Step 4:** Run. Expected: PASS.
-- [ ] **Step 5: Commit** `feat: add resumable SSE ask endpoint with idempotency and rate limit`
+- [ ] **Step 5: Commit** `feat: add resumable SSE ask endpoint with idempotency`
 
 ### Task 21: Cases, feedback, file and search routes
 

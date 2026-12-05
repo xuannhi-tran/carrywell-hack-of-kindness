@@ -245,16 +245,6 @@ export const queryEvents = pgTable(
 );
 
 // ── Operational ─────────────────────────────────────────────────────────────
-export const rateLimits = pgTable(
-  "rate_limits",
-  {
-    key: text("key").notNull(),
-    windowStart: ts("window_start").notNull(),
-    count: integer("count").notNull().default(0),
-  },
-  (t) => [primaryKey({ columns: [t.key, t.windowStart] })],
-);
-
 export const retrievalCache = pgTable("retrieval_cache", {
   key: text("key").primaryKey(),
   corpusVersion: integer("corpus_version").notNull(),
