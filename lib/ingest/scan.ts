@@ -22,19 +22,8 @@ export function stripRunningFooter(text: string): string {
     .trim();
 }
 
-interface Tok {
-  norm: string;
-  start: number;
-  end: number;
-}
+import { wordTokens as tokens } from "./tokens";
 
-function tokens(text: string): Tok[] {
-  return [...text.matchAll(/[\p{L}\p{N}][\p{L}\p{N}.%/+'’-]*/gu)].map((m) => ({
-    norm: m[0].toLowerCase().replace(/[‐‑‒–—―−]/g, "-").replace(/’/g, "'").replace(/[.]+$/, ""),
-    start: m.index,
-    end: m.index + m[0].length,
-  }));
-}
 
 /** Runs of ≥ 6 words in the text layer that no 4-word sequence of the visible page contains. */
 export function hiddenText(extracted: string, visibleMarkdown: string): string[] {

@@ -57,6 +57,7 @@ const AppConfigSchema = z.object({
     low_text_chars: z.number().int().positive(),
     image_scale: z.number().positive(),
     diagram_max_chars: z.number().int().positive(),
+    chunk_max_chars: z.number().int().positive(),
   }),
   skeleton: z.object({ show_after_ms: z.number().int().nonnegative() }),
 });
