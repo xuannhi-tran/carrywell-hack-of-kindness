@@ -13,6 +13,13 @@ export interface CaseSummary {
   questionCount: number;
 }
 
+export interface StoredTurnEvent {
+  seq: number;
+  type: string;
+  payload: unknown;
+  at: string;
+}
+
 export interface CaseTurn {
   queryId: string;
   turnNo: number;
@@ -20,6 +27,8 @@ export interface CaseTurn {
   status: string;
   sentences: VerifiedSentence[];
   createdAt: string;
+  /** Everything shown live (thinking, steps, tables, conflict…), to rebuild the turn exactly. */
+  events: StoredTurnEvent[];
 }
 
 export interface CaseDetail {
@@ -66,6 +75,19 @@ export async function getCase(userId: string, id: string): Promise<CaseDetail | 
     join document_versions cur on cur.document_id = old.document_id and cur.status = 'current'
     where q.session_id = ${id}`;
 
+  const ids = turns.map((t) => t.id);
+  const eventRows = ids.length
+    ? await sql<{ query_id: string; seq: number; type: string; payload: unknown; created_at: Date }[]>`
+        select query_id, seq, type, payload, created_at from query_events
+        where query_id = any (${ids}::uuid[]) order by query_id, seq`
+    : [];
+  const eventsByQuery = new Map<string, StoredTurnEvent[]>();
+  for (const e of eventRows) {
+    const list = eventsByQuery.get(e.query_id) ?? [];
+    list.push({ seq: e.seq, type: e.type, payload: e.payload, at: new Date(e.created_at).toISOString() });
+    eventsByQuery.set(e.query_id, list);
+  }
+
   return {
     id: s.id,
     title: s.title ?? "Untitled case",
@@ -77,6 +99,7 @@ export async function getCase(userId: string, id: string): Promise<CaseDetail | 
       status: t.status,
       sentences: t.answer?.sentences ?? [],
       createdAt: new Date(t.created_at).toISOString(),
+      events: eventsByQuery.get(t.id) ?? [],
     })),
     superseded,
   };
