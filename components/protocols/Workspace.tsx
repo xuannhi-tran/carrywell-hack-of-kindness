@@ -8,6 +8,7 @@ import { useAskStream, type Turn } from "@/hooks/useAskStream";
 import { COPY } from "@/lib/copy";
 import { toSourceRef } from "./Answer";
 import { Composer } from "./Composer";
+import { QuickOpen } from "./QuickOpen";
 import { SourceViewer } from "./SourceViewer";
 import { Thread } from "./Thread";
 import type { TurnActions } from "./TurnView";
@@ -56,6 +57,17 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
     if (lastSession && params.get("case") !== lastSession) router.replace(`/?case=${lastSession}`);
   }, [lastPhase, lastSession]); // eslint-disable-line react-hooks/exhaustive-deps -- react to completion only
 
+  // Prefetch every cited protocol file as sentences arrive, so a source tag opens instantly.
+  const prefetched = useRef(new Set<string>());
+  const citedVersions = (last?.sentences ?? []).flatMap((s) => s.citations.map((c) => c.version_id)).join(",");
+  useEffect(() => {
+    for (const v of citedVersions.split(",").filter(Boolean)) {
+      if (prefetched.current.has(v)) continue;
+      prefetched.current.add(v);
+      void fetch(`/api/protocols/${v}/file`).catch(() => prefetched.current.delete(v));
+    }
+  }, [citedVersions]);
+
   const actions: TurnActions = {
     onOpen: setSource,
     onClarify: (t: Turn, choice) => {
@@ -85,6 +97,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
         footer={<Composer ref={composerRef} hasTurns={turns.length > 0} busy={state === "streaming"} maxChars={maxChars} onSend={send} onStop={stop} />}
       />
       <SourceViewer source={source} />
+      <QuickOpen onOpen={setSource} />
     </>
   );
 }

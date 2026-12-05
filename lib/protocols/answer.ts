@@ -84,7 +84,7 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   const citationsFor = (s: AnswerSentence): Citation[] =>
     s.citations.map((c) => {
       const ch = chunks.get(c.chunk_id)!;
-      return { chunk_id: c.chunk_id, version_id: ch.versionId, title: ch.title, version: ch.version, page_no: ch.pageStart, quote: c.quote };
+      return { chunk_id: c.chunk_id, version_id: ch.versionId, title: ch.title, version: ch.version, page_no: ch.pageStart, quote: c.quote, derived: ch.derived };
     });
 
   async function supported(s: AnswerSentence): Promise<boolean> {

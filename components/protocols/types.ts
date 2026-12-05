@@ -6,4 +6,6 @@ export interface SourceRef {
   page: number;
   quote?: string;
   derived?: boolean;
+  /** A superseded version shown from a past case. */
+  replaced?: boolean;
 }

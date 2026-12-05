@@ -54,6 +54,8 @@ export interface Citation {
   version: string;
   page_no: number;
   quote: string;
+  /** From a flowchart page: label it, never treat it as word-for-word. */
+  derived?: boolean;
 }
 
 /** One sentence of the model's structured answer (spec §8.6). */

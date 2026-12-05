@@ -49,7 +49,7 @@ describe("generateAnswer", () => {
     const s = events.find((e) => e.type === "sentence") as Extract<PipelineEvent, { type: "sentence" }>;
     expect(s.data.text).toBe("Give adrenaline 0.5 mg IM.");
     expect(s.data.citations[0]).toEqual({
-      chunk_id: "a", version_id: anaph.versionId, title: "Anaphylaxis Management (Adult)", version: "3.2", page_no: 2, quote: "Give adrenaline 0.5 mg IM",
+      chunk_id: "a", version_id: anaph.versionId, title: "Anaphylaxis Management (Adult)", version: "3.2", page_no: 2, quote: "Give adrenaline 0.5 mg IM", derived: false,
     });
     expect(outcome.status).toBe("answered");
   });

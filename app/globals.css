@@ -140,6 +140,14 @@
   }
 }
 
+/* The cited passage on the PDF text layer: the source highlight, text showing through. */
+.react-pdf__Page__textContent mark {
+  /* #FDE68A at 55% so the page text underneath stays readable */
+  background: rgb(253 230 138 / 0.55);
+  color: transparent;
+  border-radius: 2px;
+}
+
 /* Skeleton shimmer: shown only for waits over 300 ms; still in reduced motion. */
 .skeleton {
   border-radius: var(--radius-sm);

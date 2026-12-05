@@ -3,7 +3,7 @@ import { SourceTag } from "./SourceTag";
 import type { SourceRef } from "./types";
 
 export function toSourceRef(c: TurnSentence["citations"][number]): SourceRef {
-  return { versionId: c.version_id, title: c.title, version: c.version, page: c.page_no, quote: c.quote };
+  return { versionId: c.version_id, title: c.title, version: c.version, page: c.page_no, quote: c.quote, derived: c.derived };
 }
 
 /** Lead sentence large, then body sentences; one source tag per distinct page cited. */
