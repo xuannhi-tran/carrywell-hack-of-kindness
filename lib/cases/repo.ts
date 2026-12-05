@@ -27,7 +27,7 @@ export interface CaseDetail {
   title: string;
   startedAt: string;
   turns: CaseTurn[];
-  superseded: { title: string; old: string; new: string; date: string }[];
+  superseded: { versionId: string; title: string; old: string; new: string; date: string }[];
 }
 
 export async function listCases(userId: string): Promise<CaseSummary[]> {
@@ -57,8 +57,8 @@ export async function getCase(userId: string, id: string): Promise<CaseDetail | 
     from queries where session_id = ${id} order by turn_no`;
 
   // Cited versions that have since been replaced by a newer current version.
-  const superseded = await sql<{ title: string; old: string; new: string; date: string }[]>`
-    select distinct d.title, old.version as old, cur.version as new, to_char(cur.approved_on, 'YYYY-MM-DD') as date
+  const superseded = await sql<{ versionId: string; title: string; old: string; new: string; date: string }[]>`
+    select distinct old.id as "versionId", d.title, old.version as old, cur.version as new, to_char(cur.approved_on, 'YYYY-MM-DD') as date
     from queries q
     cross join lateral unnest(q.version_ids) as cited(version_id)
     join document_versions old on old.id = cited.version_id and old.status = 'superseded'

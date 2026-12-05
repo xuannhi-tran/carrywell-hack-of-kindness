@@ -39,6 +39,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
   // A reloaded ?case= URL has no live state: start fresh rather than mixing cases.
   useEffect(() => {
     if (turns.length === 0 && params.get("case")) router.replace(pathname);
+    if (params.get("q")) composerRef.current?.focus();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- first load only
 
   // Open the first cited page of the newest answer as soon as it arrives.
@@ -94,7 +95,7 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
             <p className="text-text-secondary">{COPY.emptyBody(protocolCount)}</p>
           </div>
         }
-        footer={<Composer ref={composerRef} hasTurns={turns.length > 0} busy={state === "streaming"} maxChars={maxChars} onSend={send} onStop={stop} />}
+        footer={<Composer ref={composerRef} initialValue={params.get("q") ?? ""} hasTurns={turns.length > 0} busy={state === "streaming"} maxChars={maxChars} onSend={send} onStop={stop} />}
       />
       <SourceViewer source={source} />
       <QuickOpen onOpen={setSource} />

@@ -7,11 +7,12 @@ import { COPY } from "@/lib/copy";
 export const Composer = forwardRef<HTMLInputElement, {
   hasTurns: boolean;
   busy: boolean;
+  initialValue?: string;
   maxChars: number;
   onSend: (q: string) => void;
   onStop: () => void;
-}>(function Composer({ hasTurns, busy, maxChars, onSend, onStop }, ref) {
-  const [value, setValue] = useState("");
+}>(function Composer({ hasTurns, busy, initialValue = "", maxChars, onSend, onStop }, ref) {
+  const [value, setValue] = useState(initialValue);
   function submit(e: FormEvent) {
     e.preventDefault();
     const q = value.trim();
