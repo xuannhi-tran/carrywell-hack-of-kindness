@@ -11,8 +11,8 @@ export default function WorkspaceLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex h-dvh min-h-[600px] flex-col bg-bg-app text-[0.9375rem] leading-normal text-text">
       <TopBar hospitalName={env().HOSPITAL_NAME} userName={DEMO_USER_NAME} />
-      <main className="flex min-h-0 flex-1 flex-wrap gap-5 px-6 py-5">
-        <Suspense fallback={<div className="flex-[0_0_64px]" aria-hidden />}>
+      <main className="flex min-h-0 flex-1 gap-3 px-4 pt-2 pb-4">
+        <Suspense fallback={<div className="flex-[0_0_52px]" aria-hidden />}>
           <CasesNav />
         </Suspense>
         {children}

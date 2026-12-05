@@ -43,14 +43,14 @@ export function ReadAs({ interpretation, onChange }: { interpretation: Interpret
           <span role="menu" className="absolute top-9 left-0 z-10 flex min-w-48 flex-col rounded-md border border-border bg-bg-surface p-1 shadow-paper">
             {interpretation.expansions.flatMap((e) =>
               e.alternatives.map((alt) => (
-                <button key={`${e.term}-${alt}`} role="menuitem" type="button" className="min-h-10 rounded-sm px-3 text-left hover:bg-bg-subtle"
+                <button key={`${e.term}-${alt}`} role="menuitem" type="button" className="min-h-10 rounded-sm px-3 text-left transition-colors hover:bg-hover"
                   onClick={() => { setOpen(false); onChange({ term: e.term, choice: alt }); }}>
                   {`${e.term} → ${alt}`}
                 </button>
               )),
             )}
             {POPULATIONS.filter((p) => p !== interpretation.population).map((p) => (
-              <button key={p} role="menuitem" type="button" className="min-h-10 rounded-sm px-3 text-left hover:bg-bg-subtle"
+              <button key={p} role="menuitem" type="button" className="min-h-10 rounded-sm px-3 text-left transition-colors hover:bg-hover"
                 onClick={() => { setOpen(false); onChange({ population: p }); }}>
                 {POPULATION_LABELS[p]}
               </button>

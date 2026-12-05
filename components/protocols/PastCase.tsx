@@ -7,9 +7,9 @@ import { NEW_CASE_EVENT } from "@/components/shell/NewCaseButton";
 import type { Turn } from "@/hooks/useAskStream";
 import type { CaseDetail } from "@/lib/cases/repo";
 import { COPY } from "@/lib/copy";
-import { toSourceRef } from "./Answer";
+import { siblingSources, toSourceRef } from "./Answer";
 import { QuickOpen } from "./QuickOpen";
-import { SourceViewer } from "./SourceViewer";
+import { SourceSplit } from "./SourceSplit";
 import { Thread } from "./Thread";
 import type { TurnActions } from "./TurnView";
 import type { SourceRef } from "./types";
@@ -44,7 +44,11 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
 
   const first = detail.turns[0]?.sentences[0]?.citations[0];
   const [source, setSource] = useState<SourceRef | null>(first ? mark(toSourceRef(first)) : null);
-  const open = (s: SourceRef) => setSource(mark(s));
+  const [paneOpen, setPaneOpen] = useState(first !== undefined);
+  const open = (s: SourceRef) => {
+    setSource(mark(s));
+    setPaneOpen(true);
+  };
 
   const actions: TurnActions = {
     onOpen: open,
@@ -62,11 +66,11 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
   const lastQuestion = detail.turns.at(-1)?.question;
 
   return (
-    <>
+    <SourceSplit source={source} open={paneOpen} onOpenChange={setPaneOpen} siblings={siblingSources(turns, sourceKey(source))} onOpen={open}>
       <Thread
         turns={turns}
         readOnly
-        protocolCount={0}
+        protocolCount={null}
         skeletonDelayMs={0}
         activeKey={sourceKey(source)}
         actions={actions}
@@ -82,7 +86,7 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
           </div>
         ))}
         footer={
-          <div className="flex flex-wrap items-center gap-3 border-t border-border px-6 py-4 text-[0.875rem] text-text-muted">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-bg-subtle py-2 pr-2 pl-4 text-[0.875rem] text-text-muted">
             <span>Past cases are read-only, so two patients never mix.</span>
             <button type="button" onClick={() => newCase()} className="ml-auto min-h-11 rounded-md border-[1.5px] border-brand bg-bg-surface px-4 font-bold text-brand-strong">
               Start a new case
@@ -90,8 +94,7 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
           </div>
         }
       />
-      <SourceViewer source={source} />
       <QuickOpen onOpen={open} />
-    </>
+    </SourceSplit>
   );
 }

@@ -19,7 +19,7 @@ export function ThemeSwitch() {
   const current = mounted ? (theme ?? "system") : undefined;
 
   return (
-    <div role="group" aria-label="Colour theme" className="inline-flex gap-0.5 rounded-lg bg-white/15 p-[3px]">
+    <div role="group" aria-label="Colour theme" className="inline-flex gap-0.5 rounded-lg border border-border bg-bg-subtle p-[3px]">
       {OPTIONS.map((o) => {
         const on = current === o.value;
         return (
@@ -28,7 +28,7 @@ export function ThemeSwitch() {
             type="button"
             aria-pressed={on}
             onClick={() => setTheme(o.value)}
-            className={`min-h-10 rounded-md px-3 text-[0.8125rem] ${on ? "bg-white font-bold text-bar-ink" : "text-white hover:bg-white/10"}`}
+            className={`min-h-9 rounded-md px-3 text-[0.8125rem] transition-colors ${on ? "bg-bg-surface font-bold text-brand-strong shadow-sm" : "text-text-muted hover:bg-hover hover:text-text"}`}
           >
             {o.label}
           </button>
