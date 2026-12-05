@@ -11,7 +11,8 @@ import {
   type CachedRetrieval,
 } from "./cache";
 import type { Rewrite } from "./rewrite";
-import { POPULATIONS, POPULATION_LABELS, type Candidate, type Chunk, type Ctx, type Population } from "./types";
+import { CHUNK_COLUMNS, CHUNK_JOINS, loadChunks, toChunk, type ChunkRow } from "./chunkRepo";
+import { POPULATIONS, POPULATION_LABELS, type Candidate, type Ctx, type Population } from "./types";
 
 // Hybrid retrieval (spec §8.3): BM25-style full text + pgvector cosine over current
 // versions only, fused with Reciprocal Rank Fusion, in one SQL round trip per query.
@@ -21,50 +22,6 @@ export type Embedder = (texts: string[]) => Promise<number[][]>;
 export interface RetrieveResult {
   candidates: Candidate[];
   refineOptions: CachedRetrieval["refineOptions"];
-}
-
-interface Row {
-  id: string;
-  section_id: string;
-  version_id: string;
-  title: string;
-  version: string;
-  heading_path: string;
-  page_start: number;
-  page_end: number;
-  display_md: string;
-  source_text: string;
-  context_header: string;
-  is_table: boolean;
-  derived: boolean;
-  high_alert: boolean;
-  drugs: string[];
-  population: string[];
-}
-
-const CHUNK_COLUMNS = sql`
-  c.id, c.section_id, c.version_id, d.title, v.version, s.heading_path, c.page_start, c.page_end,
-  c.display_md, c.source_text, c.context_header, c.is_table, c.derived, c.high_alert, c.drugs, c.population`;
-
-function toChunk(r: Row): Chunk {
-  return {
-    id: r.id,
-    sectionId: r.section_id,
-    versionId: r.version_id,
-    title: r.title,
-    version: r.version,
-    sectionHeading: r.heading_path,
-    pageStart: r.page_start,
-    pageEnd: r.page_end,
-    displayMd: r.display_md,
-    sourceText: r.source_text,
-    contextHeader: r.context_header,
-    isTable: r.is_table,
-    derived: r.derived,
-    highAlert: r.high_alert,
-    drugs: r.drugs,
-    population: r.population.filter((p): p is Population => (POPULATIONS as readonly string[]).includes(p)),
-  };
 }
 
 /** Words joined with OR so synonyms widen recall; ts_rank_cd still favours passages matching more of them. */
@@ -82,7 +39,7 @@ async function search(
   population: Population | null,
   boost: string[],
   ctx: Ctx,
-): Promise<(Row & { rrf: number; bm25_rank: number | null; vec_rank: number | null })[]> {
+): Promise<(ChunkRow & { rrf: number; bm25_rank: number | null; vec_rank: number | null })[]> {
   const k = ctx.cfg.retrieval.k_each;
   const rrfK = ctx.cfg.retrieval.rrf_k;
   const emb = embedding ? toVector(embedding) : null;
@@ -118,23 +75,9 @@ async function search(
            f.bm25_rank::int as bm25_rank, f.vec_rank::int as vec_rank
     from fused f
     join chunks c on c.id = f.id
-    join document_versions v on v.id = c.version_id
-    join documents d on d.id = v.document_id
-    join sections s on s.id = c.section_id
+    ${CHUNK_JOINS}
     order by rrf desc, c.id
     limit ${k}`;
-}
-
-async function loadChunks(ids: string[]): Promise<Map<string, Chunk>> {
-  if (ids.length === 0) return new Map();
-  const rows = await sql<Row[]>`
-    select ${CHUNK_COLUMNS}
-    from chunks c
-    join document_versions v on v.id = c.version_id
-    join documents d on d.id = v.document_id
-    join sections s on s.id = c.section_id
-    where c.id = any (${ids}::uuid[]) and v.status = 'current'`;
-  return new Map(rows.map((r) => [r.id, toChunk(r)]));
 }
 
 function refineOptionsFor(candidates: Candidate[], answered: Population): CachedRetrieval["refineOptions"] {
