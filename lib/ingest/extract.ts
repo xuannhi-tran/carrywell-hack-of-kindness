@@ -5,7 +5,7 @@ import { getConfig } from "@/lib/config/config";
 async function open(bytes: Uint8Array) {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   // pdf.js takes ownership of the buffer it is given: pass a copy.
-  const task = pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: true, isEvalSupported: false });
+  const task = pdfjs.getDocument({ data: bytes.slice(), useSystemFonts: true });
   const doc = await task.promise;
   return Object.assign(doc, { close: () => task.destroy() });
 }
