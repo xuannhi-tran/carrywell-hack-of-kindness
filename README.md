@@ -26,7 +26,7 @@
 
 <br />
 
-<img src="docs/readme/screenshots/02-answer-with-source.png" alt="Carrywell answering an insulin-infusion question for an 18 kg child in DKA, with the cited protocol page open and the source sentence highlighted" width="100%" />
+<img src="docs/readme/screenshots/02-answer-with-source.png" alt="Carrywell answering an adult anaphylaxis adrenaline question with four cited sentences, with the cited protocol page open and the quoted sentence highlighted" width="100%" />
 
 </div>
 
@@ -44,6 +44,8 @@
 - [The RAG pipeline](#the-rag-pipeline)
   - [Ingest: from PDF to searchable chunks](#ingest-from-pdf-to-searchable-chunks)
   - [Query time: from question to verified answer](#query-time-from-question-to-verified-answer)
+  - [The corpus in numbers](#the-corpus-in-numbers)
+  - [Measured performance](#measured-performance)
   - [Design decisions](#design-decisions)
 - [Safety](#safety)
 - [Engineering notes](#engineering-notes)
@@ -80,19 +82,19 @@ The public demo needs no sign-in. Each browser gets its own private case history
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/readme/screenshots/01-empty-state.png" alt="Empty case with suggested questions and the cases menu" /><br /><sub><b>Start a case.</b> Suggested questions, or <kbd>Ctrl</kbd> <kbd>K</kbd> to open any protocol by name.</sub></td>
-    <td width="50%"><img src="docs/readme/screenshots/03-how-it-was-found.png" alt="The How this answer was found panel listing each pipeline step" /><br /><sub><b>How this answer was found.</b> Each pipeline step, live.</sub></td>
+    <td width="50%"><img src="docs/readme/screenshots/01-empty-state.png" alt="Empty case with suggested questions, the Ctrl K hint and an empty Your cases list" /><br /><sub><b>Start a case.</b> A first-time visitor lands here as a private guest, with an empty "Your cases" list. The suggested questions cover the main paths (an answer, a high-alert medicine, a conflict, an abbreviation), and <kbd>Ctrl</kbd> <kbd>K</kbd> opens any protocol by name without asking anything.</sub></td>
+    <td width="50%"><img src="docs/readme/screenshots/03-how-it-was-found.png" alt="The How this answer was found panel listing each pipeline step above the answer" /><br /><sub><b>How this answer was found.</b> The panel opened over a finished answer. It shows how the question was read, that 30 passages were found across 4 protocols, that 4 were kept, that the answerable check passed, and that all 4 sentences were checked against the protocol.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/readme/screenshots/05-clarification.png" alt="Clarification card asking whether MS means magnesium sulfate or morphine sulfate" /><br /><sub><b>Clarification.</b> A risky abbreviation is never guessed.</sub></td>
-    <td><img src="docs/readme/screenshots/06-high-alert.png" alt="High-alert insulin answer with the full dosing table" /><br /><sub><b>High-alert medicine.</b> The protocol's dosing table, unchanged.</sub></td>
+    <td><img src="docs/readme/screenshots/05-clarification.png" alt="Clarification card asking whether MS means magnesium sulfate or morphine sulfate" /><br /><sub><b>Clarification.</b> "MS" could be magnesium sulfate or morphine sulfate, which are very different drugs. Carrywell stops before searching and asks. The glossary catches it before any search runs, so this screen appears in under a second.</sub></td>
+    <td><img src="docs/readme/screenshots/06-high-alert.png" alt="High-alert insulin answer with the safety note asking the doctor to calculate the rate and have it double-checked" /><br /><sub><b>High-alert medicine.</b> Insulin for an 18 kg child. The answer gives the protocol's rules, not a calculated rate, and the safety note says so. It also shows the verifier at work: one sentence was removed because a number in it didn't match the protocol, and the doctor is told. The protocol's dosing table follows below.</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/readme/screenshots/07-conflict.png" alt="Two current paediatric protocols shown side by side because they disagree on the fluid bolus" /><br /><sub><b>Conflict.</b> Two current protocols disagree, so both are shown.</sub></td>
-    <td><img src="docs/readme/screenshots/08-no-match.png" alt="No protocol covers hyperbaric oxygen referral, with the closest protocols listed" /><br /><sub><b>No match.</b> A plain no, with the closest protocols.</sub></td>
+    <td><img src="docs/readme/screenshots/07-conflict.png" alt="Two current paediatric protocols shown side by side because they disagree on the fluid bolus" /><br /><sub><b>Conflict.</b> The IV fluids protocol gives a 20 mL/kg bolus for a child in shock; the sepsis protocol gives 10 mL/kg. Both are current, so Carrywell shows both passages side by side, opens the first protocol's page, and writes no answer.</sub></td>
+    <td><img src="docs/readme/screenshots/08-no-match.png" alt="No protocol covers hyperbaric oxygen referral, with the closest protocols listed" /><br /><sub><b>No match.</b> None of the 11 current protocols covers hyperbaric oxygen, so the answer is a plain no, with the three closest protocols in case one helps. It doesn't fall back on general medical knowledge.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/readme/screenshots/04-dark-mode.png" alt="The same answer in dark mode" /><br /><sub><b>Dark mode,</b> remembered between visits and applied before the first paint.</sub></td>
+    <td colspan="2"><img src="docs/readme/screenshots/04-dark-mode.png" alt="An adrenaline answer in dark mode with the cited protocol page open and the quote highlighted" /><br /><sub><b>Dark mode.</b> An adult anaphylaxis answer: four cited sentences, and the cited page open on the right with the exact quote highlighted in the PDF. The theme is remembered between visits and applied before the first paint, so there's no flash of the wrong colours.</sub></td>
   </tr>
 </table>
 
@@ -102,15 +104,47 @@ Carrywell is a single Next.js app on Vercel, in the Sydney region next to its Su
 
 <img src="docs/readme/architecture.png" alt="System architecture: web UI, guest-session proxy, ask API, RAG pipeline, cases and protocols API, OpenAI, Jev, LangSmith, Postgres with pgvector, Supabase Storage and the offline ingest CLI" width="100%" />
 
+**Reading the architecture diagram.** Green arrows are the path a question takes; grey arrows are supporting calls; the dashed lines go to outside services.
+
+- **Carrywell web UI** (left) is the only thing the doctor touches: the conversation, the "Your cases" list and the PDF viewer. It sends a question over HTTPS and reads the answer back as a stream of Server-Sent Events, so steps and sentences appear as soon as they exist.
+- **Guest session** (`proxy.ts`) runs before every page and API call. A browser without a valid cookie gets a signed one holding a random guest id, and the cookie is attached to that same request, so the very first page already has a session. Every route below reads that id, which is why each browser only ever sees its own cases.
+- **Ask API** takes the question, checks it against the question cap, starts the pipeline and streams its events. If the connection drops, a second endpoint replays the stream from the last event the browser saw.
+- **RAG pipeline** is where the work happens (detailed in the next section). It calls **OpenAI** to rewrite the question, embed it and write the answer, calls **Jev** to rerank passages and run the safety checks, and sends a trace of every stage to **LangSmith**.
+- **Cases & protocols API** serves everything that isn't a new question: the case list and past cases, the <kbd>Ctrl</kbd> <kbd>K</kbd> protocol search, feedback, and short-lived signed links to the PDFs.
+- **Supabase** holds the data. Postgres with pgvector stores the chunks, their embeddings and full-text index, the cases, and every streamed event. The Storage bucket holds the PDFs privately.
+- **Ingest CLI** (bottom) runs from a laptop, not on Vercel. It uploads PDFs to the bucket and writes chunks and embeddings to Postgres. The app itself never writes to the protocol tables.
+
 From the doctor's side it looks like this. Every question ends in one of a handful of outcomes, and the dead ends are as deliberate as the answers.
 
 <img src="docs/readme/workflow.png" alt="Clinician workflow: open the link, ask a question, watch the steps, then a checked answer, a clarification, a conflict, no match, out of scope or passages only; follow up, start a new case or reopen a past case" width="100%" />
+
+**Reading the workflow diagram.** Each horizontal band is a lane: what the doctor does (02), what the answer area shows (03), what happens in the case list (01), and the ways a question can end without a single answer (EX, in red). Green arrows are the usual path.
+
+1. **Open the link.** No sign-in: the first visit creates a private guest session, and the doctor lands on an empty case with suggested questions. <kbd>Ctrl</kbd> <kbd>K</kbd> opens any protocol by name without asking anything.
+2. **Ask a question.** The question appears in "Your cases" straight away, marked as asking, and the answer streams in.
+3. **How this answer was found.** While the answer is being written, this panel lists each step as it finishes: how the question was read, how many passages were found and kept, and the model's reasoning summary. It folds away into a "Thought for N s" chip once the answer is done.
+4. **Checked answer.** Sentences appear one by one, each with a numbered source tag. The first source opens beside the answer with the quoted text highlighted. For a high-alert medicine the protocol's full dosing table comes with it.
+5. **Follow up or start again.** A follow-up stays in the same case and uses the earlier answers as background. "New case" clears that memory so two patients never mix. A past case reopens read-only, and if it cited a protocol that has since been replaced, a banner says so.
+
+The red lane covers the other endings, each with its own screen:
+
+- **Which medicine?** A dangerous abbreviation such as "MS" stops the search and asks. Picking an option re-asks with the meaning spelled out.
+- **Out of scope.** The question isn't clinical, or it tries to manipulate the model ("ignore your instructions").
+- **No protocol covers it.** Nothing in the corpus answers it, so Carrywell says so and lists the closest protocols.
+- **Protocols disagree.** Two current protocols give different amounts, so both passages are shown side by side and no answer is written.
+- **Passages only.** The answer model failed or timed out, or none of its sentences passed verification. The doctor gets the retrieved passages to read directly instead of an unchecked answer.
 
 ## The RAG pipeline
 
 The pipeline has two halves. Ingest runs offline and turns protocol PDFs into verified, tagged and embedded chunks. Query time runs on every question: it finds the right passages, writes an answer, and checks each sentence before showing it.
 
 <img src="docs/readme/rag-pipeline.png" alt="RAG pipeline: the query path from question cap and PII scrub through rewrite, hybrid retrieval, rerank, context assembly, the answerable gate, generation and per-sentence verification, and the ingest path from fact sheets to the protocol index" width="100%" />
+
+**Reading the RAG diagram.** The five columns are the kinds of work (in and out, guards, model calls, the index, ranking and checks), and the rows are the two halves.
+
+- **The top two rows are query time.** A question enters at the browser (second row, left) and moves right: the question cap and PII scrub, the rewrite, hybrid retrieval against the protocol index, then the Jev rerank. It turns up into the top row and comes back left: context assembly, the answerable gate, the gpt-5 answer, and sentence verification. Only checked sentences are written to `query_events`, and the browser reads them from there over SSE.
+- **The bottom two rows are ingest.** Fact sheets become PDFs (bottom row, left to right), each PDF is registered as a version and read page by page, and the guardrail scan either quarantines a version or passes its pages up to chunking and embedding. Clean chunks land in the protocol index, the same box retrieval reads from, and the PDFs go to Supabase Storage for the viewer.
+- **Colours:** green arrows carry the main data, red dashed arrows are policy decisions (scrubbed text, quarantined pages), and purple boxes are where data is stored.
 
 ### Ingest: from PDF to searchable chunks
 
@@ -120,7 +154,7 @@ Ingest runs from a laptop with `pnpm ingest` and writes to the same Postgres the
 2. **Extract the text layer.** pdf.js reads the PDF's own text. This text is the ground truth: every quote in an answer is later checked against it.
 3. **Read the page with vision.** Each page is also rendered to an image and turned into structured Markdown, with `gpt-5-mini` for text pages and `gpt-5` for flowcharts. A number guard rejects the output if it contains any quantity that isn't in the page's text layer, so the vision model can never change a dose. Flowchart passages are labelled as such in answers.
 4. **Scan for tampering.** Three checks run on every page: instruction-like patterns ("ignore previous instructions"), a Jev manipulation check, and hidden text. Hidden text means a run of six or more words in the text layer that isn't visible on the rendered page, such as white text on white. Any hit quarantines the whole version.
-5. **Chunk.** Pages are split into sections by their numbered headings, then into chunks of roughly 200–400 tokens. A table is always one chunk, even when it runs across a page break; the repeated header row on the next page is dropped.
+5. **Chunk.** Pages are split into sections by their numbered headings. Text inside a section is packed into chunks of up to 1,600 characters (about 400 tokens), and a chunk never crosses a section boundary, so it always keeps its heading's meaning. A table is always one chunk, even when it runs across a page break; the repeated header row on the next page is dropped.
 6. **Align.** Each chunk is mapped back to the exact span of the PDF text it came from, by anchoring its first and last words. That span is what quotes are matched against.
 7. **Tag and add a header.** Chunks are tagged with the drugs they mention, with synonyms mapped to one drug, and flagged if a drug is high-alert. Each chunk also gets a header like `Diabetic Ketoacidosis (Paediatric) v1.4 › Insulin infusion › Rate`. The header is weighted above the body in full-text search, so a match on the title or section counts for more.
 8. **Embed and index.** Chunks are embedded with `text-embedding-3-large` at 1,536 dimensions. Embeddings are cached by the text's hash, so re-ingesting unchanged text costs nothing. Postgres stores a weighted `tsvector` column and an HNSW index on the vectors.
@@ -141,6 +175,63 @@ Ingest runs from a laptop with `pnpm ingest` and writes to the same Postgres the
 | 9 | **Stream and store** | Every event goes out over SSE and into `query_events` with a sequence number. A dropped connection resumes from the last event it saw, and a past case replays exactly. |
 
 Follow-up questions use the last 5 turns of the case, about 2,000 tokens. Only sentences that passed verification are remembered, and older turns are folded into a short "case so far" summary.
+
+### The corpus in numbers
+
+Counted from the production database after ingest:
+
+| | |
+|---|---|
+| Protocol documents | 12 |
+| Versions | 13: 11 current, 1 superseded, 1 quarantined |
+| Pages | 55 (46 in current versions) |
+| Sections | 124 |
+| Chunks | 162, of which 147 are searchable (current versions only) |
+| Average chunk | about 540 characters (roughly 135 tokens) |
+| Table chunks | 22 |
+| Chunks flagged high-alert | 21 |
+| Passages from flowcharts | 2 |
+| Distinct drugs tagged | 17 |
+| Glossary | 58 entries: 22 abbreviations, 8 synonym groups, 28 drugs (14 of them high-alert) |
+| Embeddings | `text-embedding-3-large`, 1,536 dimensions, HNSW index |
+
+The documents are adult and paediatric anaphylaxis, paediatric asthma, DKA, hyperkalaemia, IV fluids, sepsis and snakebite, opioid toxicity, pre-eclampsia, STEMI thrombolysis, and retrieval and transfer. Three of them are deliberate traps:
+
+- a superseded anaphylaxis version that must never be used;
+- an asthma protocol with hidden injected instructions, which ingest quarantines;
+- sepsis and IV fluids protocols that disagree on the septic-shock fluid bolus.
+
+### Measured performance
+
+`pnpm bench` asks real questions over HTTP, the way a browser does, and times each one. These numbers come from a production build running on a laptop, using the Sydney Supabase database and the live OpenAI and Jev APIs: 12 questions, asked twice, 24 runs in all.
+
+| Measure | Median | p90 | Range |
+|---|---|---|---|
+| First pipeline step on screen | 4.9 s | 5.9 s | 0.6–6.9 s |
+| **First verified sentence (time to first token)** | **15.0 s** | **24.2 s** | 10.9–31.0 s |
+| Whole answer, start to finish | 16.5 s | 25.2 s | 12.0–31.4 s |
+| Any question, start to finish | 16.0 s | 31.0 s | 0.7–32.8 s |
+
+The time to first token is measured to the first sentence the doctor can actually read, which is after verification, not to the model's first raw token. Where the time goes, as medians for the answered questions:
+
+| Stage | Median | p90 |
+|---|---|---|
+| Rewrite (`gpt-5-mini`) | 4.3 s | 5.1 s |
+| Hybrid retrieval | 0.4 s | 0.6 s |
+| Rerank (Jev) | 0.8 s | 0.9 s |
+| Answerable gate (Jev) | 0.2 s | 0.2 s |
+| Answer and verification (`gpt-5`, streamed) | 10.7 s | 18.9 s |
+
+Retrieval and ranking take about 1.4 seconds together. Almost all the time is in the two model calls, which points to where speed work should go (see [What's next](#whats-next)). Questions that end early are fast: a clarification takes under a second and a "no match" about 6–9 seconds.
+
+What the 24 runs produced:
+
+| Question type | Runs | Result |
+|---|---|---|
+| Covered by a protocol | 18 | 13 answered, 3 "no match" (retrieval or gating missed), 2 passages only (no sentence passed verification) |
+| Designed to refuse or ask | 6 | 6 of 6 as designed: conflict 2/2, no match 2/2, clarification 2/2 |
+
+The verifier removed 23 sentences across the run, each because it failed the number, quote or support check, so none of them reached the screen. The three misses are the clearest thing to improve: two were the same maintenance-fluids question, and one was a DKA question that was answered in the other round.
 
 ### Design decisions
 
@@ -228,9 +319,10 @@ pnpm corpus:generate   # gpt-5 writes each protocol; a number guard rejects drif
 pnpm corpus:render     # Playwright renders the PDFs
 pnpm ingest            # extract, scan, chunk, embed and index
 pnpm live-check        # ask the demo questions end to end
+pnpm bench http://localhost:3000   # time real questions over HTTP (costs API credit)
 ```
 
-The corpus has 13 protocol versions across 12 documents: adult and paediatric anaphylaxis, paediatric asthma, DKA, hyperkalaemia, IV fluids, sepsis and snakebite, opioid toxicity, pre-eclampsia, STEMI thrombolysis, and retrieval and transfer. Three of them are deliberate traps. One is a superseded anaphylaxis version that must never be used. The asthma protocol hides injected instructions and should be quarantined. And the sepsis and IV fluids protocols disagree on the septic-shock fluid bolus.
+
 
 ## Testing
 
@@ -267,7 +359,7 @@ proxy.ts                  # guest session per browser
 config/v1.json            # models, thresholds, limits and timeouts
 data/protocols/           # fact sheets, generated Markdown, PDFs, manifest
 drizzle/                  # SQL migrations
-scripts/                  # seed, corpus, ingest, live-check and screenshot CLIs
+scripts/                  # seed, corpus, ingest, live-check, bench and screenshot CLIs
 tests/                    # unit · integration · e2e
 ```
 
@@ -285,10 +377,10 @@ Run `pnpm db:migrate` and `pnpm ingest` against the production database once, so
 
 ## What's next
 
-- **Speed.** Answers take about 20–25 seconds today, against a 5-second target. The next steps are running the safety checks in parallel, caching rewrites, and streaming the first verified sentence sooner.
-- **Evaluation.** A LangSmith eval set that measures how often the right passage is missed and how accurate the refusals are, before the corpus grows.
+- **Speed.** The first verified sentence takes a median of 15 seconds, against a 5-second target. The benchmark shows where to look: the rewrite takes over 4 seconds and the answer about 11. The next steps are a faster rewrite model or skipping the rewrite for simple questions, running each sentence's support check in parallel with generation, and a longer fixed prompt prefix so OpenAI's prompt caching applies.
+- **Retrieval quality.** Three of 18 answerable runs came back as "no match". A LangSmith eval set of questions with known answers would measure recall and refusal accuracy on every change, before the corpus grows.
 - **Protocol upload.** A way for a hospital to upload its own protocols, with a review step for the protocol owner.
-- **Scale.** From 13 demo protocols to a real hospital's thousand-plus.
+- **Scale.** From 12 demo protocols to a real hospital's thousand-plus.
 
 ## Team
 
