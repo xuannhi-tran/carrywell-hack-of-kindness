@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "@/lib/db/client";
-import { runAsk, type AskRequest } from "@/lib/protocols/pipeline";
+import { MANIPULATION_QUESTION, runAsk, type AskRequest } from "@/lib/protocols/pipeline";
 import type { PipelineEvent } from "@/lib/protocols/types";
 import { seed } from "@/scripts/seed";
 import { axis, resetCorpus, seedChunk } from "../helpers/corpus";
@@ -106,6 +106,60 @@ async function ask(req: Partial<AskRequest> & { question: string }) {
   );
   return { ...res, events, types: events.map((e) => e.type) };
 }
+
+describe("when an AI provider runs out of credit", () => {
+  it("shows the matching passages and says answers are paused when OpenAI has no credit", async () => {
+    let openaiCalls = 0;
+    mock(); // Jev as usual
+    server.use(
+      http.post(RESPONSES_URL, () => {
+        openaiCalls += 1;
+        return HttpResponse.json(
+          { error: { message: "credit (test)", type: "insufficient_quota", code: "credit_balance_exhausted", param: null } },
+          { status: 429 },
+        );
+      }),
+    );
+    const r = await ask({ question: "adult anaphylaxis adrenaline dose?" });
+    expect(r.status).toBe("fallback");
+    const fb = r.events.find((e) => e.type === "fallback") as Extract<PipelineEvent, { type: "fallback" }>;
+    expect(fb.data.reason).toBe("ai_unavailable");
+    expect(fb.data.passages.length).toBeGreaterThan(0);
+    // The first refusal pauses OpenAI: the answer model is never called.
+    expect(openaiCalls).toBe(1);
+  });
+
+  it("keeps answering, with the checks run by the backup model, when Jev has no credit", async () => {
+    server.use(
+      http.post(JEV, () => new HttpResponse(null, { status: 402 })),
+      http.post(RESPONSES_URL, async ({ request }) => {
+        const body = (await request.json()) as { stream?: boolean; input: string; text?: { format?: { name?: string } } };
+        if (body.stream) {
+          const draft = {
+            status: "answered",
+            sentences: [{ text: "Give adrenaline 0.5 mg IM.", citations: [{ chunk_id: anaphChunk, quote: "Give adrenaline 0.5 mg IM" }] }],
+            show_full_table_chunk_ids: [],
+          };
+          return responsesStream({ output: JSON.stringify(draft) });
+        }
+        const format = body.text?.format?.name;
+        if (format === "check") {
+          const { question } = JSON.parse(body.input) as { question: string };
+          return HttpResponse.json(responsesBody({ verdict: question === MANIPULATION_QUESTION ? "no" : "yes" }));
+        }
+        if (format === "rerank") {
+          const { passages } = JSON.parse(body.input) as { passages: { id: string }[] };
+          return HttpResponse.json(responsesBody({ scores: passages.map((p) => ({ id: p.id, score: 3, reason: "relevant" })) }));
+        }
+        return HttpResponse.json(responsesBody(rewriteOutput()));
+      }),
+    );
+    const r = await ask({ question: "adult anaphylaxis adrenaline dose?" });
+    expect(r.status).toBe("answered");
+    expect(r.types).toContain("sentence");
+    expect(r.types.filter((t) => t === "notice")).toHaveLength(1);
+  });
+});
 
 describe("runAsk", () => {
   it("answers end to end and records the audit row", async () => {

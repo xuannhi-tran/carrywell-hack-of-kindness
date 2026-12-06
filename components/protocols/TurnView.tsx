@@ -94,11 +94,11 @@ export function TurnView({
       )}
       {turn.conflict && <ConflictBlock passages={turn.conflict} onOpen={actions.onOpen} />}
       {!turn.conflict && <Answer sentences={turn.sentences} latest={latest} activeKey={activeKey} onOpen={actions.onOpen} />}
-      <SafetyStrip notes={safetyNotes({ question: turn.question, hasHighAlert: turn.fullTables.length > 0, dropped: turn.dropped })} />
+      <SafetyStrip notes={safetyNotes({ question: turn.question, hasHighAlert: turn.fullTables.length > 0, dropped: turn.dropped, backupChecker: turn.backupChecker })} />
       <ProtocolTables tables={turn.fullTables} titles={titlesOf(turn)} onOpen={actions.onOpen} />
       {!turn.conflict && <SourcesRow sources={citedSources(turn.sentences)} activeKey={activeKey} onOpen={actions.onOpen} />}
       {turn.unverified && <PassagesList intro={COPY.unverified} passages={turn.unverified} onOpen={actions.onOpen} />}
-      {turn.fallback && <PassagesList intro={COPY.fallback} passages={turn.fallback.passages} onOpen={actions.onOpen} />}
+      {turn.fallback && <PassagesList intro={COPY.fallbackIntro(turn.fallback.reason)} passages={turn.fallback.passages} onOpen={actions.onOpen} />}
       {turn.documents && (
         <NoMatchCard closest={turn.documents} protocolCount={protocolCount}
           onOpen={(d) => actions.onOpen({ versionId: d.version_id, title: d.title, version: d.version, page: 1 })} />

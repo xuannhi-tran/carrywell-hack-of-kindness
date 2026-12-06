@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSections, chunkSection, tagChunk, type PageInput } from "@/lib/ingest/chunk";
+import { buildSections, chunkSection, tagChunk, tagDraft, type PageInput } from "@/lib/ingest/chunk";
 import { readGlossaryFile } from "@/lib/protocols/glossaryFile";
 
 const page = (pageNo: number, markdown: string, over: Partial<PageInput> = {}): PageInput => ({ pageNo, markdown, text: markdown, isDiagram: false, ingestFlags: [], ...over });
@@ -45,5 +45,23 @@ describe("tagChunk", () => {
   it("tags drugs and high-alert medicines", () => {
     const tags = tagChunk("Start an insulin infusion at 0.05 units/kg/hour.", readGlossaryFile(), ["insulin"]);
     expect(tags).toEqual({ drugs: ["insulin"], highAlert: true });
+  });
+});
+
+describe("tagDraft", () => {
+  it("tags a dosing table from its section heading when the table never names the drug", () => {
+    const md = "| Indication | Dose | Route |\n|---|---|---|\n| Loading for seizure prevention | 4 g | IV |";
+    const tags = tagDraft(
+      { heading: "C. Magnesium sulfate dosing table (high-alert medicine)", displayMd: md, sourceText: "Indication Dose Route Loading for seizure prevention 4 g IV" },
+      readGlossaryFile(),
+      ["magnesium sulfate"],
+    );
+    expect(tags).toEqual({ drugs: ["magnesium sulfate"], highAlert: true });
+  });
+
+  it("leaves a document-details table untagged", () => {
+    const md = "| Document number | WCDH-OBS-041 |\n|---|---|\n| Approved | 2025-11-03 |";
+    const tags = tagDraft({ heading: "Pre-eclampsia and Eclampsia", displayMd: md, sourceText: "Document number WCDH-OBS-041 Approved 2025-11-03" }, readGlossaryFile(), ["magnesium sulfate"]);
+    expect(tags).toEqual({ drugs: [], highAlert: false });
   });
 });

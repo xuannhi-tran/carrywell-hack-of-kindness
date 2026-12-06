@@ -59,3 +59,4 @@ yarn-error.log*
 
 # archify working files and receipts
 .archify/
+bench-results.json

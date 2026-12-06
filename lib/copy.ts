@@ -1,4 +1,8 @@
 // Exact UI strings from .claude/docs/03-UX-UI-Design.md §7 (copy deck). Change them there first.
+const FALLBACK = "Answers are unavailable right now. Here are the most relevant protocol passages.";
+const AI_PAUSED =
+  "Written answers are paused because the AI service this demo uses has run out of credit. Here are the protocol passages that best match your question.";
+
 export const COPY = {
   emptyHeading: "Ask about this hospital's protocols",
   /** Suggested questions on an empty case: one per demo moment the corpus supports. */
@@ -48,6 +52,11 @@ export const COPY = {
   supersededBanner: (title: string, oldV: string, newV: string, date: string) =>
     `This answer came from an older version. ${title} v${oldV} has been replaced by v${newV} since ${date}. Ask again for the current answer.`,
   outOfScope: "I can only answer from this hospital's protocols.",
-  fallback: "Answers are unavailable right now. Here are the most relevant protocol passages.",
+  fallback: FALLBACK,
+  aiPaused: AI_PAUSED,
+  /** The intro above the passages shown instead of an answer, by the server's reason. */
+  fallbackIntro: (reason: string): string => (reason === "ai_unavailable" ? AI_PAUSED : FALLBACK),
+  backupChecker:
+    "The usual safety checker was unavailable, so a backup AI model checked this answer against the protocols. Numbers and quotes were still matched exactly.",
   footerDisclosure: "Synthetic protocols adapted from public Australian guidelines. Not clinically reviewed. Not for clinical use.",
 } as const;

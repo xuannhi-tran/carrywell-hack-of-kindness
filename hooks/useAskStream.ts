@@ -32,6 +32,8 @@ export interface Turn {
   refine: { population: Population; label: string; version_ids: string[] }[];
   sentences: TurnSentence[];
   dropped: number;
+  /** A backup model ran the safety checks because Jev was unavailable. */
+  backupChecker: boolean;
   clarification?: { term: string; options: string[] };
   noMatch?: { version_id: string; title: string; version: string }[];
   conflict?: Passage[];
@@ -62,6 +64,7 @@ export function newTurn(id: string, question: string, now: number): Turn {
     refine: [],
     sentences: [],
     dropped: 0,
+    backupChecker: false,
     fullTables: [],
   };
 }
@@ -104,6 +107,8 @@ export function reduceTurn(t: Turn, seq: number, type: string, data: unknown, no
       return { ...next, unverified: d.passages };
     case "fallback":
       return { ...next, fallback: data as Turn["fallback"] };
+    case "notice":
+      return { ...next, backupChecker: true };
     case "rate_limited":
       return { ...next, phase: "error", error: `rate_limited_${(data as { scope: string }).scope}`, thinkingOpen: false };
     case "done":

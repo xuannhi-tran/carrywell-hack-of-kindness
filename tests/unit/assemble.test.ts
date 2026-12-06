@@ -62,6 +62,14 @@ describe("assemble", () => {
     expect(out.allowedChunks.has("tbl")).toBe(true);
   });
 
+  it("leaves out the protocol's other tables, such as its document details", async () => {
+    const insulin = makeChunk("ins", { sectionId: "s1", versionId: "dka", highAlert: true, drugs: ["insulin"] });
+    const details = makeChunk("meta", { sectionId: "s0", versionId: "dka", isTable: true, highAlert: false, drugs: [], sourceText: "Document number WCDH-PAED-021 Version 1.4" });
+    const dosing = makeChunk("tbl", { sectionId: "s9", versionId: "dka", isTable: true, highAlert: true, drugs: ["insulin"] });
+    const out = await assemble([ranked(insulin, 0.9)], testCtx(), depsFor([insulin, details, dosing]));
+    expect(out.highAlertTables.map((c) => c.id)).toEqual(["tbl"]);
+  });
+
   it("flags a possible conflict between two protocols", async () => {
     const sepsis = makeChunk("sep", { sectionId: "s1", versionId: "sepsis-paeds", drugs: ["sodium chloride"], population: ["paediatric"], sourceText: "bolus sodium chloride 0.9% 10 mL/kg" });
     const fluids = makeChunk("flu", { sectionId: "s2", versionId: "fluids-paeds", drugs: ["sodium chloride"], population: ["paediatric"], sourceText: "bolus sodium chloride 0.9% 20 mL/kg" });

@@ -1,10 +1,11 @@
 import "server-only";
-import { JevUnavailableError, jevNoul } from "@/lib/ai/jev";
-import { openai } from "@/lib/ai/openai";
+import { JevUnavailableError } from "@/lib/ai/jev";
+import { asRetryable, openai } from "@/lib/ai/openai";
 import { TimeoutError, withTimeout } from "@/lib/ai/timeout";
 import { loadPrompt } from "@/lib/config/config";
 import { verifySentence, type ChunkLike } from "@/lib/safety/verify";
 import { formatContext, type ContextSection } from "./assemble";
+import { jevOrBackup } from "./checks";
 import { SentenceStream } from "./sentenceStream";
 import { toPassage, type AnswerSentence, type Chunk, type Citation, type Ctx, type TurnMemory, type VerifiedSentence } from "./types";
 
@@ -76,6 +77,7 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   const verified: AnswerOutcome["sentences"] = [];
   const buffered: { s: AnswerSentence; index: number }[] = [];
   let emittedCount = 0;
+  const shownVersions = new Set<string>();
   let dropped = 0;
   let supportSkipped = 0;
   let thinking = "";
@@ -91,13 +93,11 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   async function supported(s: AnswerSentence): Promise<boolean> {
     for (const c of s.citations) {
       try {
-        const p = await jevNoul(`Quote: ${c.quote}\n\nSentence: ${s.text}`, SUPPORT_QUESTION, {
-          timeoutMs: ctx.cfg.timeouts_ms.jev_rerank,
-        });
+        const { p } = await jevOrBackup(`Quote: ${c.quote}\n\nSentence: ${s.text}`, SUPPORT_QUESTION, { timeoutMs: ctx.cfg.timeouts_ms.jev_rerank }, ctx);
         if (p < ctx.cfg.jev.support_threshold) return false;
       } catch (err) {
         if (!(err instanceof JevUnavailableError || err instanceof TimeoutError)) throw err;
-        supportSkipped += 1; // deterministic checks already passed
+        supportSkipped += 1; // Jev and the backup both failed; the number and quote checks already passed
       }
     }
     return true;
@@ -118,6 +118,7 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
     const v = await check(s, i);
     if (v) {
       emittedCount += 1;
+      for (const c of v.citations) shownVersions.add(c.version_id);
       await ctx.emit({ type: "sentence", data: v });
     }
   }
@@ -127,17 +128,20 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   const run = ctx.trace("answer", "llm", async () => {
     const { model, reasoning } = ctx.cfg.models.answer;
     const ms = ctx.cfg.timeouts_ms.answer;
-    const stream = await openai().responses.create(
-      {
-        model,
-        reasoning: { effort: reasoning.effort, summary: reasoning.summary },
-        instructions: instructions(input.nonce),
-        input: userMessage(input),
-        text: { format: { type: "json_schema", name: "answer", schema: JSON_SCHEMA, strict: true } },
-        max_output_tokens: ctx.cfg.answer.max_output_tokens,
-        stream: true,
-      },
-      { signal: AbortSignal.timeout(ms) },
+    // Through asRetryable so an out-of-credit refusal pauses OpenAI (no retry: the stage budget is the answer's).
+    const stream = await asRetryable(() =>
+      openai().responses.create(
+        {
+          model,
+          reasoning: { effort: reasoning.effort, summary: reasoning.summary },
+          instructions: instructions(input.nonce),
+          input: userMessage(input),
+          text: { format: { type: "json_schema", name: "answer", schema: JSON_SCHEMA, strict: true } },
+          max_output_tokens: ctx.cfg.answer.max_output_tokens,
+          stream: true,
+        },
+        { signal: AbortSignal.timeout(ms) },
+      ),
     );
     for await (const ev of stream) {
       if (ev.type === "response.reasoning_summary_text.delta") {
@@ -179,10 +183,12 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
     for (const b of buffered) await emitVerified(b.s, b.index);
   }
 
+  // A full table only from a protocol that a shown sentence cites: never another protocol's doses
+  // (a DKA answer must not carry the hyperkalaemia insulin bolus), and none when nothing was shown.
   const tableIds = new Set([...draft.show_full_table_chunk_ids, ...(input.highAlertTableIds ?? [])]);
   for (const id of tableIds) {
     const t = chunks.get(id);
-    if (!t) continue;
+    if (!t || !shownVersions.has(t.versionId)) continue;
     await ctx.emit({ type: "full_table", data: { chunk_id: t.id, version_id: t.versionId, page_no: t.pageStart, markdown: t.displayMd } });
   }
 
