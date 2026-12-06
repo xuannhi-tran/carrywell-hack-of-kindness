@@ -36,6 +36,7 @@ async function main() {
       if (e.type === "unverified_sentence_dropped") console.log(`  (dropped sentence ${e.data.index})`);
       if (e.type === "out_of_scope") console.log(`  out of scope: ${e.data.message}`);
       if (e.type === "fallback") console.log(`  FALLBACK: ${e.data.reason}`);
+      if (e.type === "notice") console.log(`  NOTICE: ${e.data.kind}`);
       if (e.type === "refine_options") console.log(`  refine: ${e.data.options.map((o) => o.label).join(", ")}`);
     }
   }

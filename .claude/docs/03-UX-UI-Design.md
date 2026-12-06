@@ -146,6 +146,8 @@ Version 1.0 · 5 Dec 2026
 | outOfScope | I can only answer from this hospital's protocols. |
 | ~~rateLimited~~ | ~~You've asked a lot of questions in a short time. Try again in {s} seconds.~~ *(dropped 5 Dec)* |
 | fallback | Answers are unavailable right now. Here are the most relevant protocol passages. |
+| aiPaused (fallback when the AI service is out of credit) | Written answers are paused because the AI service this demo uses has run out of credit. Here are the protocol passages that best match your question. |
+| backupChecker (safety note when Jev was unavailable) | The usual safety checker was unavailable, so a backup AI model checked this answer against the protocols. Numbers and quotes were still matched exactly. |
 | delete.title | Delete this case? |
 | delete.body | "{title}" will be removed from your history. This can't be undone. |
 | delete.keep | The hospital's audit log still keeps a minimal record: the question with patient details removed, which protocol version and page were cited, and when. |

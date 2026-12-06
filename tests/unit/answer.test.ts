@@ -5,7 +5,7 @@ import type { ContextSection } from "@/lib/protocols/assemble";
 import { generateAnswer } from "@/lib/protocols/answer";
 import type { Chunk, PipelineEvent } from "@/lib/protocols/types";
 import type { ChunkLike } from "@/lib/safety/verify";
-import { RESPONSES_URL, responsesStream, testCtx } from "../helpers/openai";
+import { RESPONSES_URL, responsesBody, responsesStream, testCtx } from "../helpers/openai";
 import { makeChunk } from "../helpers/chunks";
 
 const JEV = "https://api.typesafe.ai/v1/systemone";
@@ -64,6 +64,35 @@ describe("full tables", () => {
     const { events, outcome } = await run(false, { sections: withTables, highAlertTableIds: ["own-tbl"] });
     expect(outcome.status).toBe("unverified");
     expect(fullTableIds(events)).toEqual([]);
+  });
+});
+
+describe("support check without Jev", () => {
+  /** Jev is down; the answer stream gives `draft`, and the backup checker says `verdict`. */
+  function jevDownBackupSays(draft: unknown, verdict: "yes" | "no") {
+    server.use(
+      http.post(JEV, () => new HttpResponse(null, { status: 503 })),
+      http.post(RESPONSES_URL, async ({ request }) => {
+        const body = (await request.json()) as { stream?: boolean };
+        return body.stream ? responsesStream({ output: JSON.stringify(draft) }) : HttpResponse.json(responsesBody({ verdict }));
+      }),
+    );
+  }
+  const draft = { status: "answered", sentences: [sentence("Give adrenaline 0.5 mg IM.", "Give adrenaline 0.5 mg IM")], show_full_table_chunk_ids: [] };
+
+  it("drops a sentence the backup checker says the quote does not support", async () => {
+    jevDownBackupSays(draft, "no");
+    const { types, outcome } = await run();
+    expect(types).toContain("unverified_sentence_dropped");
+    expect(outcome.supportSkipped).toBe(0);
+    expect(types).toContain("notice");
+  });
+
+  it("keeps a sentence the backup checker supports, and says a backup checked it", async () => {
+    jevDownBackupSays(draft, "yes");
+    const { types, outcome } = await run();
+    expect(outcome.sentences).toHaveLength(1);
+    expect(types.filter((t) => t === "notice")).toHaveLength(1);
   });
 });
 

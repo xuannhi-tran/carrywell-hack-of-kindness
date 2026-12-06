@@ -1,7 +1,8 @@
 import "server-only";
-import { JevUnavailableError, jevNoul } from "@/lib/ai/jev";
+import { JevUnavailableError } from "@/lib/ai/jev";
 import { TimeoutError } from "@/lib/ai/timeout";
 import type { ChunkLike } from "@/lib/safety/verify";
+import { jevOrBackup } from "./checks";
 import { loadSectionChunks, loadTableChunks } from "./chunkRepo";
 import { detectPossibleConflict } from "./conflict";
 import type { Chunk, Ctx, Ranked } from "./types";
@@ -122,16 +123,17 @@ export function formatContext(sections: ContextSection[]): string {
 
 export const ANSWERABLE_QUESTION = "Do these protocol sections contain enough information to answer the question?";
 
-/** Gate 2 (spec §8.5): Jev on the exact assembled context. If Jev is unavailable, let it through. */
+/**
+ * Gate 2 (spec §8.5): Jev on the exact assembled context, or the backup model when Jev is down.
+ * If both are unavailable, let it through.
+ */
 export async function isAnswerable(
   question: string,
   assembledText: string,
   ctx: Ctx,
 ): Promise<{ answerable: boolean; skipped: boolean; p?: number }> {
   try {
-    const p = await jevNoul(`${question}\n\n${assembledText}`, ANSWERABLE_QUESTION, {
-      timeoutMs: ctx.cfg.timeouts_ms.answerable,
-    });
+    const { p } = await jevOrBackup(`${question}\n\n${assembledText}`, ANSWERABLE_QUESTION, { timeoutMs: ctx.cfg.timeouts_ms.answerable }, ctx);
     return { answerable: p >= ctx.cfg.jev.answerable_threshold, skipped: false, p };
   } catch (err) {
     if (err instanceof JevUnavailableError || err instanceof TimeoutError) return { answerable: true, skipped: true };

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getConfig } from "@/lib/config/config";
 import { env } from "@/lib/config/env";
 import { log } from "@/lib/log";
+import { CreditExhaustedError, isPaused, noteFailure, noteSuccess, pauseProvider } from "./breaker";
 import { RetryableError, isRetryableStatus, retryOnce } from "./timeout";
 
 // TypeSafe Jev decision model, pinned (spec §8.4). Every failure surfaces as
@@ -45,6 +46,11 @@ async function callOnce(state: string, question: string, timeoutMs: number): Pro
     throw new JevUnavailableError("Jev request failed", { cause: err });
   }
 
+  // Jev doesn't document an out-of-credit error; a refused key (401/402/403) is treated as one.
+  if (res.status === 401 || res.status === 402 || res.status === 403) {
+    pauseProvider("jev", `HTTP ${res.status}`);
+    throw new JevUnavailableError(`Jev HTTP ${res.status}`, { cause: new CreditExhaustedError("jev", `HTTP ${res.status}`) });
+  }
   if (isRetryableStatus(res.status)) throw new RetryableError(`Jev HTTP ${res.status}`, res.status);
   if (!res.ok) throw new JevUnavailableError(`Jev HTTP ${res.status}`);
 
@@ -54,13 +60,20 @@ async function callOnce(state: string, question: string, timeoutMs: number): Pro
   return parsed.data.answers.q.noul;
 }
 
-/** Probability (0–1) that `question` holds for `state`. */
-export function jevNoul(state: string, question: string, opts: { timeoutMs?: number } = {}): Promise<number> {
+/**
+ * Probability (0–1) that `question` holds for `state`. While Jev is paused (out of credit, or after
+ * repeated failures) this throws at once instead of calling it.
+ */
+export async function jevNoul(state: string, question: string, opts: { timeoutMs?: number } = {}): Promise<number> {
+  if (isPaused("jev")) throw new JevUnavailableError("Jev is paused", { cause: new CreditExhaustedError("jev", "paused") });
   const timeoutMs = opts.timeoutMs ?? getConfig().timeouts_ms.jev_rerank;
   return limit(async () => {
     try {
-      return await retryOnce(() => callOnce(state, question, timeoutMs));
+      const p = await retryOnce(() => callOnce(state, question, timeoutMs));
+      noteSuccess("jev");
+      return p;
     } catch (err) {
+      if (!isPaused("jev")) noteFailure("jev");
       if (err instanceof JevUnavailableError) throw err;
       throw new JevUnavailableError("Jev unavailable after retry", { cause: err });
     }

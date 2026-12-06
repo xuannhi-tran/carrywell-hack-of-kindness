@@ -45,6 +45,34 @@ describe("jevNoul", () => {
     await expect(jevNoul("s", "q")).rejects.toBeInstanceOf(JevUnavailableError);
   });
 
+  it("pauses Jev after an out-of-credit 402 and stops calling it", async () => {
+    let calls = 0;
+    server.use(
+      http.post(JEV, () => {
+        calls += 1;
+        return new HttpResponse(null, { status: 402 });
+      }),
+    );
+    await expect(jevNoul("s", "q")).rejects.toBeInstanceOf(JevUnavailableError);
+    expect(calls).toBe(1);
+    await expect(jevNoul("s", "q")).rejects.toBeInstanceOf(JevUnavailableError);
+    expect(calls).toBe(1);
+  });
+
+  it("pauses Jev after it fails three calls in a row, whatever the error", async () => {
+    let calls = 0;
+    server.use(
+      http.post(JEV, () => {
+        calls += 1;
+        return new HttpResponse(null, { status: 500 });
+      }),
+    );
+    for (let i = 0; i < 3; i++) await expect(jevNoul("s", "q")).rejects.toBeInstanceOf(JevUnavailableError);
+    const before = calls;
+    await expect(jevNoul("s", "q")).rejects.toBeInstanceOf(JevUnavailableError);
+    expect(calls).toBe(before);
+  });
+
   it("throws JevUnavailableError on a malformed response", async () => {
     server.use(http.post(JEV, () => HttpResponse.json({ model: "jev-1.14.0", answers: {} })));
     await expect(jevNoul("s", "q")).rejects.toBeInstanceOf(JevUnavailableError);

@@ -9,6 +9,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Provider pauses are process-wide; each test starts with none.
+    setupFiles: ["tests/setup.ts"],
     // Safe test defaults; no real keys. Integration tests talk to the local Docker DB.
     env: {
       NODE_ENV: "test",

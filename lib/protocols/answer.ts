@@ -1,10 +1,11 @@
 import "server-only";
-import { JevUnavailableError, jevNoul } from "@/lib/ai/jev";
-import { openai } from "@/lib/ai/openai";
+import { JevUnavailableError } from "@/lib/ai/jev";
+import { asRetryable, openai } from "@/lib/ai/openai";
 import { TimeoutError, withTimeout } from "@/lib/ai/timeout";
 import { loadPrompt } from "@/lib/config/config";
 import { verifySentence, type ChunkLike } from "@/lib/safety/verify";
 import { formatContext, type ContextSection } from "./assemble";
+import { jevOrBackup } from "./checks";
 import { SentenceStream } from "./sentenceStream";
 import { toPassage, type AnswerSentence, type Chunk, type Citation, type Ctx, type TurnMemory, type VerifiedSentence } from "./types";
 
@@ -92,13 +93,11 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   async function supported(s: AnswerSentence): Promise<boolean> {
     for (const c of s.citations) {
       try {
-        const p = await jevNoul(`Quote: ${c.quote}\n\nSentence: ${s.text}`, SUPPORT_QUESTION, {
-          timeoutMs: ctx.cfg.timeouts_ms.jev_rerank,
-        });
+        const { p } = await jevOrBackup(`Quote: ${c.quote}\n\nSentence: ${s.text}`, SUPPORT_QUESTION, { timeoutMs: ctx.cfg.timeouts_ms.jev_rerank }, ctx);
         if (p < ctx.cfg.jev.support_threshold) return false;
       } catch (err) {
         if (!(err instanceof JevUnavailableError || err instanceof TimeoutError)) throw err;
-        supportSkipped += 1; // deterministic checks already passed
+        supportSkipped += 1; // Jev and the backup both failed; the number and quote checks already passed
       }
     }
     return true;
@@ -129,17 +128,20 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   const run = ctx.trace("answer", "llm", async () => {
     const { model, reasoning } = ctx.cfg.models.answer;
     const ms = ctx.cfg.timeouts_ms.answer;
-    const stream = await openai().responses.create(
-      {
-        model,
-        reasoning: { effort: reasoning.effort, summary: reasoning.summary },
-        instructions: instructions(input.nonce),
-        input: userMessage(input),
-        text: { format: { type: "json_schema", name: "answer", schema: JSON_SCHEMA, strict: true } },
-        max_output_tokens: ctx.cfg.answer.max_output_tokens,
-        stream: true,
-      },
-      { signal: AbortSignal.timeout(ms) },
+    // Through asRetryable so an out-of-credit refusal pauses OpenAI (no retry: the stage budget is the answer's).
+    const stream = await asRetryable(() =>
+      openai().responses.create(
+        {
+          model,
+          reasoning: { effort: reasoning.effort, summary: reasoning.summary },
+          instructions: instructions(input.nonce),
+          input: userMessage(input),
+          text: { format: { type: "json_schema", name: "answer", schema: JSON_SCHEMA, strict: true } },
+          max_output_tokens: ctx.cfg.answer.max_output_tokens,
+          stream: true,
+        },
+        { signal: AbortSignal.timeout(ms) },
+      ),
     );
     for await (const ev of stream) {
       if (ev.type === "response.reasoning_summary_text.delta") {

@@ -26,6 +26,12 @@ describe("reduceTurn", () => {
     expect(t.lastSeq).toBe(6);
   });
 
+  it("remembers that a backup model ran the safety checks", () => {
+    const t = reduceTurn(newTurn("t1", "q", T0), 1, "notice", { kind: "backup_checker" }, T0);
+    expect(t.backupChecker).toBe(true);
+    expect(newTurn("t2", "q", T0).backupChecker).toBe(false);
+  });
+
   it("ignores an event it has already seen (resume overlap)", () => {
     let t = newTurn("r1", "q", T0);
     t = reduceTurn(t, 1, "sentence", { text: "One.", citations: [] }, T0);

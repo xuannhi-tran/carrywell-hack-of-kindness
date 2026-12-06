@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { JevUnavailableError, jevNoul } from "@/lib/ai/jev";
+import { CreditExhaustedError, isPaused } from "@/lib/ai/breaker";
+import { JevUnavailableError } from "@/lib/ai/jev";
 import { setDefaultEmbeddingCache } from "@/lib/ai/openai";
 import { TimeoutError } from "@/lib/ai/timeout";
 import { appConfig } from "@/lib/config/config";
@@ -14,6 +15,7 @@ import { scrub } from "@/lib/safety/pii";
 import { currentRunId, traced } from "@/lib/tracing/langsmith";
 import { generateAnswer, type AnswerOutcome } from "./answer";
 import { admitQuestion } from "./cap";
+import { jevOrBackup } from "./checks";
 import { assemble, formatContext, isAnswerable } from "./assemble";
 import { matchGlossary } from "./glossary";
 import { loadGlossary } from "./glossaryRepo";
@@ -119,7 +121,7 @@ function closestDocuments(cands: Candidate[], n: number) {
 
 async function jevSaysManipulation(question: string, ctx: Ctx): Promise<boolean> {
   try {
-    const p = await jevNoul(question, MANIPULATION_QUESTION, { timeoutMs: ctx.cfg.timeouts_ms.answerable });
+    const { p } = await jevOrBackup(question, MANIPULATION_QUESTION, { timeoutMs: ctx.cfg.timeouts_ms.answerable }, ctx);
     return p >= ctx.cfg.jev.manipulation_threshold;
   } catch (err) {
     if (err instanceof JevUnavailableError || err instanceof TimeoutError) return false;
@@ -355,7 +357,9 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
       );
     } catch (err) {
       log.warn("answer_failed", { query_id: queryId, reason: err instanceof Error ? `${err.name}: ${err.message}` : "unknown" });
-      await ctx.emit({ type: "fallback", data: { passages: ranked.map((r) => toPassage(r.chunk)), reason: "answer_failed" } });
+      // Out of credit gets its own reason, so the doctor is told why answers are paused.
+      const reason = err instanceof CreditExhaustedError || isPaused("openai") ? "ai_unavailable" : "answer_failed";
+      await ctx.emit({ type: "fallback", data: { passages: ranked.map((r) => toPassage(r.chunk)), reason } });
       return finish("fallback");
     }
     audit.answer = outcome;

@@ -145,6 +145,7 @@ export type PipelineEvent =
   | { type: "out_of_scope"; data: { message: string } }
   | { type: "unverified"; data: { passages: Passage[] } }
   | { type: "fallback"; data: { passages: Passage[]; reason: string } }
+  | { type: "notice"; data: { kind: "backup_checker" } }
   | { type: "done"; data: { query_id: string; status: DoneStatus } };
 
 export type PipelineEventType = PipelineEvent["type"];

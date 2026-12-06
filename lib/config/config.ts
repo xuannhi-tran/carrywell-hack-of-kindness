@@ -52,8 +52,11 @@ const AppConfigSchema = z.object({
     jev_rerank: ms,
     llm_rerank: ms,
     answerable: ms,
+    backup_check: ms,
     answer: ms,
   }),
+  // How long a provider that refused for credit (or kept failing) is skipped before trying it again.
+  outage: z.object({ pause_ms: ms, failures_to_pause: z.number().int().positive() }),
   session: z.object({ idle_minutes: z.number().int().positive() }),
   ingest: z.object({
     low_text_chars: z.number().int().positive(),

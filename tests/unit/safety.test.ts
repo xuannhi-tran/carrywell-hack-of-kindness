@@ -21,6 +21,13 @@ describe("safetyNotes", () => {
     expect(safetyNotes({ question: "x", hasHighAlert: false, dropped: 2 })).toEqual([{ id: "dropped", severity: "warning", text: COPY.dropped }]);
   });
 
+  it("says when a backup model checked the answer, after the other notes", () => {
+    expect(safetyNotes({ question: "x", hasHighAlert: true, dropped: 1, backupChecker: true }).map((n) => n.id)).toEqual(["high_alert", "dropped", "backup_checker"]);
+    expect(safetyNotes({ question: "x", hasHighAlert: false, dropped: 0, backupChecker: true })).toEqual([
+      { id: "backup_checker", severity: "warning", text: COPY.backupChecker },
+    ]);
+  });
+
   it("has nothing to say about a plain answer", () => {
     expect(safetyNotes({ question: "x", hasHighAlert: false, dropped: 0 })).toEqual([]);
   });
@@ -31,5 +38,12 @@ describe("weightFrom", () => {
     expect(weightFrom("an 18 kg child")).toBe("18 kg");
     expect(weightFrom("a 7.5kg infant")).toBe("7.5 kg");
     expect(weightFrom("a child")).toBe("your patient");
+  });
+});
+
+describe("fallbackIntro", () => {
+  it("says plainly when answers are paused because the AI service is out of credit", () => {
+    expect(COPY.fallbackIntro("ai_unavailable")).toBe(COPY.aiPaused);
+    expect(COPY.fallbackIntro("answer_failed")).toBe(COPY.fallback);
   });
 });
