@@ -37,6 +37,8 @@ export const COPY = {
   clarifyHeading: (term: string) => `Which medicine do you mean by "${term}"?`,
   clarifyFooter: "Neither meaning was guessed. Nothing has been searched yet.",
   highAlertLead: "High-alert medicine.",
+  /** where: "<title> v<version>, page <n>", or "the protocol, page <n>" when the title is unknown. */
+  tableCaption: (where: string) => `Dosing table from ${where}, unchanged`,
   highAlertRule: (weight: string) =>
     `Calculate the rate for ${weight} yourself. This tool gives the protocol's rule and never works out a dose. Have a second clinician check the calculation.`,
   conflictHeading: "These two protocols disagree.",

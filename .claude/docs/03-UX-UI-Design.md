@@ -138,6 +138,7 @@ Version 1.0 · 5 Dec 2026
 | clarify.heading | Which medicine do you mean by "{term}"? |
 | clarify.footer | Neither meaning was guessed. Nothing has been searched yet. |
 | highalert.lead | High-alert medicine. (first words of the high-alert row in the safety strip, followed by highalert.rule) |
+| table.caption | Dosing table from {title} v{version}, page {n}, unchanged (or "the protocol, page {n}" when the title is unknown); opens that page |
 | highalert.rule | Calculate the rate for {weight} yourself. This tool gives the protocol's rule and never works out a dose. Have a second clinician check the calculation. |
 | conflict.heading | These two protocols disagree. |
 | conflict.body | Both are current, and they give different {topic}, so no single answer is shown. |

@@ -47,6 +47,16 @@ test.beforeAll(async ({ browser }) => {
     ["sentence", answer.sentences[0], "2026-12-05T03:00:06Z"],
     ["done", { query_id: q1.id, status: "answered" }, "2026-12-05T03:00:07Z"],
   ]);
+  const [q3] = await sql<{ id: string }[]>`
+    insert into queries (session_id, turn_no, client_request_id, status, scrubbed_question, config_version)
+    values (${s.id}, 3, ${crypto.randomUUID()}, 'answered', 'insulin for an 18 kg child in DKA', 'v1') returning id`;
+  await events(q3.id, [
+    ["started", { query_id: q3.id, session_id: s.id }, "2026-12-05T03:02:00Z"],
+    ["interpretation", { expansions: [], population: "paediatric", population_was_stated: true }, "2026-12-05T03:02:01Z"],
+    ["sentence", { text: "Start insulin at 0.05 units/kg/hour.", citations: [{ chunk_id: "c2", version_id: old.id, title: "Anaphylaxis Management (Adult)", version: "3.1", page_no: 1, quote: "0.05 units/kg/hour" }] }, "2026-12-05T03:02:02Z"],
+    ["full_table", { chunk_id: "t1", version_id: old.id, page_no: 1, markdown: "| Weight | Rate |\n|---|---|\n| per kg | 0.05 units/kg/hour |" }, "2026-12-05T03:02:03Z"],
+    ["done", { query_id: q3.id, status: "answered" }, "2026-12-05T03:02:04Z"],
+  ]);
   await events(q2.id, [
     ["started", { query_id: q2.id, session_id: s.id }, "2026-12-05T03:01:00Z"],
     ["no_match", { closest: [{ version_id: old.id, title: "Anaphylaxis Management (Adult)", version: "3.1" }] }, "2026-12-05T03:01:04Z"],
@@ -95,4 +105,11 @@ test("Ask again opens a new case with the question filled in", async ({ page }) 
   await page.getByRole("button", { name: "Ask again in a new case" }).click();
   await expect(page).toHaveURL(/\/\?q=/);
   await expect(page.getByRole("textbox", { name: "Question" })).toHaveValue("Adult anaphylaxis: adrenaline dose?");
+});
+
+test("a reopened high-alert answer keeps its safety note and table caption, without Change", async ({ page }) => {
+  await page.goto(`/cases/${caseId}`);
+  await expect(page.getByRole("note", { name: "Safety notes" })).toContainText("Calculate the rate for 18 kg yourself");
+  await expect(page.getByRole("button", { name: /Dosing table from Anaphylaxis Management \(Adult\) v3\.1, page 1/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Change", exact: true })).toHaveCount(0);
 });

@@ -28,6 +28,13 @@ export interface TurnActions {
   onToggleThinking: (id: string) => void;
 }
 
+/** Document title and version by version_id, from the turn's citations (names a table's source). */
+function titlesOf(turn: Turn): Map<string, { title: string; version: string }> {
+  const m = new Map<string, { title: string; version: string }>();
+  for (const s of turn.sentences) for (const c of s.citations) if (!m.has(c.version_id)) m.set(c.version_id, { title: c.title, version: c.version });
+  return m;
+}
+
 export function TurnView({
   turn,
   latest,
@@ -79,7 +86,7 @@ export function TurnView({
       {turn.conflict && <ConflictBlock passages={turn.conflict} onOpen={actions.onOpen} />}
       {!turn.conflict && <Answer sentences={turn.sentences} latest={latest} activeKey={activeKey} onOpen={actions.onOpen} />}
       <SafetyStrip notes={safetyNotes({ question: turn.question, hasHighAlert: turn.fullTables.length > 0, dropped: turn.dropped })} />
-      <ProtocolTables tables={turn.fullTables} />
+      <ProtocolTables tables={turn.fullTables} titles={titlesOf(turn)} onOpen={actions.onOpen} />
       {!turn.conflict && <SourcesRow sources={citedSources(turn.sentences)} activeKey={activeKey} onOpen={actions.onOpen} />}
       {turn.unverified && <PassagesList intro={COPY.unverified} passages={turn.unverified} onOpen={actions.onOpen} />}
       {turn.fallback && <PassagesList intro={COPY.fallback} passages={turn.fallback.passages} onOpen={actions.onOpen} />}

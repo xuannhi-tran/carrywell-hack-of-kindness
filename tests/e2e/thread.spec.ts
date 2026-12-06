@@ -129,7 +129,7 @@ test("the safety strip lists high-alert before the removed sentence", async ({ p
 test("Change closes on Escape and on a click outside", async ({ page }) => {
   await serve(page, fx.expanded);
   await ask(page, "adrenaline IM dose");
-  const change = page.getByRole("button", { name: "Change" });
+  const change = page.getByRole("button", { name: "Change", exact: true });
   await change.click();
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -137,6 +137,35 @@ test("Change closes on Escape and on a click outside", async ({ page }) => {
   await expect(change).toBeFocused();
   await change.click();
   await expect(page.getByRole("menu")).toBeVisible();
-  await page.getByText("Give adrenaline 0.5 mg IM into the anterolateral thigh.").click();
+  await page.getByRole("banner").click({ position: { x: 4, y: 4 } });
   await expect(page.getByRole("menu")).toHaveCount(0);
+});
+
+test("the table caption opens its page", async ({ page, browser }) => {
+  // A real PDF, so the source pane finishes loading as it does in the app (fixture versions have no file).
+  const p = await browser.newPage();
+  await p.setContent("<p>Insulin 0.05 units/kg/hour</p>");
+  const pdf = await p.pdf({ format: "A4" });
+  await p.close();
+  await page.route("**/api/protocols/*/file", (r) => r.fulfill({ status: 200, headers: { "content-type": "application/pdf" }, body: pdf }));
+  await serve(page, fx.highAlert);
+  await ask(page, "insulin for an 18 kg child in DKA");
+  await expect(page.getByRole("region", { name: "Source protocol" })).toBeVisible();
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.keyboard.press("Escape");
+  // Hidden, the pane leaves a "Show source" button behind; reopening removes it.
+  await expect(page.getByRole("button", { name: /^Show source:/ })).toBeVisible();
+  await page.getByRole("button", { name: /Dosing table from Anaphylaxis Management \(Adult\) v3\.2, page 4/ }).click();
+  await expect(page.getByRole("button", { name: /^Show source:/ })).toHaveCount(0);
+});
+
+test("a very long protocol title wraps without a sideways scroll", async ({ page }) => {
+  await serve(page, fx.longTitle);
+  await ask(page, "calcium for hyperkalaemia");
+  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Source protocol" })).toBeVisible();
+  // The source pane slides in from the right; measure once it has settled.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const case_ = page.getByRole("region", { name: "Case" });
+  expect(await case_.evaluate((el) => [...el.querySelectorAll("button, caption")].every((b) => b.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1))).toBe(true);
 });

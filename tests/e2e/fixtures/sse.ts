@@ -81,3 +81,12 @@ export const expanded = sse([
   ["sentence", { text: "Give adrenaline 0.5 mg IM into the anterolateral thigh.", citations: [cite("adrenaline 0.5 mg IM")] }],
   done("answered"),
 ]);
+
+/** A cited protocol with a very long title: the source pill and table caption must wrap. */
+const LONG_TITLE = "Management of Severe Acute Hyperkalaemia With Cardiac Changes in Children and Adolescents Presenting to Rural Emergency Departments Without Onsite Paediatrics";
+export const longTitle = sse([
+  started,
+  ["sentence", { text: "Give calcium gluconate 10% as per the table.", citations: [{ ...cite("calcium gluconate", 3), title: LONG_TITLE }] }],
+  ["full_table", { chunk_id: "t2", version_id: V, page_no: 3, markdown: "| Medicine | Dose |\n|---|---|\n| Calcium gluconate 10% | per table |" }],
+  done("answered"),
+]);
