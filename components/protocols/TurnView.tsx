@@ -7,13 +7,14 @@ import type { Override, Population } from "@/lib/protocols/types";
 import { Answer } from "./Answer";
 import { ClarifyCard } from "./ClarifyCard";
 import { ConflictBlock } from "./ConflictBlock";
-import { DroppedNotice } from "./DroppedNotice";
-import { HighAlertBlock } from "./HighAlertBlock";
 import { NoMatchCard } from "./NoMatchCard";
 import { PassagesList } from "./PassagesList";
+import { ProtocolTables } from "./ProtocolTables";
 import { QuestionBubble } from "./QuestionBubble";
 import { ReadAs } from "./ReadAs";
 import { RefineChips } from "./RefineChips";
+import { safetyNotes } from "./safety";
+import { SafetyStrip } from "./SafetyStrip";
 import { AnswerSkeleton } from "./Skeletons";
 import { ThinkingPanel } from "./ThinkingPanel";
 import type { SourceRef } from "./types";
@@ -72,8 +73,8 @@ export function TurnView({
       )}
       {turn.conflict && <ConflictBlock passages={turn.conflict} onOpen={actions.onOpen} />}
       {!turn.conflict && <Answer sentences={turn.sentences} latest={latest} activeKey={activeKey} onOpen={actions.onOpen} />}
-      {turn.dropped > 0 && <DroppedNotice />}
-      {turn.fullTables.length > 0 && <HighAlertBlock question={turn.question} tables={turn.fullTables} />}
+      <SafetyStrip notes={safetyNotes({ question: turn.question, hasHighAlert: turn.fullTables.length > 0, dropped: turn.dropped })} />
+      <ProtocolTables tables={turn.fullTables} />
       {turn.unverified && <PassagesList intro={COPY.unverified} passages={turn.unverified} onOpen={actions.onOpen} />}
       {turn.fallback && <PassagesList intro={COPY.fallback} passages={turn.fallback.passages} onOpen={actions.onOpen} />}
       {turn.documents && (

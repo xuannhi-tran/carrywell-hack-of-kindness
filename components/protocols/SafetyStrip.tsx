@@ -1,0 +1,31 @@
+import { OctagonAlert, TriangleAlert } from "lucide-react";
+import type { SafetyNote, SafetySeverity } from "./safety";
+
+const RULE: Record<SafetySeverity, string> = { danger: "border-l-danger", warning: "border-l-warning-border" };
+const ICON: Record<SafetySeverity, string> = { danger: "text-danger", warning: "text-warning-icon" };
+
+/**
+ * One panel for everything the clinician must notice, most severe first. Colour lives only in
+ * the left rule (the most severe note's) and the icons, so the strip reads as one unit.
+ */
+export function SafetyStrip({ notes, heading }: { notes: SafetyNote[]; heading?: string }) {
+  if (notes.length === 0) return null;
+  return (
+    <div
+      role="note"
+      aria-label="Safety notes"
+      className={`flex flex-col gap-2 rounded-lg border border-l-[3px] border-border bg-bg-surface px-4 py-3 ${RULE[notes[0].severity]}`}
+    >
+      {heading && <h2 className="font-bold">{heading}</h2>}
+      {notes.map((n) => {
+        const Icon = n.severity === "danger" ? OctagonAlert : TriangleAlert;
+        return (
+          <p key={n.id} role={n.id === "dropped" ? "status" : undefined} className="flex items-start gap-2">
+            <Icon className={`mt-1 size-4 flex-none ${ICON[n.severity]}`} aria-hidden />
+            <span>{n.text}</span>
+          </p>
+        );
+      })}
+    </div>
+  );
+}

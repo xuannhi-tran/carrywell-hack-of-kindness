@@ -1,6 +1,3 @@
-import { TriangleAlert } from "lucide-react";
-import { COPY } from "@/lib/copy";
-
 /** Parses a markdown pipe table into rows of plain-text cells (never rendered as HTML). */
 export function parseMarkdownTable(md: string): { head: string[]; rows: string[][] } {
   const lines = md.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("|"));
@@ -10,26 +7,17 @@ export function parseMarkdownTable(md: string): { head: string[]; rows: string[]
   return { head: head ? cells(head) : [], rows: rest.filter((l) => !isRule(l)).map(cells) };
 }
 
-/** "an 18 kg child" → "18 kg"; otherwise "your patient". */
-export function weightFrom(question: string): string {
-  const m = question.match(/(\d+(?:\.\d+)?)\s?kg\b/i);
-  return m ? `${m[1]} kg` : "your patient";
-}
-
-export function HighAlertBlock({ question, tables }: { question: string; tables: { chunk_id: string; markdown: string }[] }) {
+/** The protocol's own dosing tables, unchanged (shown in full for high-alert medicines). */
+export function ProtocolTables({ tables }: { tables: { chunk_id: string; markdown: string }[] }) {
+  if (tables.length === 0) return null;
   return (
-    <div className="flex flex-col gap-2.5">
-      <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-high-alert-bg px-3 py-1 text-[0.8125rem] font-bold text-high-alert-text">
-        <TriangleAlert className="size-4" aria-hidden />
-        {COPY.highAlertBadge}
-      </span>
-      <p className="rounded-lg border-[1.5px] border-brand bg-bg-subtle px-3.5 py-3">{COPY.highAlertRule(weightFrom(question))}</p>
+    <div className="flex flex-col gap-4">
       {tables.map((t) => {
         const { head, rows } = parseMarkdownTable(t.markdown);
         return (
-          <div key={t.chunk_id} className="overflow-hidden rounded-lg border border-border">
+          <div key={t.chunk_id} className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full border-collapse text-[0.875rem] tabular-nums">
-              <caption className="bg-bg-subtle px-3 py-1.5 text-left text-[0.75rem] text-text-muted">From the protocol (unchanged)</caption>
+              <caption className="bg-bg-subtle px-3 py-2 text-left text-[0.75rem] text-text-muted">From the protocol (unchanged)</caption>
               <thead>
                 <tr>{head.map((h, i) => <th key={i} scope="col" className="border-b border-border px-3 py-2 text-left font-bold">{h}</th>)}</tr>
               </thead>
