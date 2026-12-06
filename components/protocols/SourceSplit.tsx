@@ -135,7 +135,7 @@ export function SourceSplit({
             type="button"
             onClick={() => onOpenChange(true)}
             aria-label={`Show source: ${source.title}, page ${source.page}`}
-            className="absolute top-3 right-3 z-10 inline-flex min-h-10 max-w-[min(320px,60%)] items-center gap-2 rounded-full border border-border bg-bg-surface/95 py-1 pr-3.5 pl-2.5 text-[0.8125rem] font-bold text-brand-strong shadow-paper backdrop-blur transition-colors animate-in fade-in slide-in-from-right-2 hover:border-brand hover:bg-hover"
+            className="absolute top-3 right-3 z-10 inline-flex min-h-10 max-w-[min(320px,60%)] items-center gap-2 rounded-full border border-border bg-bg-surface/95 py-1 pr-4 pl-3 text-[0.8125rem] font-bold text-brand-strong shadow-paper backdrop-blur transition-colors animate-in fade-in slide-in-from-right-2 hover:border-brand hover:bg-hover"
           >
             <PanelRightOpen className="size-4 flex-none" aria-hidden />
             <FileText className="size-4 flex-none text-text-muted" aria-hidden />

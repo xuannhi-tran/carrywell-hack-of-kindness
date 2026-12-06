@@ -1,0 +1,66 @@
+id: snakebite-paediatric
+doc_number: WCDH-PAED-026
+title: Snakebite and Envenomation (Paediatric)
+version: "1.3"
+approved_on: 2025-06-23
+review_due: 2027-06-23
+population: [paediatric]
+department: paediatrics
+tier: main
+sources:
+  - title: "Royal Children's Hospital Melbourne CPG: Snakebite"
+    url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+trap_labels: [flowchart]
+flowchart:
+  title: Suspected snakebite in a child
+  steps: [first_aid, blood_tests, observation_period, antivenom_indication, antivenom_dose]
+facts:
+  - key: toxicologist_advice
+    statement: Seek early advice from a clinical toxicologist through the Poisons Information Centre (13 11 26, 24 hours a day).
+    quantities: ["24 hours"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Key points
+  - key: first_aid
+    statement: Apply a broad pressure immobilisation bandage, starting at the bite site and covering the entire limb, splint the limb and keep the child lying still. Do not wash the bite site. Do not remove the bandage until the child is in a centre with full treatment facilities, and if envenomed, not until antivenom has been given.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: First aid
+  - key: blood_tests
+    statement: Take initial and serial blood tests (coagulation screen with INR, APTT, fibrinogen and D-dimer, FBE and film, CK, and EUC). Do not use point-of-care coagulation devices, which are inaccurate in snakebite.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Investigations
+  - key: observation_period
+    statement: Serial blood tests and clinical examinations take a minimum of 12 hours after the time of the bite. Admit every child with evidence of envenomation.
+    quantities: ["12 hours"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Consider consultation with the local paediatric team when
+  - key: antivenom_indication
+    statement: Antivenom is indicated in all children with evidence of envenomation, and is given in consultation with a clinical toxicologist.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Giving Antivenom
+  - key: antivenom_dose
+    statement: Give one vial of tiger and one vial of brown snake antivenom without delay, each diluted in 100 mL of 0.9% saline and given IV over 15-30 min. There is no weight-based calculation for antivenom.
+    quantities: ["0.9%", "15-30 min"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Giving Antivenom
+  - key: cardiac_arrest
+    statement: If the child is in cardiac arrest thought to be due to envenomation, give undiluted antivenom by rapid IV push.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Giving Antivenom
+  - key: anaphylaxis_risk
+    statement: Antivenom carries a risk of anaphylaxis, so be prepared to treat it. Gain 2 points of IV access, at least one large-bore cannula, and care for the child in a monitored critical care area.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Other management considerations
+  - key: coagulopathy_recovery
+    statement: Venom-induced coagulopathy takes 10-20 hours to start to improve and 24-30 hours to resolve completely. More antivenom does not speed recovery.
+    quantities: ["10-20 hours", "24-30 hours"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Giving Antivenom
+  - key: transfer
+    statement: Discuss envenomed children with a clinical toxicologist and consider transfer to a tertiary paediatric centre. If the child is significantly unwell and no antivenom is available here, the retrieval team should bring antivenom to give before transfer.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Consider transfer to tertiary centre when
+  - key: discharge
+    statement: Discharge children with suspected snakebite only in daylight hours. If antivenom was given, tell the family about serum sickness, which occurs in about 30% of children 4-14 days after antivenom.
+    quantities: ["30%", "4-14 days"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/
+    source_section: Consider discharge when

@@ -1,5 +1,4 @@
 import type { Turn, TurnSentence } from "@/hooks/useAskStream";
-import { SourceTag } from "./SourceTag";
 import type { SourceRef } from "./types";
 
 export function toSourceRef(c: TurnSentence["citations"][number]): SourceRef {
@@ -38,7 +37,7 @@ function CiteMark({ n, source, active, onOpen }: { n: number; source: SourceRef;
       aria-pressed={active}
       aria-label={`Source ${n}: ${where}`}
       title={where}
-      className={`mx-0.5 inline-flex h-6 min-w-6 -translate-y-[0.1em] items-center justify-center rounded-full px-1.5 align-middle text-[0.75rem] leading-none font-bold transition-colors ${
+      className={`ml-1 inline-flex size-5 -translate-y-[0.1em] items-center justify-center rounded-full align-middle text-[0.6875rem] leading-none font-bold transition-colors ${
         active ? "bg-brand text-on-brand" : "bg-hover text-brand-strong hover:bg-brand hover:text-on-brand"
       }`}
     >
@@ -47,7 +46,7 @@ function CiteMark({ n, source, active, onOpen }: { n: number; source: SourceRef;
   );
 }
 
-/** Lead sentence large, then body sentences, each followed by numbered markers; the numbered sources below. */
+/** The lead sentence, then body sentences, each followed by numbered markers for the pages behind it. */
 export function Answer({
   sentences,
   latest,
@@ -70,25 +69,19 @@ export function Answer({
   };
   const [lead, ...body] = sentences;
   return (
-    <div className="flex max-w-[620px] flex-col gap-2.5" aria-live={latest ? "polite" : undefined}>
-      <p className={`${latest ? "text-[1.375rem]" : "text-[1.125rem]"} leading-[1.3] font-bold text-brand-strong tabular-nums`}>
+    <div className="flex max-w-[640px] flex-col gap-3" aria-live={latest ? "polite" : undefined}>
+      <p className={`${latest ? "text-[1.25rem]" : "text-[1.0625rem]"} leading-snug font-semibold text-pretty text-text tabular-nums`}>
         {lead.text}
         {marks(lead)}
       </p>
-      {body.map((s, i) => (
-        <p key={i} className="tabular-nums">
-          {s.text}
-          {marks(s)}
-        </p>
-      ))}
-      {sources.length > 0 && (
-        <div className="mt-1 flex flex-col gap-1.5">
-          <span className="text-[0.75rem] font-bold tracking-wide text-text-muted uppercase">Sources</span>
-          <div className="flex flex-wrap gap-2">
-            {sources.map((src, i) => (
-              <SourceTag key={keyOf(src)} index={i + 1} source={src} active={activeKey === keyOf(src)} onOpen={onOpen} />
-            ))}
-          </div>
+      {body.length > 0 && (
+        <div className="flex flex-col gap-2">
+          {body.map((s, i) => (
+            <p key={i} className="text-pretty tabular-nums">
+              {s.text}
+              {marks(s)}
+            </p>
+          ))}
         </div>
       )}
     </div>

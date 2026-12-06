@@ -36,7 +36,9 @@ export const COPY = {
       : `None of the hospital's ${n} current ${n === 1 ? "protocol answers" : "protocols answer"} this question, so no answer is given. This tool doesn't fill gaps with general medical knowledge.`,
   clarifyHeading: (term: string) => `Which medicine do you mean by "${term}"?`,
   clarifyFooter: "Neither meaning was guessed. Nothing has been searched yet.",
-  highAlertBadge: "High-alert medicine: full dosing table shown",
+  highAlertLead: "High-alert medicine.",
+  /** where: "<title> v<version>, page <n>", or "the protocol, page <n>" when the title is unknown. */
+  tableCaption: (where: string) => `Dosing table from ${where}, unchanged`,
   highAlertRule: (weight: string) =>
     `Calculate the rate for ${weight} yourself. This tool gives the protocol's rule and never works out a dose. Have a second clinician check the calculation.`,
   conflictHeading: "These two protocols disagree.",

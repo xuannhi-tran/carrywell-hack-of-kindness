@@ -33,8 +33,8 @@ export function DeleteCaseDialog({
               ? "Every case will be removed from your history. This can't be undone."
               : `"${title}" will be removed from your history. This can't be undone.`}
           </DialogPrimitive.Description>
-          <div className="rounded-md border border-border bg-bg-subtle px-3 py-2.5 text-[0.875rem] text-text-secondary">{KEEP}</div>
-          <div className="mt-1 flex flex-wrap justify-end gap-2.5">
+          <div className="rounded-md border border-border bg-bg-subtle px-3 py-3 text-[0.875rem] text-text-secondary">{KEEP}</div>
+          <div className="mt-1 flex flex-wrap justify-end gap-2">
             <DialogPrimitive.Close asChild>
               <button type="button" className="min-h-11 rounded-md border-[1.5px] border-border-strong bg-bg-surface px-4 font-bold text-text">
                 Cancel

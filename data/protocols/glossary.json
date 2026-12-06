@@ -176,6 +176,14 @@
       "source": "common clinical abbreviation"
     },
     {
+      "term": "PCI",
+      "kind": "abbreviation",
+      "expansions": [
+        "percutaneous coronary intervention"
+      ],
+      "source": "common clinical abbreviation"
+    },
+    {
       "term": "epinephrine",
       "kind": "synonym",
       "expansions": [
@@ -363,6 +371,60 @@
     },
     {
       "term": "GTN",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "naloxone",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "calcium gluconate",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "tenecteplase",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "antivenom",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "aspirin",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "clopidogrel",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "labetalol",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "nifedipine",
+      "kind": "drug",
+      "expansions": [],
+      "source": "protocol drug"
+    },
+    {
+      "term": "salbutamol",
       "kind": "drug",
       "expansions": [],
       "source": "protocol drug"

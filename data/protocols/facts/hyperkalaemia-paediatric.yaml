@@ -1,0 +1,57 @@
+id: hyperkalaemia-paediatric
+doc_number: WCDH-PAED-025
+title: Hyperkalaemia (Paediatric)
+version: "2.1"
+approved_on: 2025-09-15
+review_due: 2027-09-15
+population: [paediatric]
+department: paediatrics
+tier: main
+sources:
+  - title: "Royal Children's Hospital Melbourne CPG: Hyperkalaemia"
+    url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+trap_labels: [high_alert, per_kg]
+facts:
+  - key: definition
+    statement: Hyperkalaemia is a serum potassium over 5.5 mmol/L (normal range 3.5-5.0 mmol/L), or over 6.0 mmol/L in neonates.
+    quantities: ["5.5 mmol/L", "3.5-5.0 mmol/L", "6.0 mmol/L"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Background
+  - key: severity
+    statement: "Severity by serum potassium: mild 5.5-6.0 mmol/L, moderate 6.1-7.0 mmol/L, severe over 7.0 mmol/L."
+    quantities: ["5.5", "6.0", "6.1", "7.0"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Severity
+  - key: first_steps
+    statement: In a child with hyperkalaemia, perform an ECG and stop any medicines or fluids that cause hyperkalaemia. Children with moderate or severe hyperkalaemia need continuous cardiac monitoring and IV access. Confirm the potassium level with a second sample, but if the initial level is critically high and hyperkalaemia is likely, start treatment before waiting for the repeat result.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Investigations
+  - key: calcium_gluconate
+    statement: To stabilise the myocardium in life-threatening hyperkalaemia, give calcium gluconate 10% 0.15 mmol/kg, maximum 6.6 mmol (0.68 mL/kg, max 30 mL), by slow IV or intraosseous injection over 2-5 minutes if unstable or 15-20 minutes if stable. Calcium does not lower potassium. Do not give it at the same time as bicarbonate, or if there is digoxin toxicity.
+    quantities: ["10%", "0.15 mmol/kg", "6.6 mmol", "0.68 mL/kg", "30 mL", "2-5 minutes", "15-20 minutes"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Calcium
+  - key: salbutamol
+    statement: "Nebulised salbutamol shifts potassium into cells: 2.5 mg for children 25 kg or less, 5 mg for children over 25 kg, every 1 to 2 hours."
+    quantities: ["2.5 mg", "5 mg", "25 kg"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Salbutamol
+  - key: insulin_severe
+    statement: "Severe hyperkalaemia: give glucose 10% 5 mL/kg IV bolus (if no hyponatraemia) together with short-acting insulin 0.1 unit/kg IV bolus (max 10 units), followed by an insulin and glucose infusion."
+    quantities: ["10%", "5 mL/kg", "0.1 unit/kg", "10 units"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Insulin and glucose
+  - key: insulin_moderate
+    statement: "Moderate hyperkalaemia: glucose 10% with 0.9% sodium chloride IV at maintenance rate, with a short-acting insulin infusion at 0.1 unit/kg/hour IV."
+    quantities: ["10%", "0.9%", "0.1 unit/kg/hour"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Insulin and glucose
+  - key: insulin_preparation
+    statement: Insulin vials are highly concentrated and carry a high risk of error. To prepare a dose, dilute 10 units of insulin (0.1 mL) to a total of 10 mL with sodium chloride 0.9% to make 1 unit/mL, then draw the prescribed dose from this solution. Check blood glucose every 30-60 minutes.
+    quantities: ["10 units", "0.1 mL", "10 mL", "0.9%", "1 unit/mL", "30-60 minutes"]
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Insulin administration
+  - key: transfer
+    statement: Consider consultation with the paediatric team for all children with moderate or severe hyperkalaemia. Consider transfer to a tertiary centre for all children with severe hyperkalaemia, all children requiring dialysis, and any child needing care beyond the comfort level of the hospital.
+    source_url: https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/
+    source_section: Transfer to tertiary centre

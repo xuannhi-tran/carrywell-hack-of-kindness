@@ -65,6 +65,10 @@
   /* The floating question box: lifted off the page, like a chat composer. */
   --shadow-composer: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05);
 
+  /* Spacing rhythm (4px grid; no half steps or arbitrary px; guarded by tests/unit/spacing.test.ts):
+     tight 4px (1) icon/label · inner 8px (2) inside a block · block 16px (4) between blocks of an answer ·
+     region 24px (6) app gutters · turn 40px (10) between question/answer turns. */
+
   /* Motion */
   --duration-fast: 150ms;
   --duration-base: 200ms;
@@ -124,6 +128,9 @@
   --color-status-review-text: #fcd34d;
   --color-warning-bg: #2e2410;
   --color-warning-border: #b7791f;
+  /* Brighter in dark, so the safety strip's rule and icons keep 3:1 on the surface. */
+  --color-warning-icon: #f59e0b;
+  --color-danger: #f87171;
   --color-warning-text: #fcd9a0;
   --color-high-alert-bg: #3b1512;
   --color-high-alert-text: #fca5a5;

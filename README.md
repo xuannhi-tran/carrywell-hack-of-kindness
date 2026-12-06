@@ -135,7 +135,7 @@ Two lanes. **Offline ingest** turns protocol PDFs into verified, tagged and embe
 | Risk | Mitigation | Where |
 |---|---|---|
 | Hallucinated dose | A number guard plus a quote check on every sentence; failing sentences are removed | `lib/safety/numbers.ts`, `quotes.ts`, `verify.ts` |
-| Dose arithmetic errors | The tool never calculates; high-alert medicines show the full table and a double-check rule | `lib/protocols/answer.ts`, `HighAlertBlock.tsx` |
+| Dose arithmetic errors | The tool never calculates; high-alert medicines show the full table and a double-check rule | `lib/protocols/answer.ts`, `SafetyStrip.tsx`, `ProtocolTables.tsx` |
 | Outdated protocol | Superseded versions are excluded from retrieval and flagged in history | `lib/ingest/register.ts`, `lib/cases/repo.ts` |
 | Ambiguous abbreviation | A glossary of dangerous abbreviations triggers clarification before any search | `lib/protocols/glossary.ts`, `rewrite.ts` |
 | Prompt injection in documents | Pattern, Jev and hidden-text scans quarantine pages at ingest | `lib/ingest/scan.ts`, `lib/safety/injection.ts` |

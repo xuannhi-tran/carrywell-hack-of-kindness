@@ -1,0 +1,63 @@
+id: pre-eclampsia
+doc_number: WCDH-OBS-041
+title: Pre-eclampsia and Eclampsia
+version: "3.0"
+approved_on: 2025-10-06
+review_due: 2027-10-06
+population: [obstetric]
+department: obstetrics
+tier: main
+sources:
+  - title: "PIPER Perinatal (Victoria): Hypertension in Pregnancy"
+    url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+trap_labels: [high_alert]
+facts:
+  - key: bp_thresholds
+    statement: In pregnancy, treat blood pressure of 160/100 mmHg or more, and treat severe hypertension of 170/110 mmHg or more urgently. Aim to keep blood pressure above 140/80 mmHg.
+    quantities: ["160", "100 mmHg", "170", "110", "140", "80 mmHg"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 5.3 Antihypertensive medication for severe hypertension
+  - key: nifedipine_acute
+    statement: For acute severe hypertension in pregnancy, give nifedipine 10 mg orally, maximum 40 mg; repeat after 45 minutes if the response is inadequate.
+    quantities: ["10 mg", "40 mg", "45 minutes"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: Acute treatment of severe hypertension
+  - key: labetalol_acute
+    statement: For acute severe hypertension in pregnancy, labetalol may be given instead, 20-80 mg IV bolus over 2 minutes (maximum 80 mg per dose), repeated every 10 minutes as needed.
+    quantities: ["20-80 mg", "2 minutes", "10 minutes"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: Acute treatment of severe hypertension
+  - key: magnesium_indication
+    statement: Magnesium sulfate is used to prevent and to treat eclamptic seizures.
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 5.4 Prevention of Seizures
+  - key: magnesium_loading
+    statement: The magnesium sulfate loading dose is 4 g IV over 20 minutes.
+    quantities: ["4 g", "20 minutes"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 5.4.1 Loading Dose
+  - key: magnesium_maintenance
+    statement: Follow the loading dose with a magnesium sulfate maintenance infusion of 1 g/hour, usually continued for 24 hours after the last seizure or after the birth.
+    quantities: ["1 g", "24 hours"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 5.4.2 Maintenance infusion
+  - key: magnesium_toxicity
+    statement: If magnesium toxicity is suspected (respiratory depression, absent deep tendon reflexes or altered consciousness), stop the infusion, call for emergency medical and obstetric help, support breathing if respiratory arrest occurs, and give IV calcium gluconate 1 g in 10 mL of a 10% solution over 3 minutes.
+    quantities: ["1 g", "10 mL", "10%", "3 minutes"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 5.4.3 Management of magnesium toxicity
+  - key: seizure_first_steps
+    statement: For an eclamptic seizure, call for emergency help, keep the airway open, give oxygen 10 L/min by mask, get IV access and give magnesium sulfate.
+    quantities: ["10 L/min"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 5.5 Management of seizures – initial
+  - key: recurrent_seizures
+    statement: For recurrent seizures, give a further 2 g of magnesium sulfate if the woman weighs under 70 kg, or 4 g if over 70 kg, over 5 minutes.
+    quantities: ["2 g", "4 g", "70 kg", "5 minutes"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 6. Recurrent seizures
+  - key: transfer
+    statement: Transfer to a higher level of care when this hospital cannot safely manage the pregnancy because of gestational age or the severity of maternal disease, and contact the perinatal retrieval service for advice. A magnesium sulfate loading dose of 4 g IV may be appropriate before transfer in preference to an ongoing infusion.
+    quantities: ["4 g"]
+    source_url: https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf
+    source_section: 5.2 Transfer

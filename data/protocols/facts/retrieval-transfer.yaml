@@ -1,0 +1,55 @@
+id: retrieval-transfer
+doc_number: WCDH-CLIN-017
+title: Retrieval and Inter-hospital Transfer
+version: "1.1"
+approved_on: 2025-11-17
+review_due: 2027-11-17
+population: [adult, paediatric]
+department: emergency
+tier: main
+sources:
+  - title: "ACEM, ANZCA and CICM: Joint Guideline for the Transport of Critically Ill Patients"
+    url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+trap_labels: []
+facts:
+  - key: one_call
+    statement: Starting a retrieval should be simple; ideally the referring doctor makes only one telephone call to initiate a retrieval or transfer.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 6.1 Coordination, Communication and Initial Response
+  - key: no_waiting_for_bed
+    statement: For emergency, time critical inter-facility transports, dispatch of the retrieval team to the referring facility should not be delayed pending the identification of a receiving facility.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 6.1 Coordination, Communication and Initial Response
+  - key: handover
+    statement: Formal handover is essential, from the referring doctor to the retrieval team and from the retrieval team to the receiving doctor.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 5.2 Responsibility
+  - key: team
+    statement: Retrieval teams should include a minimum of two clinicians with the right scope of clinical practice.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 7.2 Resourcing
+  - key: pre_departure
+    statement: Before departure, secure the airway, IV access and all indwelling devices, and start monitoring. Stabilise the patient before transport, unless stabilisation needs treatment that only the receiving facility can give.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 8.7 Pre-departure Assessment
+  - key: reassess
+    statement: Reassess the patient before transport begins, especially after moving onto transport monitoring and the transport ventilator, anticipate deterioration, and use a pre-departure checklist.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 8.7 Pre-departure Assessment
+  - key: consumables
+    statement: Carry medicines, infusions and oxygen in excess of the maximum expected transport time, planning for the amount required plus a minimum 20% buffer, and a 50-100% buffer for oxygen.
+    quantities: ["20%", "50-100%"]
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 9.1 General Considerations
+  - key: monitoring
+    statement: Monitor during every transport pulse and ECG, blood pressure, respiratory rate, oxygen saturation, waveform capnography for ventilated or sedated patients, Glasgow coma score, pupils, temperature and capillary refill. Inter-facility transfers also monitor blood glucose, urine output and pain score.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 10. Clinical Monitoring
+  - key: documentation
+    statement: Document the patient's details, clinical status before, during and after transport, medicines, allergies, procedures and treatment given, and hand the documentation over to the receiving facility.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: 6.2 Documentation Standards
+  - key: children
+    statement: Use specialised paediatric retrieval teams where available, and whenever possible let a parent or carer travel with the child.
+    source_url: https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients
+    source_section: Quality of Care

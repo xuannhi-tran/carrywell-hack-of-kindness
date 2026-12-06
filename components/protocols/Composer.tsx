@@ -63,7 +63,7 @@ export const Composer = forwardRef<HTMLTextAreaElement, {
         onKeyDown={onKeyDown}
         readOnly={busy}
         placeholder={busy ? COPY.placeholderBusy : hasTurns ? COPY.placeholderFollow : COPY.placeholderFirst}
-        className="block min-h-11 flex-1 resize-none bg-transparent py-2.5 leading-6 text-text placeholder:text-text-muted"
+        className="block min-h-11 flex-1 resize-none bg-transparent py-2 leading-6 text-text placeholder:text-text-muted"
         autoComplete="off"
       />
       {busy ? (

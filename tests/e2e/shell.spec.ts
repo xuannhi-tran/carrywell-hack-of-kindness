@@ -18,10 +18,10 @@ test("the top bar shows the hospital name; New case sits under Your cases", asyn
 });
 
 test("Dark is remembered across reloads and applied before first paint", async ({ page }) => {
-  const group = page.getByRole("group", { name: "Colour theme" });
-  await group.getByRole("button", { name: "Dark" }).click();
+  await page.getByRole("button", { name: /^Colour theme/ }).click();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(group.getByRole("button", { name: "Dark" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Colour theme: Dark" })).toBeVisible();
 
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () => {
@@ -30,7 +30,48 @@ test("Dark is remembered across reloads and applied before first paint", async (
   });
   await page.reload();
   expect(await page.evaluate(() => (window as unknown as { __themeAtDcl: string | null }).__themeAtDcl)).toBe("dark");
-  await group.getByRole("button", { name: "System" }).click();
+  await expect(page.getByRole("button", { name: "Colour theme: Dark" })).toBeVisible();
+  await page.getByRole("button", { name: /^Colour theme/ }).click();
+  await page.getByRole("menuitemradio", { name: "System" }).click();
+  await expect(page.getByRole("button", { name: "Colour theme: System" })).toBeVisible();
+});
+
+test("the browser chrome takes the app background colour in both themes", async ({ page }) => {
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
+});
+
+test("the rail shows a tooltip for each button", async ({ page }) => {
+  await page.getByRole("button", { name: "Hide your cases" }).click();
+  const rail = page.getByRole("navigation", { name: "Your cases" });
+  await expect(rail.getByRole("button")).toHaveCount(2);
+  await rail.getByRole("button", { name: "New case" }).hover();
+  await expect(page.getByRole("tooltip", { name: "New case" })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await rail.getByRole("button", { name: "Show your cases" }).focus();
+  await expect(page.getByRole("tooltip", { name: "Show your cases" })).toBeVisible();
+  await page.getByRole("button", { name: "Show your cases" }).click();
+});
+
+test("the first Tab reaches the skip link, which moves focus to the question box", async ({ page }) => {
+  await page.goto("/"); // a fresh load: Tab starts from the top of the page
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to question box" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("textbox", { name: "Question" })).toBeFocused();
+});
+
+test("the delete button is reachable by keyboard and visible on focus", async ({ page }) => {
+  const title = `Keyboard ${Date.now()}`;
+  await createCase(page, title);
+  await page.reload();
+  const del = page.getByRole("button", { name: `Delete case: ${title}` });
+  await expect(del).toHaveCSS("opacity", "0");
+  await page.getByRole("button", { name: new RegExp(`^${title}`) }).focus();
+  await page.keyboard.press("Tab");
+  await expect(del).toBeFocused();
+  await expect(del).toHaveCSS("opacity", "1");
 });
 
 test("the cases menu folds to the rail and back", async ({ page }) => {

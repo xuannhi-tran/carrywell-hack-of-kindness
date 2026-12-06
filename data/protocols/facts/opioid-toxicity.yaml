@@ -1,0 +1,61 @@
+id: opioid-toxicity
+doc_number: WCDH-TOX-051
+title: Opioid Toxicity and Naloxone
+version: "2.0"
+approved_on: 2025-12-01
+review_due: 2027-12-01
+population: [adult, paediatric]
+department: emergency
+tier: main
+sources:
+  - title: "Austin Health Clinical Toxicology Service: Opioids guideline"
+    url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+trap_labels: [high_alert, per_kg]
+facts:
+  - key: overview
+    statement: Opioid toxicity causes CNS and respiratory depression, and respiratory depression is the most important clinical sign. Good supportive care, with or without naloxone, ensures survival.
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Clinical features
+  - key: supportive_care
+    statement: Attend to airway, breathing and circulation, with continuous SpO2 monitoring on room air to detect early respiratory depression.
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Management
+  - key: charcoal
+    statement: Offer activated charcoal to alert patients within 2 hours of ingestion of short-acting opioids, and within 4 hours of ingestion of long-acting opioids.
+    quantities: ["2 hours", "4 hours"]
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Decontamination
+  - key: naloxone_aim
+    statement: Give naloxone to restore breathing without provoking withdrawal, then watch for re-sedation. Avoid large naloxone boluses, which can precipitate acute withdrawal in opioid dependence.
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Naloxone
+  - key: naloxone_preparation
+    statement: Place 400 mcg naloxone in a 10 mL syringe and make up to 10 mL with normal saline, giving 40 mcg per mL.
+    quantities: ["400 mcg", "10 mL", "40 mcg"]
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Dosing
+  - key: naloxone_titration
+    statement: Titrate IV every 60 seconds to response, giving 1 mL, 2 mL, 3 mL, then 4 mL (40, 80, 120, 160 mcg). Further 200 mcg increments may be needed, up to a total dose of 2000 mcg; then consider other diagnoses.
+    quantities: ["60", "1 mL", "2 mL", "3 mL", "4 mL", "160 mcg", "200 mcg", "2000 mcg"]
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Dosing
+  - key: naloxone_paediatric
+    statement: The paediatric naloxone dose is a bolus of 10 mcg/kg up to 400 mcg, repeated as required every 60 seconds.
+    quantities: ["10 mcg/kg", "400 mcg", "60"]
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Dosing
+  - key: endpoint
+    statement: "Therapeutic endpoint: without opioid dependence, the patient is awake and keeps SpO2 over 92% on room air; with opioid dependence, the airway is maintained and SpO2 is over 92% on room air, not full reversal."
+    quantities: ["92%"]
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Therapeutic Endpoint
+  - key: naloxone_infusion
+    statement: If the patient re-sedates, give the total naloxone bolus dose that first restored breathing, then start a naloxone infusion at 2/3 of this dose per hour.
+    quantities: ["2", "3"]
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Therapeutic Endpoint
+  - key: disposition
+    statement: Do not discharge at night. Observe adults for at least 4 hours after short-acting and 8 hours after long-acting opioids, and children for at least 12 hours after short-acting and 24 hours after long-acting opioids. Observe for 2 hours or more after an IV naloxone bolus (4 hours for IM), and at least 4-6 hours after a naloxone infusion.
+    quantities: ["4 hours", "8 hours", "12 hours", "24 hours", "2 hours", "4-6 hours"]
+    source_url: https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf
+    source_section: Disposition

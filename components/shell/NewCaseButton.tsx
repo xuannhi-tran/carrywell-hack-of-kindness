@@ -2,6 +2,7 @@
 
 import { SquarePen } from "lucide-react";
 import { useRouter } from "next/navigation";
+import type { ComponentProps } from "react";
 
 export const NEW_CASE_EVENT = "cw:new-case";
 
@@ -20,13 +21,23 @@ const styles = {
   /** Icon only, in the folded rail (as in Gemini); same quiet style as the rail's other buttons. */
   rail: "inline-flex size-11 items-center justify-center rounded-md text-brand-strong transition-colors hover:bg-hover",
   /** A full-width row at the top of the open cases menu. */
-  menu: "flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 text-[0.875rem] font-bold text-brand-strong transition-colors hover:bg-hover",
+  menu: "flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-[0.875rem] font-bold text-brand-strong transition-colors hover:bg-hover",
 } as const;
 
-export function NewCaseButton({ variant = "bar" }: { variant?: keyof typeof styles }) {
+/** Extra props (and ref) pass through, so a tooltip can wrap the rail variant. */
+export function NewCaseButton({ variant = "bar", onClick, ...rest }: { variant?: keyof typeof styles } & Omit<ComponentProps<"button">, "type">) {
   const newCase = useNewCase();
   return (
-    <button type="button" onClick={newCase} aria-label={variant === "rail" ? "New case" : undefined} title={variant === "rail" ? "New case" : undefined} className={styles[variant]}>
+    <button
+      {...rest}
+      type="button"
+      onClick={(e) => {
+        onClick?.(e);
+        newCase();
+      }}
+      aria-label={variant === "rail" ? "New case" : undefined}
+      className={styles[variant]}
+    >
       <SquarePen className="size-[18px]" strokeWidth={2} aria-hidden />
       {variant !== "rail" && "New case"}
     </button>

@@ -71,11 +71,11 @@ export function PastCase({ detail }: { detail: CaseDetail }) {
         activeKey={sourceKey(source)}
         actions={actions}
         header={detail.superseded.map((s) => (
-          <div key={s.versionId} role="status" className="flex items-start gap-2.5 rounded-lg border-[1.5px] border-warning-border bg-warning-bg px-3.5 py-3 text-warning-text">
-            <TriangleAlert className="mt-0.5 size-5 flex-none text-warning-icon" aria-hidden />
+          <div key={s.versionId} role="status" className="flex items-start gap-2 rounded-lg border-[1.5px] border-warning-border bg-warning-bg px-4 py-3 text-warning-text">
+            <TriangleAlert className="mt-1 size-5 flex-none text-warning-icon" aria-hidden />
             <div>
               <p>{COPY.supersededBanner(s.title, s.old, s.new, formatDate(s.date))}</p>
-              <button type="button" onClick={() => newCase(staleQuestion)} className="mt-2 min-h-10 rounded-md bg-brand px-3.5 text-[0.875rem] font-bold text-on-brand">
+              <button type="button" onClick={() => newCase(staleQuestion)} className="mt-2 min-h-10 rounded-md bg-brand px-4 text-[0.875rem] font-bold text-on-brand">
                 Ask again in a new case
               </button>
             </div>

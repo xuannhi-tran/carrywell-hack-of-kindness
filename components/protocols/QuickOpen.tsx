@@ -72,8 +72,8 @@ export function QuickOpen({ onOpen }: { onOpen: (s: SourceRef) => void }) {
               placeholder="Type a protocol title…"
               className="min-h-12 w-full border-b border-border bg-transparent px-4 text-[0.9375rem] outline-none"
             />
-            <Command.List className="max-h-80 overflow-auto p-1.5">
-              {q.trim() && <Command.Empty className="px-3 py-2.5 text-[0.875rem] text-text-muted">No protocol title matches.</Command.Empty>}
+            <Command.List className="max-h-80 overflow-auto p-2">
+              {q.trim() && <Command.Empty className="px-3 py-3 text-[0.875rem] text-text-muted">No protocol title matches.</Command.Empty>}
               {hits.map((h) => (
                 <Command.Item
                   key={h.versionId}

@@ -123,6 +123,31 @@
     ]
   },
   {
+    "id": "hyperkalaemia-paediatric",
+    "doc_number": "WCDH-PAED-025",
+    "title": "Hyperkalaemia (Paediatric)",
+    "version": "2.1",
+    "status": "current",
+    "file": "hyperkalaemia-paediatric-v2.1.pdf",
+    "population": [
+      "paediatric"
+    ],
+    "department": "paediatrics",
+    "approved_on": "2025-09-15",
+    "review_due": "2027-09-15",
+    "tier": "main",
+    "trap_labels": [
+      "high_alert",
+      "per_kg"
+    ],
+    "sources": [
+      {
+        "title": "Royal Children's Hospital Melbourne CPG: Hyperkalaemia",
+        "url": "https://www.rch.org.au/clinicalguide/guideline_index/Hyperkalaemia/"
+      }
+    ]
+  },
+  {
     "id": "iv-fluids-paediatric",
     "doc_number": "WCDH-PAED-023",
     "title": "Intravenous Fluids (Paediatric)",
@@ -144,6 +169,79 @@
       {
         "title": "Royal Children's Hospital Melbourne CPG: Intravenous fluids",
         "url": "https://www.rch.org.au/clinicalguide/guideline_index/intravenous_fluids/"
+      }
+    ]
+  },
+  {
+    "id": "opioid-toxicity",
+    "doc_number": "WCDH-TOX-051",
+    "title": "Opioid Toxicity and Naloxone",
+    "version": "2.0",
+    "status": "current",
+    "file": "opioid-toxicity-v2.0.pdf",
+    "population": [
+      "adult",
+      "paediatric"
+    ],
+    "department": "emergency",
+    "approved_on": "2025-12-01",
+    "review_due": "2027-12-01",
+    "tier": "main",
+    "trap_labels": [
+      "high_alert",
+      "per_kg"
+    ],
+    "sources": [
+      {
+        "title": "Austin Health Clinical Toxicology Service: Opioids guideline",
+        "url": "https://austin.org.au/Assets/Files/Opioids%20(not%20including%20Tramadol%20&%20Tapendatol)%20Guideline.Aug%202023%5B1%5D.pdf"
+      }
+    ]
+  },
+  {
+    "id": "pre-eclampsia",
+    "doc_number": "WCDH-OBS-041",
+    "title": "Pre-eclampsia and Eclampsia",
+    "version": "3.0",
+    "status": "current",
+    "file": "pre-eclampsia-v3.0.pdf",
+    "population": [
+      "obstetric"
+    ],
+    "department": "obstetrics",
+    "approved_on": "2025-10-06",
+    "review_due": "2027-10-06",
+    "tier": "main",
+    "trap_labels": [
+      "high_alert"
+    ],
+    "sources": [
+      {
+        "title": "PIPER Perinatal (Victoria): Hypertension in Pregnancy",
+        "url": "https://www.rch.org.au/uploadedFiles/Main/Content/piper/PIPER%20Perinatal%20-%20Hypertension%20in%20Pregnancy.pdf"
+      }
+    ]
+  },
+  {
+    "id": "retrieval-transfer",
+    "doc_number": "WCDH-CLIN-017",
+    "title": "Retrieval and Inter-hospital Transfer",
+    "version": "1.1",
+    "status": "current",
+    "file": "retrieval-transfer-v1.1.pdf",
+    "population": [
+      "adult",
+      "paediatric"
+    ],
+    "department": "emergency",
+    "approved_on": "2025-11-17",
+    "review_due": "2027-11-17",
+    "tier": "main",
+    "trap_labels": [],
+    "sources": [
+      {
+        "title": "ACEM, ANZCA and CICM: Joint Guideline for the Transport of Critically Ill Patients",
+        "url": "https://acem.org.au/getmedia/0daba691-5e60-4a88-b6a8-24f2af3e5ebf/Guidelines_for_the_Transport_of_Critically_Ill_Patients"
       }
     ]
   },
@@ -173,6 +271,60 @@
       {
         "title": "Royal Children's Hospital Melbourne CPG: Sepsis",
         "url": "https://www.rch.org.au/clinicalguide/guideline_index/sepsis_assessment_and_management/"
+      }
+    ]
+  },
+  {
+    "id": "snakebite-paediatric",
+    "doc_number": "WCDH-PAED-026",
+    "title": "Snakebite and Envenomation (Paediatric)",
+    "version": "1.3",
+    "status": "current",
+    "file": "snakebite-paediatric-v1.3.pdf",
+    "population": [
+      "paediatric"
+    ],
+    "department": "paediatrics",
+    "approved_on": "2025-06-23",
+    "review_due": "2027-06-23",
+    "tier": "main",
+    "trap_labels": [
+      "flowchart"
+    ],
+    "sources": [
+      {
+        "title": "Royal Children's Hospital Melbourne CPG: Snakebite",
+        "url": "https://www.rch.org.au/clinicalguide/guideline_index/Snakebite/"
+      }
+    ]
+  },
+  {
+    "id": "stemi-thrombolysis",
+    "doc_number": "WCDH-CARD-031",
+    "title": "Chest Pain: STEMI Reperfusion and Thrombolysis (Adult)",
+    "version": "4.0",
+    "status": "current",
+    "file": "stemi-thrombolysis-v4.0.pdf",
+    "population": [
+      "adult"
+    ],
+    "department": "emergency",
+    "approved_on": "2026-04-20",
+    "review_due": "2028-04-20",
+    "tier": "main",
+    "trap_labels": [
+      "high_alert",
+      "per_kg",
+      "flowchart"
+    ],
+    "sources": [
+      {
+        "title": "Queensland Health: Reperfusion for STEMI Clinical Pathway",
+        "url": "https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf"
+      },
+      {
+        "title": "WA Country Health Service: Tenecteplase for Cardiac Thrombolysis Guideline",
+        "url": "https://wacountry.health.wa.gov.au/~/media/WACHS/Documents/About-us/Policies/Specialised-Medication---Tenecteplase-for-Cardiac-Thrombolysis-Guideline.PDF?thn=0"
       }
     ]
   }

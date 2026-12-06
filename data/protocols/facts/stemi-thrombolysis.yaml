@@ -1,0 +1,84 @@
+id: stemi-thrombolysis
+doc_number: WCDH-CARD-031
+title: "Chest Pain: STEMI Reperfusion and Thrombolysis (Adult)"
+version: "4.0"
+approved_on: 2026-04-20
+review_due: 2028-04-20
+population: [adult]
+department: emergency
+tier: main
+sources:
+  - title: "Queensland Health: Reperfusion for STEMI Clinical Pathway"
+    url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+  - title: "WA Country Health Service: Tenecteplase for Cardiac Thrombolysis Guideline"
+    url: https://wacountry.health.wa.gov.au/~/media/WACHS/Documents/About-us/Policies/Specialised-Medication---Tenecteplase-for-Cardiac-Thrombolysis-Guideline.PDF?thn=0
+trap_labels: [high_alert, per_kg, flowchart]
+flowchart:
+  title: STEMI reperfusion decision
+  steps: [ecg_criteria, pci_window, absolute_contraindications, thrombolysis_target, tenecteplase_dose, post_thrombolysis]
+facts:
+  - key: ecg_criteria
+    statement: STEMI on ECG means ST elevation of 1 mm or more in 2 contiguous limb leads, or 2 mm or more in 2 contiguous chest leads (V1–V6), with the changes persisting on two ECGs.
+    quantities: ["1 mm", "2 mm"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: ECG STEMI
+  - key: pci_window
+    statement: If primary PCI is possible within 120 minutes of first medical contact, urgently contact the on-call interventional cardiologist and arrange immediate transfer instead of thrombolysis.
+    quantities: ["120 minutes"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Absolute contraindications for thrombolysis
+  - key: exit_criteria
+    statement: Exit the reperfusion pathway and contact the cardiology registrar if ischaemic chest pain has lasted more than 12 hours or aortic dissection is suspected.
+    quantities: ["12 hours"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Absolute contraindications for cardiac reperfusion pathways
+  - key: absolute_contraindications
+    statement: Absolute contraindications to thrombolysis include active bleeding (excluding menstruation), prior intracranial haemorrhage, ischaemic stroke within the past 3 months, significant closed head injury or facial trauma within the past 3 months, and a known malignant intracranial neoplasm.
+    quantities: ["3 months"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Absolute contraindications for thrombolysis
+  - key: relative_contraindications
+    statement: Relative contraindications include ischaemic chest pain over 6 hours, current anticoagulant use, major surgery within the past 3 weeks, CPR for more than 10 minutes, systolic blood pressure over 180 mmHg or diastolic over 110 mmHg, and pregnancy or within 6 weeks postpartum.
+    quantities: ["6 hours", "3 weeks", "10 minutes", "180 mmHg", "110 mmHg", "6 weeks"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Relative contraindications for thrombolysis
+  - key: thrombolysis_target
+    statement: If there are no contraindications, proceed immediately to thrombolysis, aiming for under 30 minutes from first medical contact.
+    quantities: ["30 minutes"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: No to all contraindications
+  - key: tenecteplase_dose
+    statement: "Tenecteplase is dosed by body weight: under 60 kg 30 mg (6,000 units); 60–69 kg 35 mg (7,000 units); 70–79 kg 40 mg (8,000 units); 80–89 kg 45 mg (9,000 units); more than 90 kg 50 mg (10,000 units)."
+    quantities: ["30 mg", "35 mg", "40 mg", "45 mg", "50 mg", "6,000 units", "7,000 units", "8,000 units", "9,000 units", "10,000 units"]
+    source_url: https://wacountry.health.wa.gov.au/~/media/WACHS/Documents/About-us/Policies/Specialised-Medication---Tenecteplase-for-Cardiac-Thrombolysis-Guideline.PDF?thn=0
+    source_section: "Table 1: Dosage of tenecteplase by weight"
+  - key: tenecteplase_age
+    statement: For people aged 70 years or more, give half the standard dose of tenecteplase.
+    quantities: ["70 years"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Tenecteplase Dose Guide
+  - key: antiplatelets
+    statement: Give aspirin 300 mg and clopidogrel 300 mg (or 75 mg if aged 70 years or more).
+    quantities: ["300 mg", "75 mg", "70 years"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Thrombolysis Medication
+  - key: enoxaparin
+    statement: "Enoxaparin (omit if on a NOAC or warfarin): under 70 years, 30 mg IV bolus, then 1 mg/kg SC twice daily starting 15 minutes after the bolus (maximum 100 mg for the first 2 doses). Aged 70 years or more: no bolus, 0.75 mg/kg SC twice daily (maximum 75 mg for the first 2 doses)."
+    quantities: ["70 years", "30 mg", "1 mg/kg", "15 minutes", "100 mg", "0.75 mg/kg", "75 mg"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Enoxaparin Dose Guide
+  - key: heparin_renal
+    statement: "In severe renal failure (eGFR under 30 mL/min) use unfractionated heparin instead: IV bolus 60 units/kg (maximum 4,000 units), then an infusion of 12 units/kg/hr (maximum 1,000 units/hr)."
+    quantities: ["30 mL/min", "60 units/kg", "4,000 units", "12 units/kg/hr", "1,000 units/hr"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Unfractionated Heparin
+  - key: post_thrombolysis
+    statement: Refer every thrombolysed STEMI patient for immediate transfer to an interventional cardiac facility. Review 12-lead ECGs at 30 minutes, 60 minutes and 90 minutes, with continuous cardiac monitoring and 1:1 nursing for the first hour.
+    quantities: ["30 minutes", "60 minutes", "90 minutes"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Post-Thrombolysis Management
+  - key: failed_reperfusion
+    statement: If reperfusion fails (pain unresolved and ST elevation not reduced by more than 50% at 60 minutes), urgently consult the on-call interventional cardiologist.
+    quantities: ["50%", "60 minutes"]
+    source_url: https://www.health.qld.gov.au/__data/assets/pdf_file/0026/1491182/reperfusion-stemi-clinical-pathway.pdf
+    source_section: Post-Thrombolysis Management
