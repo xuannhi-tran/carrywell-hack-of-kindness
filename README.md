@@ -40,6 +40,7 @@
 - [Background](#background)
 - [What it does](#what-it-does)
 - [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
 - [How it works](#how-it-works)
 - [The RAG pipeline](#the-rag-pipeline)
   - [Ingest: from PDF to searchable chunks](#ingest-from-pdf-to-searchable-chunks)
@@ -49,7 +50,6 @@
   - [Design decisions](#design-decisions)
 - [Safety](#safety)
 - [Engineering notes](#engineering-notes)
-- [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Testing](#testing)
 - [Project structure](#project-structure)
@@ -97,6 +97,53 @@ The public demo needs no sign-in. Each browser gets its own private case history
     <td colspan="2"><img src="docs/readme/screenshots/04-dark-mode.png" alt="An adrenaline answer in dark mode with the cited protocol page open and the quote highlighted" /><br /><sub><b>Dark mode.</b> An adult anaphylaxis answer: four cited sentences, and the cited page open on the right with the exact quote highlighted in the PDF. The theme is remembered between visits and applied before the first paint, so there's no flash of the wrong colours.</sub></td>
   </tr>
 </table>
+
+## Tech stack
+
+**Language:** TypeScript 6 throughout (app, pipeline, ingest, scripts and tests).
+
+**Frontend**
+- **Next.js 16.5** (App Router, Turbopack) and **React 19.3**
+- **Tailwind CSS 4** with **shadcn/ui** components on **Radix UI**, **lucide** icons, **sonner** toasts
+- **react-pdf 11 / pdf.js 6** for the protocol viewer, which highlights the exact cited sentence on the page
+- **cmdk** for the <kbd>Ctrl</kbd> <kbd>K</kbd> protocol finder, **next-themes** for light and dark mode
+- **`@microsoft/fetch-event-source`** to read the answer stream, and **partial-json** to show the model's JSON before it finishes
+
+**Backend**
+- **Next.js route handlers** on the Node.js runtime, streaming **Server-Sent Events** with resume from `Last-Event-ID`
+- **`proxy.ts`** guest sessions with **jose**-signed cookies, and a per-visitor and per-site question cap
+- **Zod 4** to validate every request, model output and config file
+- **p-limit** to cap concurrent calls to Jev
+
+**AI and retrieval**
+- **OpenAI Responses API**
+  - `gpt-5`: answers, and reading flowcharts at ingest
+  - `gpt-5-mini`: question rewrite, page reading at ingest, fallback reranker
+  - `text-embedding-3-large` at 1,536 dimensions
+- **Jev** (Typesafe): reranking, the answerable gate, prompt-injection checks and sentence-support checks
+- **Hybrid search**: pgvector cosine similarity plus Postgres full-text search (`websearch_to_tsquery`, `ts_rank_cd`), merged with reciprocal rank fusion
+- **LangSmith**: a trace for every pipeline stage
+
+**Data**
+- **PostgreSQL 17 + pgvector** (HNSW index) on **Supabase**
+- **Drizzle ORM** for the schema and migrations, **postgres.js** for queries
+- **Supabase Storage** (private bucket) for the protocol PDFs
+
+**Ingest and corpus tooling**
+- **marked** to split each page's markdown into sections and tables
+- **@napi-rs/canvas** with pdf.js to render PDF pages to images for the vision model
+- **Playwright** to render the synthetic protocols to PDF, and **yaml** for their fact sheets
+
+**Testing and quality**
+- **Vitest**: 152 unit tests and 67 integration tests on a real Postgres
+- **Playwright**: end-to-end tests in a real browser
+- **MSW** to mock the OpenAI and Jev APIs in tests
+- **ESLint** and **Prettier**
+
+**Infrastructure**
+- **Vercel** (Fluid Compute, Sydney `syd1`) and **Supabase** (Sydney `ap-southeast-2`), so the app and database sit in the same region
+- **Docker Compose** for a local Postgres 16 with pgvector (`pgvector/pgvector:pg16`)
+- **pnpm** and **tsx** for the scripts (`seed`, `corpus`, `ingest`, `live-check`, `bench`)
 
 ## How it works
 
@@ -263,19 +310,6 @@ A few parts that took more than one attempt to get right:
 - **Answer order is part of the safety design.** Every answer reads the same way: the sentences, then one safety panel (the high-alert warning first, then any removed-sentence note), then the dosing table, then the sources. The colours keep 3:1 contrast in light and dark mode, and a unit test checks it.
 - **An open demo with a cost guard.** Each browser gets a signed guest cookie on its first request, and the cookie is forwarded on that same request so the first page already has a session. The question cap runs inside one transaction under a Postgres advisory lock, together with the rows that record the question. A burst of parallel requests can't all read a count under the limit, and a test fires ten questions at once against a limit of three to prove it.
 - **A synthetic corpus that can be trusted.** Each protocol starts as a fact sheet in which every number traces to a public source. `gpt-5` writes the protocol from it, and a number guard rejects any draft that adds or changes a number. Playwright renders the PDFs.
-
-## Tech stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | Next.js 16.5 (App Router, Turbopack), React 19.3, Tailwind CSS 4, Radix UI, react-pdf 11 / pdf.js 6, cmdk, next-themes |
-| Streaming | Server-Sent Events from Node.js route handlers, `@microsoft/fetch-event-source`, `partial-json` for incremental JSON |
-| Backend | Next.js route handlers, `proxy.ts` guest sessions with `jose`-signed cookies, Zod 4 validation |
-| Data | PostgreSQL 17 + pgvector (HNSW) on Supabase, Drizzle ORM migrations, postgres.js, private Supabase Storage |
-| AI | OpenAI Responses API: `gpt-5` (answers, flowchart vision), `gpt-5-mini` (rewrite, page vision, fallback rerank), `text-embedding-3-large` (1,536-d); Jev for reranking and safety checks |
-| Observability | LangSmith traces for every pipeline stage |
-| Testing | Vitest (unit, and integration on a real Postgres), Playwright (end to end), MSW |
-| Infrastructure | Vercel (Fluid Compute, `syd1`), Supabase (`ap-southeast-2`), Docker Compose for local Postgres |
 
 ## Getting started
 
