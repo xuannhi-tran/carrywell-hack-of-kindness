@@ -11,7 +11,7 @@ import { sql, toVector } from "@/lib/db/client";
 import { dbEmbeddingCache } from "@/lib/db/embeddingCache";
 import { readGlossaryFile } from "@/lib/protocols/glossaryFile";
 import { alignSourceText } from "./align";
-import { buildSections, chunkSection, tagChunk } from "./chunk";
+import { buildSections, chunkSection, tagDraft } from "./chunk";
 import { modelContextHeader, type ContextHeaderFn } from "./enrich";
 import { ingestPages } from "./pages";
 import { registerVersion, type VersionMeta } from "./register";
@@ -78,7 +78,7 @@ export async function ingestDocument(meta: VersionMeta, bytes: Uint8Array, deps:
       const pageTexts = Array.from({ length: d.pageEnd - d.pageStart + 1 }, (_, i) => textOf.get(d.pageStart + i) ?? "");
       const sourceText = alignSourceText(d.displayMd, pageTexts);
       const contextHeader = await header({ title: meta.title, version: meta.version, heading: section.headingPath, displayMd: d.displayMd });
-      rows.push({ d, sourceText, contextHeader, tags: tagChunk(`${d.displayMd}\n${sourceText}`, glossary, highAlert) });
+      rows.push({ d, sourceText, contextHeader, tags: tagDraft({ heading: section.headingPath, displayMd: d.displayMd, sourceText }, glossary, highAlert) });
     }
     const vectors = rows.length ? await embedder(rows.map((r) => `${r.contextHeader}\n${r.sourceText}`)) : [];
     for (const [i, r] of rows.entries()) {

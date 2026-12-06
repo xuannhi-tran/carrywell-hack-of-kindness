@@ -41,6 +41,32 @@ async function run(possibleConflict = false, extra: Partial<Parameters<typeof ge
   return { outcome, events: ctx.events, types: ctx.events.map((e) => e.type) };
 }
 
+const sectionOf = (c: Chunk, rank: number): ContextSection => ({
+  sectionId: c.sectionId, versionId: c.versionId, title: c.title, version: c.version, heading: "T", pageStart: c.pageStart, pageEnd: c.pageEnd, rank, chunks: [c],
+});
+const ownTable = makeChunk("own-tbl", { versionId: anaph.versionId, sectionId: "s-own", isTable: true, highAlert: true, sourceText: "Adrenaline 0.5 mg IM" });
+const otherTable = makeChunk("other-tbl", { versionId: "hyperkalaemia-v2", sectionId: "s-other", title: "Hyperkalaemia (Paediatric)", isTable: true, highAlert: true, sourceText: "Insulin 0.1 unit/kg IV bolus" });
+const withTables = [...sections, sectionOf(ownTable, 1), sectionOf(otherTable, 2)];
+const fullTableIds = (events: PipelineEvent[]) =>
+  events.filter((e): e is Extract<PipelineEvent, { type: "full_table" }> => e.type === "full_table").map((e) => e.data.chunk_id);
+
+describe("full tables", () => {
+  it("shows a full table only from a protocol that a shown sentence cites", async () => {
+    jevSupport(0.9);
+    modelSays({ status: "answered", sentences: [sentence("Give adrenaline 0.5 mg IM.", "Give adrenaline 0.5 mg IM")], show_full_table_chunk_ids: ["other-tbl"] });
+    const { events } = await run(false, { sections: withTables, highAlertTableIds: ["own-tbl", "other-tbl"] });
+    expect(fullTableIds(events)).toEqual(["own-tbl"]);
+  });
+
+  it("shows no full table when no sentence passed verification", async () => {
+    jevSupport(0.9);
+    modelSays({ status: "answered", sentences: [sentence("Give 0.9 mg.", "Give adrenaline 0.5 mg IM")], show_full_table_chunk_ids: [] });
+    const { events, outcome } = await run(false, { sections: withTables, highAlertTableIds: ["own-tbl"] });
+    expect(outcome.status).toBe("unverified");
+    expect(fullTableIds(events)).toEqual([]);
+  });
+});
+
 describe("generateAnswer", () => {
   it("streams verified sentences with full citations", async () => {
     jevSupport(0.9);
@@ -121,7 +147,7 @@ describe("generateAnswer", () => {
 
   it("emits the full dosing table for requested high-alert tables", async () => {
     jevSupport(0.9);
-    const table: Chunk = makeChunk("t", { isTable: true, highAlert: true, displayMd: "| Weight | Rate |", pageStart: 4 });
+    const table: Chunk = makeChunk("t", { versionId: anaph.versionId, isTable: true, highAlert: true, displayMd: "| Weight | Rate |", pageStart: 4 });
     const withTable: ContextSection[] = [...sections, { ...sections[0], sectionId: "st", chunks: [table] }];
     modelSays({ status: "answered", sentences: [sentence("Give adrenaline 0.5 mg IM.", "Give adrenaline 0.5 mg IM")], show_full_table_chunk_ids: ["t"] });
     const { events } = await run(false, { sections: withTable });

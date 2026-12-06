@@ -72,10 +72,11 @@ export async function assemble(ranked: Ranked[], ctx: Ctx, deps: AssembleDeps = 
     return toSection(loaded.length ? loaded : kept, rank);
   });
 
-  // High-alert medicines: always include that protocol's full dosing table (spec §8.6).
+  // High-alert medicines: always include that protocol's full dosing table (spec §8.6): its tables
+  // that name a high-alert drug, not every table in it (its document-details table is not one).
   const highAlertVersions = [...new Set(ranked.filter((r) => r.chunk.highAlert).map((r) => r.chunk.versionId))];
   const present = new Set(sections.flatMap((s) => s.chunks.map((c) => c.id)));
-  const highAlertTables = (await deps.loadTableChunks(highAlertVersions)).filter((t) => t.highAlert || t.isTable);
+  const highAlertTables = (await deps.loadTableChunks(highAlertVersions)).filter((t) => t.isTable && t.highAlert);
   for (const t of highAlertTables) {
     if (present.has(t.id)) continue;
     sections.push(toSection([t], sections.length));

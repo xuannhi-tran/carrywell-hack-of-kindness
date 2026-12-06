@@ -122,3 +122,15 @@ export function tagChunk(text: string, glossary: GlossaryEntry[], highAlert: str
   const ha = new Set(highAlert.map((d) => d.toLowerCase()));
   return { drugs: list, highAlert: list.some((d) => ha.has(d)) };
 }
+
+/**
+ * Tags a chunk from its section heading as well as its own text: a dosing table often names its drug
+ * only in the heading above it ("C. Magnesium sulfate dosing table"), never in its cells.
+ */
+export function tagDraft(
+  c: { heading: string; displayMd: string; sourceText: string },
+  glossary: GlossaryEntry[],
+  highAlert: string[],
+): { drugs: string[]; highAlert: boolean } {
+  return tagChunk(`${c.heading}\n${c.displayMd}\n${c.sourceText}`, glossary, highAlert);
+}

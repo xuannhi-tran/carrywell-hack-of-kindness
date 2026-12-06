@@ -76,6 +76,7 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
   const verified: AnswerOutcome["sentences"] = [];
   const buffered: { s: AnswerSentence; index: number }[] = [];
   let emittedCount = 0;
+  const shownVersions = new Set<string>();
   let dropped = 0;
   let supportSkipped = 0;
   let thinking = "";
@@ -118,6 +119,7 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
     const v = await check(s, i);
     if (v) {
       emittedCount += 1;
+      for (const c of v.citations) shownVersions.add(c.version_id);
       await ctx.emit({ type: "sentence", data: v });
     }
   }
@@ -179,10 +181,12 @@ export async function generateAnswer(input: AnswerInput, allowed: Map<string, Ch
     for (const b of buffered) await emitVerified(b.s, b.index);
   }
 
+  // A full table only from a protocol that a shown sentence cites: never another protocol's doses
+  // (a DKA answer must not carry the hyperkalaemia insulin bolus), and none when nothing was shown.
   const tableIds = new Set([...draft.show_full_table_chunk_ids, ...(input.highAlertTableIds ?? [])]);
   for (const id of tableIds) {
     const t = chunks.get(id);
-    if (!t) continue;
+    if (!t || !shownVersions.has(t.versionId)) continue;
     await ctx.emit({ type: "full_table", data: { chunk_id: t.id, version_id: t.versionId, page_no: t.pageStart, markdown: t.displayMd } });
   }
 
