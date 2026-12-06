@@ -80,6 +80,20 @@ function getStream(queryId: string, lastEventId: number) {
 }
 
 describe("POST /api/protocols/ask", () => {
+  it("lets a guest with no users row yet ask, creating the row on first use", async () => {
+    const guestId = crypto.randomUUID();
+    const guestCookie = `${SESSION_COOKIE}=${await createSessionCookie(guestId)}`;
+    const res = await POST(new Request("http://localhost/api/protocols/ask", {
+      method: "POST",
+      headers: { cookie: guestCookie, "content-type": "application/json" },
+      body: JSON.stringify({ client_request_id: crypto.randomUUID(), question: "adrenaline dose anaphylaxis" }),
+    }));
+    const events = await readSse(res);
+    expect(events.at(-1)).toMatchObject({ event: "done", data: { status: "answered" } });
+    const [user] = await sql<{ display_name: string }[]>`select display_name from users where id = ${guestId}`;
+    expect(user?.display_name).toBe("Guest");
+  });
+
   it("streams events with sequential ids ending in done", async () => {
     const res = await postAsk({ client_request_id: crypto.randomUUID(), question: "adrenaline dose anaphylaxis" });
     expect(res.headers.get("content-type")).toContain("text/event-stream");

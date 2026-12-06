@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
-import { signIn } from "./helpers";
+import { guestId, signIn } from "./helpers";
 
 // One worker: beforeAll/afterAll seed and remove shared rows.
 test.describe.configure({ mode: "serial" });
@@ -74,6 +74,10 @@ test.afterAll(async () => {
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/protocols/*/file", (r) => r.fulfill({ status: 200, headers: { "content-type": "application/pdf" }, body: pdf }));
   await signIn(page);
+  // Each browser is its own private guest, so hand the seeded case to this one.
+  const owner = await guestId(page);
+  await sql`insert into users (id, display_name) values (${owner}, 'Guest') on conflict (id) do nothing`;
+  await sql`update sessions set user_id = ${owner} where id = ${caseId}`;
 });
 
 test("a past case is read-only", async ({ page }) => {

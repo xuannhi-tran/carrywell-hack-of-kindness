@@ -4,7 +4,6 @@ import { getConfig, loadPrompt } from "@/lib/config/config";
 
 const validEnv = {
   DATABASE_URL: "postgres://postgres:postgres@localhost:54329/carrywell",
-  DEMO_PASSCODE: "test-passcode",
   SESSION_SECRET: "x".repeat(32),
 };
 

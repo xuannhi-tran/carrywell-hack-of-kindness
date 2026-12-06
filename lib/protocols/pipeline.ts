@@ -6,6 +6,7 @@ import { TimeoutError } from "@/lib/ai/timeout";
 import { appConfig } from "@/lib/config/config";
 import { getEnv } from "@/lib/config/env";
 import { sql } from "@/lib/db/client";
+import { GUEST_NAME } from "@/lib/db/schema";
 import { dbEmbeddingCache } from "@/lib/db/embeddingCache";
 import { appendEvent } from "@/lib/http/events";
 import { log } from "@/lib/log";
@@ -66,6 +67,11 @@ export interface RunAskResult {
   queryId: string;
   sessionId: string;
   status: DoneStatus;
+}
+
+/** Creates the guest's users row the first time they ask; the proxy only issues their id. */
+export async function ensureUser(userId: string): Promise<void> {
+  await sql`insert into users (id, display_name) values (${userId}, ${GUEST_NAME}) on conflict (id) do nothing`;
 }
 
 /** Continues the user's case, or starts a new one when there is none or it went idle (spec §8.9). */
@@ -181,6 +187,7 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
   const cfg = appConfig();
   const env = getEnv(); // read fresh so the kill switch applies without a restart
   const scrubbed = scrub(req.question.trim()).text;
+  await ensureUser(run.userId);
   const sessionId = await resolveSession(run.userId, req.sessionId, scrubbed, cfg.session.idle_minutes);
   const { id: queryId, turnNo } = await createQuery(sessionId, req, scrubbed, cfg.version);
 

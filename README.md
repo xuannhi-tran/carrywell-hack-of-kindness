@@ -97,7 +97,7 @@ Carrywell was built for the **Hacks of Kindness 2026** rural healthcare challeng
 
 ### Clinician workflow
 
-From the passcode screen to an answer, with every outcome the pipeline can return.
+From the first visit to an answer, with every outcome the pipeline can return.
 
 <img src="docs/readme/workflow.png" alt="Clinician workflow: ask a question, watch the steps, then answered, clarification, conflict, no match, out of scope or fallback; follow up, start a new case or reopen a past case" width="100%" />
 
@@ -105,7 +105,7 @@ From the passcode screen to an answer, with every outcome the pipeline can retur
 
 A single Next.js app on Vercel (Sydney region). Route handlers stream answers over Server-Sent Events. Postgres with pgvector stores protocols, chunks, cases and every streamed event. The protocol PDFs live in a private Supabase Storage bucket.
 
-<img src="docs/readme/architecture.png" alt="System architecture: browser, passcode proxy, Next.js route handlers, RAG pipeline, OpenAI, Jev, LangSmith, Postgres with pgvector, Supabase Storage, and the offline ingest CLI" width="100%" />
+<img src="docs/readme/architecture.png" alt="System architecture: browser, guest-session proxy, Next.js route handlers, RAG pipeline, OpenAI, Jev, LangSmith, Postgres with pgvector, Supabase Storage, and the offline ingest CLI" width="100%" />
 
 ### RAG pipeline
 
@@ -151,7 +151,7 @@ Every model call is traced in **LangSmith**, so any answer can be audited back t
 |---|---|
 | Frontend | Next.js 16.5 (App Router, Turbopack), React 19.3, Tailwind CSS 4, shadcn/ui (Radix), react-pdf 11 / pdf.js 6, cmdk, next-themes |
 | Streaming | Server-Sent Events from Node.js route handlers, `@microsoft/fetch-event-source`, `partial-json` for incremental JSON sentences |
-| Backend | Next.js route handlers, `proxy.ts` passcode gate with `jose` session cookies, Zod 4 validation |
+| Backend | Next.js route handlers, `proxy.ts` issues a private guest session per browser (`jose` signed cookies), per-visitor and site question caps, Zod 4 validation |
 | Data | PostgreSQL 17 + pgvector on Supabase, Drizzle ORM migrations, postgres.js, a private Supabase Storage bucket |
 | AI | OpenAI Responses API: `gpt-5` (answers, vision), `gpt-5-mini` (rewrite, fallback rerank), `text-embedding-3-large` (1536-d); Jev for rerank and safety gates |
 | Observability | LangSmith traces for every pipeline stage |
@@ -184,7 +184,7 @@ pnpm dev                          # http://localhost:3000
 | `DATABASE_URL` / `DATABASE_URL_DIRECT` | Pooled (transaction) and direct (session) Postgres URLs |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | The private `protocols` bucket, used when `STORAGE_MODE=supabase` |
 | `STORAGE_MODE` | `local` serves PDFs from `data/protocols/pdf`; `supabase` uses the bucket |
-| `DEMO_PASSCODE`, `SESSION_SECRET` | Demo sign-in and session signing |
+| `SESSION_SECRET` | Signs the guest session cookies |
 | `ANSWERS_ENABLED` | `false` turns off generation; passages only |
 | `HOSPITAL_NAME` | Shown in the top bar |
 

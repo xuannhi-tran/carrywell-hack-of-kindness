@@ -166,6 +166,8 @@ export const corpusState = pgTable(
 
 // ── People, cases, audit ────────────────────────────────────────────────────
 export const DEMO_USER_NAME = "Dr Demo";
+/** Every visitor of the open demo is a private guest (proxy.ts issues the id). */
+export const GUEST_NAME = "Guest";
 
 export const users = pgTable("users", {
   id: id(),
