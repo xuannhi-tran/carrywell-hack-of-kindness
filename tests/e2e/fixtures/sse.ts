@@ -37,7 +37,16 @@ export const noMatch = sse([
   done("no_match"),
 ]);
 
-const passage = (title: string, text: string) => ({ chunk_id: title, version_id: V, title, version: "1.0", page_start: 3, page_end: 3, source_text: text, display_md: text, derived: false });
+/** A conflict passage: its markdown carries a dose table under the opening sentence. */
+const passage = (title: string, text: string) => ({
+  chunk_id: title, version_id: V, title, version: "1.0", page_start: 3, page_end: 3, source_text: text,
+  display_md: `${text}
+
+| Intervention | Dose | Route |
+|---|---|---|
+| Fluid bolus | ${text.match(/\d+ mL\/kg/)?.[0] ?? ""} | IV |`,
+  derived: false,
+});
 export const conflict = sse([
   started,
   ["conflict", { passages: [passage("Sepsis (Paediatric)", "Bolus 10 mL/kg sodium chloride 0.9%."), passage("IV Fluids (Paediatric)", "Bolus 20 mL/kg sodium chloride 0.9%.")] }],

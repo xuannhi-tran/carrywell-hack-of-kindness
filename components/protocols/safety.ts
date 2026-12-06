@@ -3,7 +3,7 @@ import { COPY } from "@/lib/copy";
 export type SafetySeverity = "danger" | "warning";
 
 export interface SafetyNote {
-  id: "high_alert" | "dropped";
+  id: "high_alert" | "dropped" | "conflict";
   severity: SafetySeverity;
   text: string;
 }

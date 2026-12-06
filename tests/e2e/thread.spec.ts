@@ -169,3 +169,14 @@ test("a very long protocol title wraps without a sideways scroll", async ({ page
   const case_ = page.getByRole("region", { name: "Case" });
   expect(await case_.evaluate((el) => [...el.querySelectorAll("button, caption")].every((b) => b.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1))).toBe(true);
 });
+
+test("conflict cards show tables and the first page opens", async ({ page }) => {
+  await serve(page, fx.conflict);
+  await ask(page, "paediatric fluid bolus septic shock");
+  await expect(page.getByRole("heading", { name: "These two protocols disagree." })).toBeVisible();
+  const tables = page.getByRole("region", { name: "Case" }).getByRole("table");
+  await expect(tables).toHaveCount(2);
+  await expect(tables.first()).toContainText("10 mL/kg");
+  await expect(tables.nth(1)).toContainText("20 mL/kg");
+  await expect(page.getByRole("region", { name: "Source protocol" }).getByText("Sepsis (Paediatric)")).toBeVisible();
+});

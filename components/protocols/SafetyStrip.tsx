@@ -20,7 +20,7 @@ export function SafetyStrip({ notes, heading }: { notes: SafetyNote[]; heading?:
       {notes.map((n) => {
         const Icon = n.severity === "danger" ? OctagonAlert : TriangleAlert;
         return (
-          <p key={n.id} role={n.id === "dropped" ? "status" : undefined} className="flex items-start gap-2">
+          <p key={n.id} role={n.id === "high_alert" ? undefined : "status"} className="flex items-start gap-2">
             <Icon className={`mt-1 size-4 flex-none ${ICON[n.severity]}`} aria-hidden />
             <span>{n.text}</span>
           </p>

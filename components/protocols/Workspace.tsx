@@ -8,6 +8,7 @@ import { useAskStream, type Turn } from "@/hooks/useAskStream";
 import { COPY } from "@/lib/copy";
 import { siblingSources, toSourceRef } from "./Answer";
 import { Composer } from "./Composer";
+import { conflictSource } from "./ConflictBlock";
 import { QuickOpen } from "./QuickOpen";
 import { SourceSplit } from "./SourceSplit";
 import { Thread } from "./Thread";
@@ -54,6 +55,12 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
   useEffect(() => {
     if (firstCitation) open(toSourceRef(firstCitation)); // eslint-disable-line react-hooks/set-state-in-effect -- follow the stream
   }, [firstCitation, open]);
+
+  // Two protocols disagree: open the first one's page, as an answer opens its first citation.
+  const firstConflict = last?.conflict?.[0];
+  useEffect(() => {
+    if (firstConflict) open(conflictSource(firstConflict)); // eslint-disable-line react-hooks/set-state-in-effect -- follow the stream
+  }, [firstConflict, open]);
 
   // When an answer finishes: focus the composer, refresh the case list, mark the case in the URL.
   const lastPhase = last?.phase;
