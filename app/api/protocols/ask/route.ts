@@ -5,6 +5,7 @@ import { appConfig } from "@/lib/config/config";
 import { findQueryByRequestId, isDuplicateRequest } from "@/lib/http/idempotency";
 import { SSE_HEADERS, sseChunk, tailEvents } from "@/lib/http/sse";
 import { log } from "@/lib/log";
+import { overCap } from "@/lib/protocols/cap";
 import { runAsk } from "@/lib/protocols/pipeline";
 import { POPULATIONS } from "@/lib/protocols/types";
 import { flushTraces } from "@/lib/tracing/langsmith";
@@ -49,6 +50,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: questionBad ? "question_invalid" : "body_invalid" }, { status: 400 });
   }
   const b = parsed.data;
+
+  // Open-demo cost guard, before any model call. A resend of a question already recorded
+  // (same client_request_id, e.g. after a dropped connection) is not a new question.
+  const limits = appConfig().limits;
+  if (!(await findQueryByRequestId(b.client_request_id, session.userId))) {
+    const cap = await overCap(session.userId, { perVisitorHour: limits.questions_per_visitor_per_hour, perSiteDay: limits.questions_per_site_per_day });
+    if (cap) return NextResponse.json({ error: `rate_limited_${cap}` }, { status: 429 });
+  }
 
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {

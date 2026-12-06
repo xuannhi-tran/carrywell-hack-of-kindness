@@ -212,3 +212,10 @@ test("the composer fade never covers the last item of a scrolled answer", async 
   expect(overlap).not.toBeNull();
   expect(overlap!.d).toBeLessThanOrEqual(1); // sub-pixel scroll rounding; the bug was 8px
 });
+
+test("the demo limit shows a plain message, not an error code", async ({ page }) => {
+  await page.route("**/api/protocols/ask", (r) =>
+    r.fulfill({ status: 429, headers: { "content-type": "application/json" }, body: JSON.stringify({ error: "rate_limited_visitor" }) }));
+  await ask(page, "adult anaphylaxis adrenaline dose?");
+  await expect(page.getByRole("region", { name: "Case" }).getByRole("alert")).toHaveText("You've asked 20 questions in the last hour, the demo limit. Try again later.");
+});

@@ -42,6 +42,8 @@ export const COPY = {
   highAlertRule: (weight: string) =>
     `Calculate the rate for ${weight} yourself. This tool gives the protocol's rule and never works out a dose. Have a second clinician check the calculation.`,
   conflictHeading: "These two protocols disagree.",
+  rateLimitedVisitor: (n: number) => `You've asked ${n} questions in the last hour, the demo limit. Try again later.`,
+  rateLimitedSite: "The demo has reached today's question limit. Try again tomorrow.",
   conflictBody: (topic: string) => `Both are current, and they give different ${topic}, so no single answer is shown.`,
   supersededBanner: (title: string, oldV: string, newV: string, date: string) =>
     `This answer came from an older version. ${title} v${oldV} has been replaced by v${newV} since ${date}. Ask again for the current answer.`,

@@ -43,6 +43,8 @@ const AppConfigSchema = z.object({
   answer: z.object({ max_output_tokens: z.number().int().positive() }),
   limits: z.object({
     question_max_chars: z.number().int().positive(),
+    questions_per_visitor_per_hour: z.number().int().positive(),
+    questions_per_site_per_day: z.number().int().positive(),
   }),
   timeouts_ms: z.object({
     rewrite: ms,
