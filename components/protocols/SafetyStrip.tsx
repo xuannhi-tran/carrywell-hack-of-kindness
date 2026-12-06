@@ -1,7 +1,7 @@
 import { OctagonAlert, TriangleAlert } from "lucide-react";
 import type { SafetyNote, SafetySeverity } from "./safety";
 
-const RULE: Record<SafetySeverity, string> = { danger: "border-l-danger", warning: "border-l-warning-border" };
+const RULE: Record<SafetySeverity, string> = { danger: "border-l-danger", warning: "border-l-warning-icon" };
 const ICON: Record<SafetySeverity, string> = { danger: "text-danger", warning: "text-warning-icon" };
 
 /**

@@ -128,6 +128,9 @@
   --color-status-review-text: #fcd34d;
   --color-warning-bg: #2e2410;
   --color-warning-border: #b7791f;
+  /* Brighter in dark, so the safety strip's rule and icons keep 3:1 on the surface. */
+  --color-warning-icon: #f59e0b;
+  --color-danger: #f87171;
   --color-warning-text: #fcd9a0;
   --color-high-alert-bg: #3b1512;
   --color-high-alert-text: #fca5a5;

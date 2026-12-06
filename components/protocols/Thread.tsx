@@ -42,7 +42,7 @@ export function Thread({
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${centred ? "justify-center" : ""}`}
     >
       <div ref={ref} onScroll={onScroll} className={`min-h-0 overflow-auto ${centred ? "flex-none" : "flex-1"}`}>
-        <div className={`${COLUMN} flex flex-col gap-10 px-6 ${centred ? "items-center pb-8 text-center" : "pt-4 pb-6"}`}>
+        <div className={`${COLUMN} flex flex-col gap-10 px-6 ${centred ? "items-center pb-8 text-center" : "pt-4 pb-8"}`}>
           {header}
           {turns.length === 0 && empty}
           {turns.map((t, i) => (
@@ -57,7 +57,7 @@ export function Thread({
         </button>
       )}
       {/* Answers slide under the composer instead of being cut off at its edge. */}
-      {!centred && <div aria-hidden className="pointer-events-none relative z-[1] -mt-8 h-8 bg-gradient-to-b from-transparent to-bg-app" />}
+      {!centred && <div aria-hidden data-composer-fade className="pointer-events-none relative z-[1] -mt-8 h-8 bg-gradient-to-b from-transparent to-bg-app" />}
       <div className={`px-6 ${centred ? "" : "pt-2"}`}>
         <div className={COLUMN}>{footer}</div>
       </div>

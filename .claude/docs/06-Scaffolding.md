@@ -30,7 +30,7 @@ carrywell/
 │  └─ protocols/
 │     Thread.tsx Composer.tsx QuestionBubble.tsx Answer.tsx SourceTag.tsx ThinkingPanel.tsx
 │     ReadAs.tsx RefineChips.tsx DroppedNotice.tsx ClarifyCard.tsx NoMatchCard.tsx
-│     HighAlertBlock.tsx ConflictBlock.tsx PassagesList.tsx Skeletons.tsx
+│     SafetyStrip.tsx ProtocolTables.tsx ConflictBlock.tsx PassagesList.tsx Skeletons.tsx
 │     SourceViewer.tsx PdfPage.tsx highlight.ts QuickOpen.tsx
 ├─ hooks/  useAskStream.ts  useStickyScroll.ts  useDelayedFlag.ts
 ├─ lib/

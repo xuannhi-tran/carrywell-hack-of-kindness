@@ -182,3 +182,33 @@ test("conflict cards show tables and the first page opens", async ({ page }) => 
   await expect(tables.nth(1)).toContainText("20 mL/kg");
   await expect(page.getByRole("region", { name: "Source protocol" }).getByText("Sepsis (Paediatric)")).toBeVisible();
 });
+
+test("a table from an uncited version never shows a blank version", async ({ page }) => {
+  await serve(page, fx.uncitedTable);
+  await ask(page, "insulin for an 18 kg child in DKA");
+  await page.getByRole("button", { name: /^Dosing table from the protocol, page 2/ }).click();
+  const pane = page.getByRole("region", { name: "Source protocol" });
+  await expect(pane.getByText("Page 2", { exact: false })).toBeVisible();
+  await expect.poll(() => pane.locator("header").innerText()).not.toMatch(/(Current|Replaced:) v\s*$/m);
+});
+
+test("the composer fade never covers the last item of a scrolled answer", async ({ page }) => {
+  // Two turns in a short window, so the thread scrolls and its end meets the composer.
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await serve(page, fx.answered);
+  await ask(page, "adult anaphylaxis adrenaline dose?");
+  await expect(page.getByRole("button", { name: "Child", exact: true })).toBeVisible();
+  await ask(page, "and if there is no improvement?");
+  await expect(page.getByRole("button", { name: "Child", exact: true })).toHaveCount(2);
+  const overlap = await page.evaluate(() => {
+    const fade = document.querySelector<HTMLElement>("[data-composer-fade]");
+    const scroller = fade?.parentElement?.firstElementChild as HTMLElement | null;
+    if (!fade || !scroller) return null;
+    scroller.scrollTop = scroller.scrollHeight;
+    const column = scroller.querySelector<HTMLElement>(":scope > div") ?? scroller;
+    const last = [...column.querySelectorAll<HTMLElement>("button, a, p")].filter((e) => e.offsetParent).at(-1)!;
+    return { d: last.getBoundingClientRect().bottom - fade.getBoundingClientRect().top, last: last.outerHTML.slice(0, 90), sh: scroller.scrollHeight, ch: scroller.clientHeight };
+  });
+  expect(overlap).not.toBeNull();
+  expect(overlap!.d).toBeLessThanOrEqual(1); // sub-pixel scroll rounding; the bug was 8px
+});

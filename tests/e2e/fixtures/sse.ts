@@ -99,3 +99,11 @@ export const longTitle = sse([
   ["full_table", { chunk_id: "t2", version_id: V, page_no: 3, markdown: "| Medicine | Dose |\n|---|---|\n| Calcium gluconate 10% | per table |" }],
   done("answered"),
 ]);
+
+// A dosing table whose version no sentence cites (its citing sentence was dropped).
+export const uncitedTable = sse([
+  started,
+  ["sentence", { text: "Start insulin at 0.05 units/kg/hour.", citations: [cite("0.05 units/kg/hour", 4)] }],
+  ["full_table", { chunk_id: "t3", version_id: "44444444-4444-4444-8444-444444444444", page_no: 2, markdown: "| Weight | Rate |\n|---|---|\n| per kg | 0.05 units/kg/hour |" }],
+  done("answered"),
+]);

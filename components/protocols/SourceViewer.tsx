@@ -40,7 +40,8 @@ export function SourceViewer({ source, nav, onHide }: { source: SourceRef | null
               <span className="truncate font-bold" title={source.title}>{source.title}</span>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[0.8125rem] text-text-muted tabular-nums">{count ? `Page ${source.page} of ${count}` : `Page ${source.page}`}</span>
-                {source.replaced ? (
+                {/* A table whose version no sentence cites has no known version: show no badge rather than a blank one. */}
+                {!source.version ? null : source.replaced ? (
                   <span className="rounded-full bg-high-alert-bg px-2 text-[0.75rem] leading-6 font-bold text-high-alert-text">{`Replaced: v${source.version}`}</span>
                 ) : (
                   <span className="rounded-full bg-status-current-bg px-2 text-[0.75rem] leading-6 font-bold text-status-current-text">{`Current v${source.version}`}</span>
