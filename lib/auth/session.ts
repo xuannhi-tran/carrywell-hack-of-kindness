@@ -1,4 +1,4 @@
-// Demo session: a passcode exchanged for a signed cookie (SEC-3). Used by proxy.ts
+// Demo session: a signed cookie holding the visitor's guest user id (issued by proxy.ts). Used by proxy.ts
 // and route handlers, so it reads SESSION_SECRET directly rather than via env().
 import { SignJWT, jwtVerify } from "jose";
 

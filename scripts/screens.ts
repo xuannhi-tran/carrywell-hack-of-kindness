@@ -1,4 +1,4 @@
-// pnpm exec tsx scripts/screens.ts <out-dir> [--grid] [--base=http://localhost:3100] [--passcode=e2e-passcode]
+// pnpm exec tsx scripts/screens.ts <out-dir> [--grid] [--base=http://localhost:3100]
 // Saves PNGs of every answer state in light and dark, driven by the recorded SSE fixtures, for polish review.
 // --grid overlays a 4px grid (every 16px stronger) to check the spacing rhythm.
 import { mkdir } from "node:fs/promises";
@@ -10,7 +10,6 @@ const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith("--"));
 const opt = (name: string, fallback: string) => args.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? fallback;
 const BASE = opt("base", "http://localhost:3100");
-const PASSCODE = opt("passcode", "e2e-passcode");
 const GRID = args.includes("--grid");
 
 const SCREENS: { name: string; question?: string; body?: string }[] = [
@@ -28,11 +27,9 @@ const GRID_CSS = `body::after{content:"";position:fixed;inset:0;pointer-events:n
   linear-gradient(to right,rgb(255 0 128/.22) 1px,transparent 1px),linear-gradient(to bottom,rgb(255 0 128/.22) 1px,transparent 1px);
   background-size:4px 4px,4px 4px,16px 16px,16px 16px}`;
 
+/** No access code: the first visit makes this browser a private guest. */
 async function signIn(page: Page) {
-  await page.goto(`${BASE}/passcode`);
-  await page.getByLabel("Passcode").fill(PASSCODE);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(`${BASE}/`);
+  await page.goto(`${BASE}/`);
 }
 
 async function main() {

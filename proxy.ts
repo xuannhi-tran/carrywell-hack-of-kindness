@@ -1,21 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth/session";
+import { SESSION_COOKIE, createSessionCookie, sessionCookieOptions, verifySessionToken } from "@/lib/auth/session";
 
-// Demo passcode gate (Next.js 16 proxy, Node runtime). Everything except the
-// passcode page, its API and static assets needs a valid signed session cookie.
-const PUBLIC_PATHS = ["/passcode", "/api/auth/"];
-
+// Open demo (Next.js 16 proxy, Node runtime): no access code. A browser without a valid
+// session gets a signed guest cookie with a new random user id. The cookie is also put on
+// the incoming request, so this very first page or API call already has a session. The
+// guest's users row is created only when they first ask (lib/protocols/pipeline.ts).
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p))) return NextResponse.next();
+  if (await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
 
-  const session = await verifySessionToken(request.cookies.get(SESSION_COOKIE)?.value);
-  if (session) return NextResponse.next();
-
-  if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
-  }
-  return NextResponse.redirect(new URL("/passcode", request.url));
+  const token = await createSessionCookie(crypto.randomUUID());
+  request.cookies.set(SESSION_COOKIE, token);
+  const response = NextResponse.next({ request: { headers: request.headers } });
+  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
+  return response;
 }
 
 export const config = {

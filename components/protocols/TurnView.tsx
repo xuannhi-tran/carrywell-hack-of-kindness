@@ -2,6 +2,7 @@
 
 import type { Turn } from "@/hooks/useAskStream";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
+import { limits } from "@/config/v1.json";
 import { COPY } from "@/lib/copy";
 import type { Override, Population } from "@/lib/protocols/types";
 import { Answer, citedSources } from "./Answer";
@@ -26,6 +27,14 @@ export interface TurnActions {
   onOverride: (turn: Turn, o: Override) => void;
   onRefine: (turn: Turn, p: Population) => void;
   onToggleThinking: (id: string) => void;
+}
+
+/** Server error codes in plain words; anything else (already a sentence) shows as it is. */
+function errorText(code: string | undefined): string | undefined {
+  if (code === "question_invalid") return "Questions need 1 to 1,000 characters.";
+  if (code === "rate_limited_visitor") return COPY.rateLimitedVisitor(limits.questions_per_visitor_per_hour);
+  if (code === "rate_limited_site") return COPY.rateLimitedSite;
+  return code;
 }
 
 /** Document title and version by version_id, from the turn's citations (names a table's source). */
@@ -96,7 +105,7 @@ export function TurnView({
       )}
       {!readOnly && turn.refine.length > 0 && <RefineChips options={turn.refine} onPick={(p) => actions.onRefine(turn, p)} />}
       {turn.phase === "error" && (
-        <p role="alert" className="text-danger">{turn.error === "question_invalid" ? "Questions need 1 to 1,000 characters." : turn.error}</p>
+        <p role="alert" className="text-danger">{errorText(turn.error)}</p>
       )}
     </article>
   );

@@ -5,13 +5,15 @@ import { setDefaultEmbeddingCache } from "@/lib/ai/openai";
 import { TimeoutError } from "@/lib/ai/timeout";
 import { appConfig } from "@/lib/config/config";
 import { getEnv } from "@/lib/config/env";
-import { sql } from "@/lib/db/client";
+import { sql, type Db } from "@/lib/db/client";
+import { GUEST_NAME } from "@/lib/db/schema";
 import { dbEmbeddingCache } from "@/lib/db/embeddingCache";
 import { appendEvent } from "@/lib/http/events";
 import { log } from "@/lib/log";
 import { scrub } from "@/lib/safety/pii";
 import { currentRunId, traced } from "@/lib/tracing/langsmith";
 import { generateAnswer, type AnswerOutcome } from "./answer";
+import { admitQuestion } from "./cap";
 import { assemble, formatContext, isAnswerable } from "./assemble";
 import { matchGlossary } from "./glossary";
 import { loadGlossary } from "./glossaryRepo";
@@ -68,27 +70,31 @@ export interface RunAskResult {
   status: DoneStatus;
 }
 
+/** Creates the guest's users row the first time they ask; the proxy only issues their id. */
+export async function ensureUser(userId: string, tx: Db = sql): Promise<void> {
+  await tx`insert into users (id, display_name) values (${userId}, ${GUEST_NAME}) on conflict (id) do nothing`;
+}
+
 /** Continues the user's case, or starts a new one when there is none or it went idle (spec §8.9). */
-async function resolveSession(userId: string, sessionId: string | undefined, title: string, idleMinutes: number): Promise<string> {
+async function resolveSession(tx: Db, userId: string, sessionId: string | undefined, title: string, idleMinutes: number): Promise<string> {
   if (sessionId) {
-    const [s] = await sql<{ id: string; idle: boolean }[]>`
+    const [s] = await tx<{ id: string; idle: boolean }[]>`
       select id, last_active_at < now() - make_interval(mins => ${idleMinutes}) as idle
       from sessions
       where id = ${sessionId} and user_id = ${userId} and deleted_at is null and ended_at is null`;
     if (s && !s.idle) return s.id;
     if (s?.idle) {
-      await sql`update sessions set ended_at = now(), end_reason = 'idle' where id = ${s.id} and ended_at is null`;
+      await tx`update sessions set ended_at = now(), end_reason = 'idle' where id = ${s.id} and ended_at is null`;
     }
   }
-  const [created] = await sql<{ id: string }[]>`
+  const [created] = await tx<{ id: string }[]>`
     insert into sessions (user_id, title) values (${userId}, ${title.slice(0, TITLE_MAX)}) returning id`;
   return created.id;
 }
 
-/** Allocates the next turn under a row lock so concurrent questions get distinct turn numbers. */
-async function createQuery(sessionId: string, req: AskRequest, scrubbed: string, configVersion: string): Promise<{ id: string; turnNo: number }> {
-  return sql.begin(async (tx) => {
-    await tx`select id from sessions where id = ${sessionId} for update`;
+/** Allocates the next turn under a row lock (inside the admitting transaction) so concurrent questions get distinct turn numbers. */
+async function createQuery(tx: Db, sessionId: string, req: AskRequest, scrubbed: string, configVersion: string): Promise<{ id: string; turnNo: number }> {
+  await tx`select id from sessions where id = ${sessionId} for update`;
     const [{ next }] = await tx<{ next: number }[]>`
       select coalesce(max(turn_no), 0) + 1 as next from queries where session_id = ${sessionId}`;
     const [q] = await tx<{ id: string }[]>`
@@ -97,7 +103,6 @@ async function createQuery(sessionId: string, req: AskRequest, scrubbed: string,
       returning id`;
     await tx`update sessions set last_active_at = now() where id = ${sessionId}`;
     return { id: q.id, turnNo: next };
-  });
 }
 
 function closestDocuments(cands: Candidate[], n: number) {
@@ -181,8 +186,15 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
   const cfg = appConfig();
   const env = getEnv(); // read fresh so the kill switch applies without a restart
   const scrubbed = scrub(req.question.trim()).text;
-  const sessionId = await resolveSession(run.userId, req.sessionId, scrubbed, cfg.session.idle_minutes);
-  const { id: queryId, turnNo } = await createQuery(sessionId, req, scrubbed, cfg.version);
+  // Cap check and the question's rows in one locked transaction (lib/protocols/cap.ts): a burst
+  // cannot slip past the limit, and a refused or duplicate question leaves no rows behind.
+  const limits = { perVisitorHour: cfg.limits.questions_per_visitor_per_hour, perSiteDay: cfg.limits.questions_per_site_per_day };
+  const { sessionId, queryId, turnNo } = await admitQuestion(run.userId, limits, async (tx) => {
+    await ensureUser(run.userId, tx);
+    const sessionId = await resolveSession(tx, run.userId, req.sessionId, scrubbed, cfg.session.idle_minutes);
+    const q = await createQuery(tx, sessionId, req, scrubbed, cfg.version);
+    return { sessionId, queryId: q.id, turnNo: q.turnNo };
+  });
 
   let seq = 0;
   const ctx: Ctx = {

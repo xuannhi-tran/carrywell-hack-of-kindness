@@ -53,8 +53,12 @@ test("a source tag opens its page with the quote highlighted", async ({ page }) 
 
 test("Ctrl+K opens a protocol by title", async ({ page }) => {
   await routes(page, "");
-  await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog", { name: "Open a protocol" });
+  // The shortcut is attached at hydration, which may finish just after the first load.
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await dialog.getByRole("combobox").fill("snake");
   await expect(dialog.getByRole("option", { name: /Snakebite/ })).toBeVisible();
   await page.keyboard.press("Enter");

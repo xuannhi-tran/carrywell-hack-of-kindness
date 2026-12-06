@@ -12,7 +12,6 @@ const optionalKey = z.string().trim().optional().transform((v) => (v ? v : undef
 const EnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   DATABASE_URL_DIRECT: z.string().url().optional(),
-  DEMO_PASSCODE: z.string().min(1),
   SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
   OPENAI_API_KEY: optionalKey,
   TYPESAFE_API_KEY: optionalKey,

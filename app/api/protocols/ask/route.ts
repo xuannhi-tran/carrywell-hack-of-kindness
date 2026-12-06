@@ -5,6 +5,7 @@ import { appConfig } from "@/lib/config/config";
 import { findQueryByRequestId, isDuplicateRequest } from "@/lib/http/idempotency";
 import { SSE_HEADERS, sseChunk, tailEvents } from "@/lib/http/sse";
 import { log } from "@/lib/log";
+import { CapExceededError, overCap } from "@/lib/protocols/cap";
 import { runAsk } from "@/lib/protocols/pipeline";
 import { POPULATIONS } from "@/lib/protocols/types";
 import { flushTraces } from "@/lib/tracing/langsmith";
@@ -50,6 +51,14 @@ export async function POST(req: Request) {
   }
   const b = parsed.data;
 
+  // Open-demo cost guard, before any model call. A resend of a question already recorded
+  // (same client_request_id, e.g. after a dropped connection) is not a new question.
+  const limits = appConfig().limits;
+  if (!(await findQueryByRequestId(b.client_request_id, session.userId))) {
+    const cap = await overCap(session.userId, { perVisitorHour: limits.questions_per_visitor_per_hour, perSiteDay: limits.questions_per_site_per_day });
+    if (cap) return NextResponse.json({ error: `rate_limited_${cap}` }, { status: 429 });
+  }
+
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
       let open = true;
@@ -87,6 +96,8 @@ export async function POST(req: Request) {
             { userId: session.userId, emit: (e, seq) => send(seq, e.type, e.data) },
           );
         } catch (err) {
+          // Lost the race for the last slot under the cap: nothing was recorded, so say so in the stream.
+          if (err instanceof CapExceededError) return send(1, "rate_limited", { scope: err.scope });
           if (!isDuplicateRequest(err)) throw err;
           const winner = await findQueryByRequestId(b.client_request_id, session.userId);
           if (winner) await tailEvents(winner.queryId, 0, send);
