@@ -64,3 +64,20 @@ export const xss = sse([
   ["sentence", { text: "Give adrenaline <img src=x onerror=alert(1)> now.", citations: [cite("adrenaline 0.5 mg IM")] }],
   done("answered"),
 ]);
+
+/** A high-alert answer that also lost a sentence: exercises the answer → safety → table → sources order. */
+export const highAlertDropped = sse([
+  started,
+  ["sentence", { text: "Start insulin at 0.05 units/kg/hour.", citations: [cite("0.05 units/kg/hour", 4)] }],
+  ["unverified_sentence_dropped", { index: 1 }],
+  ["full_table", { chunk_id: "t1", version_id: V, page_no: 4, markdown: "| Weight | Rate |\n|---|---|\n| per kg | 0.05 units/kg/hour |" }],
+  done("answered"),
+]);
+
+/** An answer whose reading expanded an abbreviation, so "Change" offers an alternative. */
+export const expanded = sse([
+  started,
+  ["interpretation", { expansions: [{ term: "IM", read_as: "intramuscular", alternatives: ["intramuscular injection"] }], population: "adult", population_was_stated: false }],
+  ["sentence", { text: "Give adrenaline 0.5 mg IM into the anterolateral thigh.", citations: [cite("adrenaline 0.5 mg IM")] }],
+  done("answered"),
+]);

@@ -22,7 +22,7 @@ export function ThinkingPanel({
         type="button"
         aria-expanded={false}
         onClick={onToggle}
-        className="inline-flex min-h-9 items-center gap-1.5 self-start rounded-full border border-border px-3 text-[0.8125rem] text-text-muted hover:border-border-strong"
+        className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border px-3 text-[0.8125rem] text-text-muted transition-colors hover:border-border-strong hover:text-text"
       >
         <Sparkles className="size-3.5" aria-hidden />
         {COPY.thinkingChip(seconds ?? 1)}
@@ -31,7 +31,7 @@ export function ThinkingPanel({
     );
   }
   return (
-    <div className="rounded-lg border border-border bg-bg-subtle text-[0.8125rem] text-text-muted">
+    <div className="w-full basis-full rounded-lg border border-border bg-bg-subtle text-[0.8125rem] text-text-muted">
       <button type="button" aria-expanded onClick={onToggle} className="flex min-h-11 w-full items-center gap-2 px-3 text-left">
         <Sparkles className="size-4" aria-hidden />
         <span className="flex-1 font-bold">{live ? COPY.thinkingLive : COPY.thinkingDone}</span>

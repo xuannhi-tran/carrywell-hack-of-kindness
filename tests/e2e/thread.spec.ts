@@ -82,8 +82,9 @@ test("conflicting protocols are shown side by side", async ({ page }) => {
 test("a high-alert medicine shows the badge and the full table", async ({ page }) => {
   await serve(page, fx.highAlert);
   await ask(page, "insulin for an 18 kg child in DKA");
-  await expect(page.getByText("High-alert medicine: full dosing table shown")).toBeVisible();
-  await expect(page.getByText(/Calculate the rate for 18 kg yourself/)).toBeVisible();
+  const note = page.getByRole("note", { name: "Safety notes" });
+  await expect(note).toContainText("High-alert medicine.");
+  await expect(note).toContainText("Calculate the rate for 18 kg yourself");
   await expect(page.getByRole("table")).toContainText("0.05 units/kg/hour");
 });
 
@@ -98,4 +99,44 @@ test("model text is rendered as plain text, never HTML", async ({ page }) => {
   await ask(page, "adrenaline dose");
   await expect(page.getByText("Give adrenaline <img src=x onerror=alert(1)> now.")).toBeVisible();
   await expect(page.locator("main img")).toHaveCount(0);
+});
+
+test("an answer reads answer, safety, table, sources in that order", async ({ page }) => {
+  await serve(page, fx.highAlertDropped);
+  await ask(page, "insulin for an 18 kg child in DKA");
+  const tops = [];
+  for (const el of [
+    page.getByText("Start insulin at 0.05 units/kg/hour."),
+    page.getByRole("note", { name: "Safety notes" }),
+    page.getByRole("table"),
+    page.getByText(/^Sources?$/),
+  ]) {
+    await expect(el).toBeVisible();
+    tops.push((await el.boundingBox())!.y);
+  }
+  expect([...tops].sort((a, b) => a - b)).toEqual(tops);
+  expect(new Set(tops).size).toBe(tops.length);
+});
+
+test("the safety strip lists high-alert before the removed sentence", async ({ page }) => {
+  await serve(page, fx.highAlertDropped);
+  await ask(page, "insulin for an 18 kg child in DKA");
+  const text = (await page.getByRole("note", { name: "Safety notes" }).textContent()) ?? "";
+  expect(text.indexOf("High-alert medicine.")).toBeGreaterThanOrEqual(0);
+  expect(text.indexOf("High-alert medicine.")).toBeLessThan(text.indexOf("One sentence was removed"));
+});
+
+test("Change closes on Escape and on a click outside", async ({ page }) => {
+  await serve(page, fx.expanded);
+  await ask(page, "adrenaline IM dose");
+  const change = page.getByRole("button", { name: "Change" });
+  await change.click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(change).toBeFocused();
+  await change.click();
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.getByText("Give adrenaline 0.5 mg IM into the anterolateral thigh.").click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
 });

@@ -42,7 +42,7 @@ export function Thread({
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${centred ? "justify-center" : ""}`}
     >
       <div ref={ref} onScroll={onScroll} className={`min-h-0 overflow-auto ${centred ? "flex-none" : "flex-1"}`}>
-        <div className={`${COLUMN} flex flex-col gap-[18px] px-6 ${centred ? "items-center pb-8 text-center" : "pt-14 pb-6"}`}>
+        <div className={`${COLUMN} flex flex-col gap-10 px-6 ${centred ? "items-center pb-8 text-center" : "pt-14 pb-6"}`}>
           {header}
           {turns.length === 0 && empty}
           {turns.map((t, i) => (
