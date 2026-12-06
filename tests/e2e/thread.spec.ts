@@ -85,6 +85,8 @@ test("a high-alert medicine shows the badge and the full table", async ({ page }
   const note = page.getByRole("note", { name: "Safety notes" });
   await expect(note).toContainText("High-alert medicine.");
   await expect(note).toContainText("Calculate the rate for 18 kg yourself");
+  // The danger row leads with its warning in bold, so it reads first.
+  await expect(note.locator("strong", { hasText: "High-alert medicine." })).toBeVisible();
   await expect(page.getByRole("table")).toContainText("0.05 units/kg/hour");
 });
 

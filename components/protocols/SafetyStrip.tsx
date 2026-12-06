@@ -16,13 +16,21 @@ export function SafetyStrip({ notes, heading }: { notes: SafetyNote[]; heading?:
       aria-label="Safety notes"
       className={`flex flex-col gap-2 rounded-lg border border-l-[3px] border-border bg-bg-surface px-4 py-3 ${RULE[notes[0].severity]}`}
     >
-      {heading && <h2 className="font-bold">{heading}</h2>}
+      {/* Indented past the icons, so the heading lines up with the text below it. */}
+      {heading && <h2 className="pl-6 font-bold">{heading}</h2>}
       {notes.map((n) => {
         const Icon = n.severity === "danger" ? OctagonAlert : TriangleAlert;
         return (
           <p key={n.id} role={n.id === "high_alert" ? undefined : "status"} className="flex items-start gap-2">
             <Icon className={`mt-1 size-4 flex-none ${ICON[n.severity]}`} aria-hidden />
-            <span>{n.text}</span>
+            {n.lead && n.text.startsWith(n.lead) ? (
+              <span>
+                <strong className="font-bold">{n.lead}</strong>
+                {n.text.slice(n.lead.length)}
+              </span>
+            ) : (
+              <span>{n.text}</span>
+            )}
           </p>
         );
       })}

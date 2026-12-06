@@ -6,6 +6,8 @@ export interface SafetyNote {
   id: "high_alert" | "dropped" | "conflict";
   severity: SafetySeverity;
   text: string;
+  /** Words at the start of `text` shown in bold, so the warning reads first. */
+  lead?: string;
 }
 
 /** "an 18 kg child" → "18 kg"; otherwise "your patient". */
@@ -17,7 +19,7 @@ export function weightFrom(question: string): string {
 /** Everything a clinician must notice about one answer, most severe first. */
 export function safetyNotes({ question, hasHighAlert, dropped }: { question: string; hasHighAlert: boolean; dropped: number }): SafetyNote[] {
   const notes: SafetyNote[] = [];
-  if (hasHighAlert) notes.push({ id: "high_alert", severity: "danger", text: `${COPY.highAlertLead} ${COPY.highAlertRule(weightFrom(question))}` });
+  if (hasHighAlert) notes.push({ id: "high_alert", severity: "danger", lead: COPY.highAlertLead, text: `${COPY.highAlertLead} ${COPY.highAlertRule(weightFrom(question))}` });
   if (dropped > 0) notes.push({ id: "dropped", severity: "warning", text: COPY.dropped });
   return notes;
 }
