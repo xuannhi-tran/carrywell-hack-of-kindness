@@ -134,7 +134,7 @@ export function CasesNav() {
           onClearAll={() => setPending("all")}
         />
       ) : (
-        <CasesRail count={rows?.length ?? 0} onExpand={() => toggle(true)} />
+        <CasesRail onExpand={() => toggle(true)} />
       )}
       <DeleteCaseDialog
         open={pending !== null}

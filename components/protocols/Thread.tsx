@@ -56,6 +56,8 @@ export function Thread({
           <ArrowDown className="size-4" aria-hidden /> Jump to latest
         </button>
       )}
+      {/* Answers slide under the composer instead of being cut off at its edge. */}
+      {!centred && <div aria-hidden className="pointer-events-none relative z-[1] -mt-8 h-8 bg-gradient-to-b from-transparent to-bg-app" />}
       <div className={`px-6 ${centred ? "" : "pt-1 pb-5"}`}>
         <div className={COLUMN}>{footer}</div>
       </div>

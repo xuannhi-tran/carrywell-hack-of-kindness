@@ -82,7 +82,7 @@ export function CasesMenu({
               {g.items.map((c) => {
                 const on = c.id === activeId;
                 return (
-                  <li key={c.id} className={`flex items-center gap-1 rounded-md ${on ? "bg-question" : ""}`}>
+                  <li key={c.id} className={`group flex items-center gap-1 rounded-md ${on ? "bg-question" : ""}`}>
                     <button
                       type="button"
                       aria-current={on ? "true" : undefined}
@@ -99,7 +99,7 @@ export function CasesMenu({
                       type="button"
                       aria-label={`Delete case: ${c.title}`}
                       onClick={() => onDelete(c)}
-                      className="inline-flex size-11 flex-none items-center justify-center rounded-md text-text-muted transition-colors hover:bg-high-alert-bg hover:text-danger"
+                      className="inline-flex size-11 flex-none items-center justify-center rounded-md text-text-muted opacity-0 transition-[opacity,color,background-color] group-hover:opacity-100 hover:bg-high-alert-bg hover:text-danger focus-visible:opacity-100 pointer-coarse:opacity-100"
                     >
                       <Trash2 className="size-[18px]" aria-hidden />
                     </button>}
@@ -115,7 +115,7 @@ export function CasesMenu({
           <button
             type="button"
             onClick={onClearAll}
-            className="min-h-11 w-full rounded-md px-2 text-left text-[0.875rem] text-high-alert-text transition-colors hover:bg-high-alert-bg"
+            className="min-h-11 w-full rounded-md px-2 text-left text-[0.875rem] text-text-muted transition-colors hover:bg-high-alert-bg hover:text-danger"
           >
             Clear all history
           </button>

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Source_Serif_4 } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
@@ -22,6 +22,14 @@ export const metadata: Metadata = {
   title: "Carrywell",
   description: "Answers from this hospital's own protocols, with the source page beside every answer.",
   icons: { icon: "/favicon.svg" },
+};
+
+/** The browser chrome matches the app background (--color-bg-app) in each theme. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eef6f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f2328" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
