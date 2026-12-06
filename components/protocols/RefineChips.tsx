@@ -8,7 +8,7 @@ export function RefineChips({ options, onPick }: { options: { population: Popula
       <span>{COPY.refinePrefix}</span>
       {options.map((o) => (
         <button key={o.population} type="button" onClick={() => onPick(o.population)}
-          className="min-h-9 rounded-full border-[1.5px] border-brand bg-bg-surface px-3.5 text-[0.875rem] font-bold text-brand-strong">
+          className="min-h-9 rounded-full border-[1.5px] border-brand bg-bg-surface px-3 text-[0.875rem] font-bold text-brand-strong">
           {o.label}
         </button>
       ))}

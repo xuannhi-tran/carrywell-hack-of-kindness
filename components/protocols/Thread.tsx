@@ -42,7 +42,7 @@ export function Thread({
       className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${centred ? "justify-center" : ""}`}
     >
       <div ref={ref} onScroll={onScroll} className={`min-h-0 overflow-auto ${centred ? "flex-none" : "flex-1"}`}>
-        <div className={`${COLUMN} flex flex-col gap-10 px-6 ${centred ? "items-center pb-8 text-center" : "pt-14 pb-6"}`}>
+        <div className={`${COLUMN} flex flex-col gap-10 px-6 ${centred ? "items-center pb-8 text-center" : "pt-4 pb-6"}`}>
           {header}
           {turns.length === 0 && empty}
           {turns.map((t, i) => (
@@ -52,13 +52,13 @@ export function Thread({
         </div>
       </div>
       {!pinned && (
-        <button type="button" onClick={jump} className="absolute bottom-28 left-1/2 z-10 inline-flex min-h-10 -translate-x-1/2 items-center gap-1.5 rounded-full border border-border bg-bg-surface px-4 text-[0.8125rem] font-bold text-brand-strong shadow-paper">
+        <button type="button" onClick={jump} className="absolute bottom-28 left-1/2 z-10 inline-flex min-h-10 -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-bg-surface px-4 text-[0.8125rem] font-bold text-brand-strong shadow-paper">
           <ArrowDown className="size-4" aria-hidden /> Jump to latest
         </button>
       )}
       {/* Answers slide under the composer instead of being cut off at its edge. */}
       {!centred && <div aria-hidden className="pointer-events-none relative z-[1] -mt-8 h-8 bg-gradient-to-b from-transparent to-bg-app" />}
-      <div className={`px-6 ${centred ? "" : "pt-1 pb-5"}`}>
+      <div className={`px-6 ${centred ? "" : "pt-2"}`}>
         <div className={COLUMN}>{footer}</div>
       </div>
     </section>

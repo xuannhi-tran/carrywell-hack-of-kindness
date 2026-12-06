@@ -37,10 +37,10 @@ export function ThinkingPanel({
         <span className="flex-1 font-bold">{live ? COPY.thinkingLive : COPY.thinkingDone}</span>
         <ChevronDown className="size-4 rotate-180" aria-hidden />
       </button>
-      <div tabIndex={0} className="flex max-h-40 flex-col gap-1.5 overflow-auto border-t border-border px-3 pt-2.5 pb-2.5" aria-live="polite">
+      <div tabIndex={0} className="flex max-h-40 flex-col gap-2 overflow-auto border-t border-border px-3 py-3" aria-live="polite">
         {stages.map((s, i) => (
-          <p key={i} className="flex items-start gap-1.5 text-text-secondary">
-            <Check className="mt-[3px] size-3.5 flex-none text-status-current-text" aria-hidden />
+          <p key={i} className="flex items-start gap-2 text-text-secondary">
+            <Check className="mt-1 size-3.5 flex-none text-status-current-text" aria-hidden />
             {s.summary}
           </p>
         ))}

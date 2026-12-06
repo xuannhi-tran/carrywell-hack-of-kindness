@@ -65,6 +65,10 @@
   /* The floating question box: lifted off the page, like a chat composer. */
   --shadow-composer: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.05);
 
+  /* Spacing rhythm (4px grid; no half steps or arbitrary px; guarded by tests/unit/spacing.test.ts):
+     tight 4px (1) icon/label · inner 8px (2) inside a block · block 16px (4) between blocks of an answer ·
+     region 24px (6) app gutters · turn 40px (10) between question/answer turns. */
+
   /* Motion */
   --duration-fast: 150ms;
   --duration-base: 200ms;

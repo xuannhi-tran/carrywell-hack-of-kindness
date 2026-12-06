@@ -15,7 +15,7 @@ export function ClarifyCard({ term, options, onPick, disabled }: { term: string;
   return (
     <div className="flex max-w-[600px] flex-col gap-3">
       <h2 className="text-[1.375rem] leading-tight font-bold">{COPY.clarifyHeading(term)}</h2>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2">
         {options.map((o) => {
           const chosen = picked === o;
           return (

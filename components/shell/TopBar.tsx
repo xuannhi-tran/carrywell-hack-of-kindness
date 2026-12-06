@@ -10,8 +10,8 @@ export function TopBar({ hospitalName, userName }: { hospitalName: string; userN
     .toUpperCase();
   return (
     // Flat, on the app background: the case and the composer carry the page, not the bar.
-    <header className="flex min-h-14 flex-wrap items-center gap-3 px-4 pt-2 text-text">
-      <div className="flex items-center gap-2.5 font-bold">
+    <header className="flex min-h-14 flex-wrap items-center gap-4 px-6 pt-2 text-text">
+      <div className="flex items-center gap-2 font-bold">
         {/* Same 44 px column as the cases rail below, so the logo and the rail icons share a centre line. */}
         <span className="-mr-1 inline-flex w-11 flex-none justify-center text-brand">
           <BrandMark title="Carrywell" size={26} cutout="var(--color-bg-app)" />

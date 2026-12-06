@@ -21,7 +21,7 @@ const styles = {
   /** Icon only, in the folded rail (as in Gemini); same quiet style as the rail's other buttons. */
   rail: "inline-flex size-11 items-center justify-center rounded-md text-brand-strong transition-colors hover:bg-hover",
   /** A full-width row at the top of the open cases menu. */
-  menu: "flex min-h-11 w-full items-center gap-2.5 rounded-md px-2 text-[0.875rem] font-bold text-brand-strong transition-colors hover:bg-hover",
+  menu: "flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-[0.875rem] font-bold text-brand-strong transition-colors hover:bg-hover",
 } as const;
 
 /** Extra props (and ref) pass through, so a tooltip can wrap the rail variant. */

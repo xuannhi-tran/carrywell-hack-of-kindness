@@ -88,7 +88,7 @@ export function CasesMenu({
                       aria-current={on ? "true" : undefined}
                       aria-disabled={c.asking || undefined}
                       onClick={() => !c.asking && onOpen(c.id)}
-                      className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-left transition-colors hover:bg-hover"
+                      className="flex min-h-12 min-w-0 flex-1 flex-col items-start rounded-md px-2 py-2 text-left transition-colors hover:bg-hover"
                     >
                       <span className="max-w-full truncate text-[0.875rem]">{c.title}</span>
                       <span className="text-[0.75rem] text-text-muted">

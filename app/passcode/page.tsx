@@ -59,7 +59,7 @@ export default function PasscodePage() {
           onChange={(e) => setPasscode(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="mt-1.5 h-11 w-full rounded-md border border-border-strong bg-bg-surface px-3 text-[0.9375rem] text-text"
+          className="mt-2 h-11 w-full rounded-md border border-border-strong bg-bg-surface px-3 text-[0.9375rem] text-text"
         />
         {error && (
           <p id={errorId} role="alert" className="mt-2 text-[0.8125rem] text-danger">

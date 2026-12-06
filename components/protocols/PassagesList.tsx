@@ -11,7 +11,7 @@ export function PassagesList({ intro, passages, onOpen }: { intro: string; passa
         {passages.map((p) => (
           <li key={p.chunk_id}>
             <button type="button" onClick={() => onOpen({ versionId: p.version_id, title: p.title, version: p.version, page: p.page_start, quote: p.source_text, derived: p.derived })}
-              className="flex w-full flex-col gap-1 rounded-lg border border-border bg-bg-surface px-3.5 py-2.5 text-left hover:border-border-strong">
+              className="flex w-full flex-col gap-1 rounded-lg border border-border bg-bg-surface px-4 py-3 text-left hover:border-border-strong">
               <b className="text-[0.875rem] text-brand-strong">{`${p.title} v${p.version} · page ${p.page_start}`}</b>
               <span className="text-[0.875rem] text-text-secondary">
                 {p.source_text.length > SNIPPET ? `${p.source_text.slice(0, SNIPPET)}…` : p.source_text}

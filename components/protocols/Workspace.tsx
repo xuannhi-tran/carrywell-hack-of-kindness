@@ -123,8 +123,8 @@ export function Workspace({ protocolCount, maxChars, skeletonDelayMs }: { protoc
             )}
             <p className="mt-1 text-[0.8125rem] text-text-muted">
               {COPY.quickOpenHint}{" "}
-              <kbd className="rounded-xs border border-border-strong bg-bg-surface px-1.5 font-sans text-[0.75rem]">Ctrl</kbd>{" "}
-              <kbd className="rounded-xs border border-border-strong bg-bg-surface px-1.5 font-sans text-[0.75rem]">K</kbd>
+              <kbd className="rounded-xs border border-border-strong bg-bg-surface px-2 font-sans text-[0.75rem]">Ctrl</kbd>{" "}
+              <kbd className="rounded-xs border border-border-strong bg-bg-surface px-2 font-sans text-[0.75rem]">K</kbd>
             </p>
           </div>
         }

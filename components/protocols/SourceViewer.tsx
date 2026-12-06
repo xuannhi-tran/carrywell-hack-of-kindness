@@ -28,7 +28,7 @@ export function SourceViewer({ source, nav, onHide }: { source: SourceRef | null
 
   return (
     <section aria-label="Source protocol" className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-bg-surface">
-      <header className="flex items-start gap-2 px-3 pt-3 pb-2.5">
+      <header className="flex items-start gap-2 px-4 pt-4 pb-3">
         {onHide && (
           <button type="button" onClick={onHide} aria-label="Hide source" title="Hide source (Esc)" className={iconButton}>
             <PanelRightClose className="size-5" aria-hidden />
@@ -36,14 +36,14 @@ export function SourceViewer({ source, nav, onHide }: { source: SourceRef | null
         )}
         {source && (
           <>
-            <div className="flex min-w-0 flex-1 flex-col gap-1 pt-1.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-1 pt-2">
               <span className="truncate font-bold" title={source.title}>{source.title}</span>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[0.8125rem] text-text-muted tabular-nums">{count ? `Page ${source.page} of ${count}` : `Page ${source.page}`}</span>
                 {source.replaced ? (
-                  <span className="rounded-full bg-high-alert-bg px-2.5 py-0.5 text-[0.75rem] font-bold text-high-alert-text">{`Replaced: v${source.version}`}</span>
+                  <span className="rounded-full bg-high-alert-bg px-2 text-[0.75rem] leading-6 font-bold text-high-alert-text">{`Replaced: v${source.version}`}</span>
                 ) : (
-                  <span className="rounded-full bg-status-current-bg px-2.5 py-0.5 text-[0.75rem] font-bold text-status-current-text">{`Current v${source.version}`}</span>
+                  <span className="rounded-full bg-status-current-bg px-2 text-[0.75rem] leading-6 font-bold text-status-current-text">{`Current v${source.version}`}</span>
                 )}
                 {source.derived && <span className="text-[0.75rem] text-text-muted">From a flowchart: check the diagram</span>}
               </div>
