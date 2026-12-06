@@ -12,6 +12,8 @@ export async function createCase(page: Page, question: string): Promise<void> {
     data: { client_request_id: crypto.randomUUID(), question },
   });
   await res.text();
+  // A refusal (e.g. the demo's daily cap on the shared dev DB) should fail here, not later.
+  expect(res.status(), "createCase: /api/protocols/ask").toBe(200);
 }
 
 /** The guest user id this browser context was given (the `sub` of its session cookie). */

@@ -4,6 +4,10 @@ import { newTurn, reduceTurn } from "@/hooks/useAskStream";
 const T0 = 1_000_000;
 
 describe("reduceTurn", () => {
+  it("ends the turn with the limit code when the server refuses it mid-stream", () => {
+    const t = reduceTurn(newTurn("t1", "q", 0), 1, "rate_limited", { scope: "site" }, 10);
+    expect(t).toMatchObject({ phase: "error", error: "rate_limited_site", thinkingOpen: false });
+  });
   it("builds the turn from events in order", () => {
     let t = newTurn("r1", "adrenaline dose", T0);
     t = reduceTurn(t, 1, "started", { query_id: "q1", session_id: "s1" }, T0);

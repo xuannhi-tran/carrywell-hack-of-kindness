@@ -104,6 +104,8 @@ export function reduceTurn(t: Turn, seq: number, type: string, data: unknown, no
       return { ...next, unverified: d.passages };
     case "fallback":
       return { ...next, fallback: data as Turn["fallback"] };
+    case "rate_limited":
+      return { ...next, phase: "error", error: `rate_limited_${(data as { scope: string }).scope}`, thinkingOpen: false };
     case "done":
       return {
         ...next,
@@ -218,7 +220,10 @@ export function useAskStream() {
             return;
           }
         }
-        if (current(id)?.phase !== "streaming") return;
+        const settled = current(id);
+        // Refused mid-stream (rate_limited) before a case existed: drop the optimistic case row.
+        if (settled?.phase === "error" && !settled.sessionId) announceCase({ kind: "remove", tempId: id });
+        if (settled?.phase !== "streaming") return;
         attempt += 1;
         if (attempt > MAX_RESUMES) {
           update(id, (t) => ({ ...t, phase: "error", error: CONNECTION_LOST, thinkingOpen: false }));

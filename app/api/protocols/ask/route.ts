@@ -5,7 +5,7 @@ import { appConfig } from "@/lib/config/config";
 import { findQueryByRequestId, isDuplicateRequest } from "@/lib/http/idempotency";
 import { SSE_HEADERS, sseChunk, tailEvents } from "@/lib/http/sse";
 import { log } from "@/lib/log";
-import { overCap } from "@/lib/protocols/cap";
+import { CapExceededError, overCap } from "@/lib/protocols/cap";
 import { runAsk } from "@/lib/protocols/pipeline";
 import { POPULATIONS } from "@/lib/protocols/types";
 import { flushTraces } from "@/lib/tracing/langsmith";
@@ -96,6 +96,8 @@ export async function POST(req: Request) {
             { userId: session.userId, emit: (e, seq) => send(seq, e.type, e.data) },
           );
         } catch (err) {
+          // Lost the race for the last slot under the cap: nothing was recorded, so say so in the stream.
+          if (err instanceof CapExceededError) return send(1, "rate_limited", { scope: err.scope });
           if (!isDuplicateRequest(err)) throw err;
           const winner = await findQueryByRequestId(b.client_request_id, session.userId);
           if (winner) await tailEvents(winner.queryId, 0, send);

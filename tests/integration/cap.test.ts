@@ -2,8 +2,8 @@ import { setupServer } from "msw/node";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POST } from "@/app/api/protocols/ask/route";
 import { SESSION_COOKIE, createSessionCookie } from "@/lib/auth/session";
-import { sql } from "@/lib/db/client";
-import { overCap } from "@/lib/protocols/cap";
+import { sql, type Db } from "@/lib/db/client";
+import { CapExceededError, admitQuestion, overCap } from "@/lib/protocols/cap";
 
 // No handlers: any outbound request (OpenAI, Jev) fails the test, proving the cap refuses first.
 const server = setupServer();
@@ -16,10 +16,10 @@ async function visitor(): Promise<string> {
 }
 
 /** Inserts n questions for a visitor, each `ageMinutes` old. */
-async function asked(userId: string, n: number, ageMinutes = 1): Promise<void> {
-  const [s] = await sql<{ id: string }[]>`insert into sessions (user_id, title) values (${userId}, 'cap test') returning id`;
+async function asked(userId: string, n: number, ageMinutes = 1, db: Db = sql): Promise<void> {
+  const [s] = await db<{ id: string }[]>`insert into sessions (user_id, title) values (${userId}, 'cap test') returning id`;
   for (let i = 1; i <= n; i++) {
-    await sql`
+    await db`
       insert into queries (session_id, turn_no, client_request_id, status, config_version, created_at)
       values (${s.id}, ${i}, ${crypto.randomUUID()}, 'answered', 'v1', now() - make_interval(mins => ${ageMinutes}))`;
   }
@@ -64,6 +64,24 @@ describe("overCap", () => {
     await asked(b, 1);
     expect(await overCap(a, { perVisitorHour: 20, perSiteDay: 3 })).toBe("site");
     expect(await overCap(await visitor(), { perVisitorHour: 20, perSiteDay: 3 })).toBe("site");
+  });
+});
+
+describe("admitQuestion", () => {
+  it("lets exactly the site limit through when questions arrive at the same moment", async () => {
+    const limits = { perVisitorHour: 20, perSiteDay: 3 };
+    const results = await Promise.allSettled(
+      Array.from({ length: 10 }, async () => {
+        const v = await visitor();
+        return admitQuestion(v, limits, (tx) => asked(v, 1, 1, tx));
+      }),
+    );
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(3);
+    const refused = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
+    expect(refused).toHaveLength(7);
+    expect(refused.every((r) => r.reason instanceof CapExceededError && r.reason.scope === "site")).toBe(true);
+    const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from queries`;
+    expect(n).toBe(3);
   });
 });
 

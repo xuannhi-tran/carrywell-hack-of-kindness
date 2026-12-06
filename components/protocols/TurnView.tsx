@@ -29,7 +29,6 @@ export interface TurnActions {
   onToggleThinking: (id: string) => void;
 }
 
-/** Document title and version by version_id, from the turn's citations (names a table's source). */
 /** Server error codes in plain words; anything else (already a sentence) shows as it is. */
 function errorText(code: string | undefined): string | undefined {
   if (code === "question_invalid") return "Questions need 1 to 1,000 characters.";
@@ -38,6 +37,7 @@ function errorText(code: string | undefined): string | undefined {
   return code;
 }
 
+/** Document title and version by version_id, from the turn's citations (names a table's source). */
 function titlesOf(turn: Turn): Map<string, { title: string; version: string }> {
   const m = new Map<string, { title: string; version: string }>();
   for (const s of turn.sentences) for (const c of s.citations) if (!m.has(c.version_id)) m.set(c.version_id, { title: c.title, version: c.version });

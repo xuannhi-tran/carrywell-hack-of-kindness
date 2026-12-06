@@ -22,7 +22,8 @@ test("two browsers keep separate cases", async ({ browser }) => {
   await pa.reload();
   await expect(pa.getByRole("button", { name: new RegExp(`^${question}`) })).toBeVisible();
   await pb.reload();
-  await expect(pb.getByRole("navigation", { name: "Your cases" })).toBeVisible();
+  // Wait for B's list to load (it renders a skeleton first), then check A's case isn't in it.
+  await expect(pb.getByRole("navigation", { name: "Your cases" }).getByText("No cases yet.")).toBeVisible();
   await expect(pb.getByText(question)).toHaveCount(0);
   await a.close();
   await b.close();
