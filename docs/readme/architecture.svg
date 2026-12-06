@@ -673,15 +673,15 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
           <path data-graph-role="automatic-crossover-underlay" d="M 200 256 L 295 256" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="web-ui" data-edge-to="passcode-gate" data-edge-label="HTTPS · SSE" data-edge-key="0" data-edge-id="ui-to-gate" data-composition-points="200,256;295,256" data-composition-crossover="halo" data-composition-independent="true" d="M 200 256 L 295 256" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-edge-from="web-ui" data-edge-to="guest-session" data-edge-label="HTTPS · SSE" data-edge-key="0" data-edge-id="ui-to-session" data-composition-points="200,256;295,256" data-composition-crossover="halo" data-composition-independent="true" d="M 200 256 L 295 256" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
           <path data-graph-role="automatic-crossover-underlay" d="M 445 256 L 545 256" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="passcode-gate" data-edge-to="ask-api" data-edge-label="valid cookie" data-edge-key="1" data-edge-id="gate-to-ask" data-composition-points="445,256;545,256" data-composition-crossover="halo" data-composition-independent="true" d="M 445 256 L 545 256" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-edge-from="guest-session" data-edge-to="ask-api" data-edge-label="guest id" data-edge-key="1" data-edge-id="session-to-ask" data-composition-points="445,256;545,256" data-composition-crossover="halo" data-composition-independent="true" d="M 445 256 L 545 256" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
           <path data-graph-role="automatic-crossover-underlay" d="M 370 292 L 370 434 Q 370 442 378 442 L 545 442" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="passcode-gate" data-edge-to="cases-api" data-edge-label="valid cookie" data-edge-key="2" data-edge-id="gate-to-cases" data-composition-points="370,292;370,442;545,442" data-composition-crossover="halo" data-composition-independent="true" d="M 370 292 L 370 434 Q 370 442 378 442 L 545 442" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="guest-session" data-edge-to="cases-api" data-edge-label="own cases only" data-edge-key="2" data-edge-id="session-to-cases" data-composition-points="370,292;370,442;545,442" data-composition-crossover="halo" data-composition-independent="true" d="M 370 292 L 370 434 Q 370 442 378 442 L 545 442" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
           <path data-graph-role="automatic-crossover-underlay" d="M 745 256 L 825 256" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -736,16 +736,16 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <text x="120" y="284" class="t-frontend" font-size="7" text-anchor="middle">thread · cases · PDF viewer</text>
         </g>
 
-        <g id="node-passcode-gate" data-node-id="passcode-gate" data-node-label="Passcode gate" tabindex="0" role="button" aria-label="Focus Passcode gate, proxy.ts · signed cookie, Vercel · syd1 · Node.js functions" aria-pressed="false" data-node-kind="security" data-node-sublabel="proxy.ts · signed cookie" data-node-context="Vercel · syd1 · Node.js functions">
-          <title>Passcode gate · proxy.ts · signed cookie · Vercel · syd1 · Node.js functions</title>
+        <g id="node-guest-session" data-node-id="guest-session" data-node-label="Guest session" tabindex="0" role="button" aria-label="Focus Guest session, proxy.ts · cookie per browser, Vercel · syd1 · Node.js functions" aria-pressed="false" data-node-kind="security" data-node-sublabel="proxy.ts · cookie per browser" data-node-context="Vercel · syd1 · Node.js functions">
+          <title>Guest session · proxy.ts · cookie per browser · Vercel · syd1 · Node.js functions</title>
           <rect x="295" y="220" width="150" height="72" rx="8" class="c-mask"/>
           <rect x="295" y="220" width="150" height="72" rx="8" class="c-security" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(301 226) scale(0.6875)">
             <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
             <path d="m5.8 8 1.5 1.5 3-3"/>
           </g>
-          <text data-node-label="" x="370" y="254" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Passcode gate</text>
-        <text x="370" y="270" class="t-muted" font-size="9" text-anchor="middle">proxy.ts · signed cookie</text>
+          <text data-node-label="" x="370" y="254" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Guest session</text>
+        <text x="370" y="270" class="t-muted" font-size="8.1" text-anchor="middle">proxy.ts · cookie per browser</text>
         </g>
 
         <g id="node-ask-api" data-node-id="ask-api" data-node-label="Ask API" tabindex="0" role="button" aria-label="Focus Ask API, POST /ask · GET /ask/[id]/stream, Vercel · syd1 · Node.js functions" aria-pressed="false" data-node-kind="backend" data-node-sublabel="POST /ask · GET /ask/[id]/stream" data-node-tag="Server-Sent Events" data-node-context="Vercel · syd1 · Node.js functions">
@@ -855,17 +855,17 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         </g>
 
         <!-- Connection labels -->
-        <g data-edge-from="web-ui" data-edge-to="passcode-gate" data-edge-label="HTTPS · SSE" data-edge-key="0" data-edge-id="ui-to-gate">
+        <g data-edge-from="web-ui" data-edge-to="guest-session" data-edge-label="HTTPS · SSE" data-edge-key="0" data-edge-id="ui-to-session">
           <rect x="216.1" y="236" width="62.8" height="14" rx="3" class="c-mask"/>
           <text x="247.5" y="246" class="t-edge-emphasis" font-size="8" text-anchor="middle">HTTPS · SSE</text>
         </g>
-        <g data-edge-from="passcode-gate" data-edge-to="ask-api" data-edge-label="valid cookie" data-edge-key="1" data-edge-id="gate-to-ask">
-          <rect x="461.2" y="236" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="495" y="246" class="t-edge-emphasis" font-size="8" text-anchor="middle">valid cookie</text>
+        <g data-edge-from="guest-session" data-edge-to="ask-api" data-edge-label="guest id" data-edge-key="1" data-edge-id="session-to-ask">
+          <rect x="470.8" y="236" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="495" y="246" class="t-edge-emphasis" font-size="8" text-anchor="middle">guest id</text>
         </g>
-        <g data-edge-from="passcode-gate" data-edge-to="cases-api" data-edge-label="valid cookie" data-edge-key="2" data-edge-id="gate-to-cases">
-          <rect x="423.7" y="422" width="67.6" height="14" rx="3" class="c-mask"/>
-          <text x="457.5" y="432" class="t-edge-default" font-size="8" text-anchor="middle">valid cookie</text>
+        <g data-edge-from="guest-session" data-edge-to="cases-api" data-edge-label="own cases only" data-edge-key="2" data-edge-id="session-to-cases">
+          <rect x="418.9" y="422" width="77.2" height="14" rx="3" class="c-mask"/>
+          <text x="457.5" y="432" class="t-edge-default" font-size="8" text-anchor="middle">own cases only</text>
         </g>
         <g data-edge-from="ask-api" data-edge-to="rag-pipeline" data-edge-label="runAsk()" data-edge-key="3" data-edge-id="ask-to-pipeline">
           <rect x="760.8" y="236" width="48.4" height="14" rx="3" class="c-mask"/>
