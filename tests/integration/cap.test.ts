@@ -7,7 +7,7 @@ import { CapExceededError, admitQuestion, overCap } from "@/lib/protocols/cap";
 
 // No handlers: any outbound request (OpenAI, Jev) fails the test, proving the cap refuses first.
 const server = setupServer();
-const LIMITS = { perVisitorHour: 20, perSiteDay: 300 };
+const LIMITS = { perVisitorHour: 5, perSiteDay: 300 };
 
 async function visitor(): Promise<string> {
   const id = crypto.randomUUID();
@@ -37,22 +37,22 @@ beforeEach(async () => {
 });
 
 describe("overCap", () => {
-  it("refuses the 21st question in an hour for one visitor", async () => {
+  it("refuses the 6th question in an hour for one visitor", async () => {
     const a = await visitor();
-    await asked(a, 20);
+    await asked(a, 5);
     expect(await overCap(a, LIMITS)).toBe("visitor");
   });
 
-  it("allows the 20th question", async () => {
+  it("allows the 5th question", async () => {
     const a = await visitor();
-    await asked(a, 19);
+    await asked(a, 4);
     expect(await overCap(a, LIMITS)).toBeNull();
   });
 
   it("does not count another visitor's questions or ones older than an hour", async () => {
     const a = await visitor();
     const b = await visitor();
-    await asked(a, 20);
+    await asked(a, 5);
     await asked(b, 25, 90);
     expect(await overCap(b, LIMITS)).toBeNull();
   });
@@ -88,7 +88,7 @@ describe("admitQuestion", () => {
 describe("POST /api/protocols/ask over the cap", () => {
   it("answers 429 before any model call and records no question", async () => {
     const a = await visitor();
-    await asked(a, 20);
+    await asked(a, 5);
     const cookie = `${SESSION_COOKIE}=${await createSessionCookie(a)}`;
     const res = await POST(new Request("http://localhost/api/protocols/ask", {
       method: "POST",
@@ -98,6 +98,6 @@ describe("POST /api/protocols/ask over the cap", () => {
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: "rate_limited_visitor" });
     const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from queries`;
-    expect(n).toBe(20);
+    expect(n).toBe(5);
   });
 });

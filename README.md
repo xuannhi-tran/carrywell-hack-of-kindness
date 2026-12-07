@@ -210,7 +210,7 @@ Ingest runs from a laptop with `pnpm ingest` and writes to the same Postgres the
 
 | # | Stage | What happens |
 |---|---|---|
-| 0 | **Cap** | Each visitor gets 20 questions an hour and the site 300 a day. The cap is checked before any model call. |
+| 0 | **Cap** | Each visitor gets 5 questions an hour and the site 300 a day. The cap is checked before any model call. |
 | 1 | **Scrub** | Names, dates of birth, Medicare numbers, MRNs, phone numbers, emails and addresses are removed locally before anything is sent to a model, stored or logged. Ages and weights stay, because the dose depends on them. |
 | 2 | **Rewrite** | `gpt-5-mini`, in strict structured-output mode, turns the question and the case so far into a standalone question, keyword and semantic queries, sub-questions, and a patient group (adult or child). The glossary expands ordinary abbreviations and stops on dangerous ones. A Jev manipulation check runs at the same time. If the rewrite is slow or malformed, the original question is searched instead, widened with glossary synonyms. |
 | 3 | **Retrieve** | Hybrid search in one SQL round trip per query: Postgres full-text ranking and pgvector cosine similarity, top 30 from each, merged with Reciprocal Rank Fusion (k = 60). Only current versions are searched. If the patient-group filter leaves fewer than 5 hits, the search runs again without it. Ranked chunk ids are cached per question for the current corpus version. |

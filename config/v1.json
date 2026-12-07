@@ -22,7 +22,7 @@
   "answer": { "max_output_tokens": 6000 },
   "limits": {
     "question_max_chars": 1000,
-    "questions_per_visitor_per_hour": 20,
+    "questions_per_visitor_per_hour": 5,
     "questions_per_site_per_day": 300
   },
   "timeouts_ms": {
