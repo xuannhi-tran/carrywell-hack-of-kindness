@@ -145,6 +145,9 @@ Version 1.0 · 5 Dec 2026
 | superseded.banner | This answer came from an older version. {title} v{old} has been replaced by v{new} since {date}. Ask again for the current answer. |
 | outOfScope | I can only answer from this hospital's protocols. |
 | ~~rateLimited~~ | ~~You've asked a lot of questions in a short time. Try again in {s} seconds.~~ *(dropped 5 Dec)* |
+| rateLimitedVisitor | You've asked {n} questions in the last hour, the demo limit. Try again later. |
+| rateLimitedVisitorDay | You've asked {n} questions in the last 24 hours, the demo limit. Try again tomorrow. |
+| rateLimitedSite | The demo has reached today's question limit. Try again tomorrow. |
 | fallback | Answers are unavailable right now. Here are the most relevant protocol passages. |
 | aiPaused (fallback when the AI service is out of credit) | Written answers are paused because the AI service this demo uses has run out of credit. Here are the protocol passages that best match your question. |
 | backupChecker (safety note when Jev was unavailable) | The usual safety checker was unavailable, so a backup AI model checked this answer against the protocols. Numbers and quotes were still matched exactly. |

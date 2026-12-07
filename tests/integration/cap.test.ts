@@ -7,7 +7,7 @@ import { CapExceededError, admitQuestion, overCap } from "@/lib/protocols/cap";
 
 // No handlers: any outbound request (OpenAI, Jev) fails the test, proving the cap refuses first.
 const server = setupServer();
-const LIMITS = { perVisitorHour: 20, perSiteDay: 300 };
+const LIMITS = { perVisitorHour: 20, perVisitorDay: 100, perSiteDay: 300 };
 
 async function visitor(): Promise<string> {
   const id = crypto.randomUUID();
@@ -62,14 +62,48 @@ describe("overCap", () => {
     const b = await visitor();
     await asked(a, 2);
     await asked(b, 1);
-    expect(await overCap(a, { perVisitorHour: 20, perSiteDay: 3 })).toBe("site");
-    expect(await overCap(await visitor(), { perVisitorHour: 20, perSiteDay: 3 })).toBe("site");
+    expect(await overCap(a, { ...LIMITS, perSiteDay: 3 })).toBe("site");
+    expect(await overCap(await visitor(), { ...LIMITS, perSiteDay: 3 })).toBe("site");
+  });
+});
+
+describe("overCap, daily limit per visitor", () => {
+  const DAY = { perVisitorHour: 5, perVisitorDay: 20, perSiteDay: 300 };
+
+  it("refuses a visitor's 21st question in 24 hours, even when the last hour is quiet", async () => {
+    const a = await visitor();
+    await asked(a, 20, 120);
+    expect(await overCap(a, DAY)).toBe("visitor_day");
+  });
+
+  it("allows the 20th question in 24 hours", async () => {
+    const a = await visitor();
+    await asked(a, 19, 120);
+    expect(await overCap(a, DAY)).toBeNull();
+  });
+
+  it("forgets questions older than 24 hours", async () => {
+    const a = await visitor();
+    await asked(a, 20, 25 * 60);
+    expect(await overCap(a, DAY)).toBeNull();
+  });
+
+  it("names the daily limit when both limits are reached, since it lasts longer", async () => {
+    const a = await visitor();
+    await asked(a, 20, 1);
+    expect(await overCap(a, DAY)).toBe("visitor_day");
+  });
+
+  it("still applies the hourly limit below the daily one", async () => {
+    const a = await visitor();
+    await asked(a, 5, 1);
+    expect(await overCap(a, DAY)).toBe("visitor");
   });
 });
 
 describe("admitQuestion", () => {
   it("lets exactly the site limit through when questions arrive at the same moment", async () => {
-    const limits = { perVisitorHour: 20, perSiteDay: 3 };
+    const limits = { ...LIMITS, perSiteDay: 3 };
     const results = await Promise.allSettled(
       Array.from({ length: 10 }, async () => {
         const v = await visitor();
@@ -88,7 +122,7 @@ describe("admitQuestion", () => {
 describe("POST /api/protocols/ask over the cap", () => {
   it("answers 429 before any model call and records no question", async () => {
     const a = await visitor();
-    await asked(a, 20);
+    await asked(a, 5); // the configured hourly limit
     const cookie = `${SESSION_COOKIE}=${await createSessionCookie(a)}`;
     const res = await POST(new Request("http://localhost/api/protocols/ask", {
       method: "POST",
@@ -98,6 +132,6 @@ describe("POST /api/protocols/ask over the cap", () => {
     expect(res.status).toBe(429);
     expect(await res.json()).toEqual({ error: "rate_limited_visitor" });
     const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from queries`;
-    expect(n).toBe(20);
+    expect(n).toBe(5);
   });
 });

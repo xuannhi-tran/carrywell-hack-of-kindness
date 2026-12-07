@@ -90,9 +90,9 @@ const fmt = (ms?: number) => (ms === undefined ? "-" : `${(ms / 1000).toFixed(1)
 async function main() {
   const results: Result[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
-    const cookie = await guestCookie(); // a fresh guest per round keeps each under the per-visitor cap
     for (const q of QUESTIONS) {
-      const r = await ask(cookie, q, round);
+      // A fresh guest per question keeps the benchmark under the per-visitor caps (5 an hour, 20 a day).
+      const r = await ask(await guestCookie(), q, round);
       results.push(r);
       console.log(`[${round}] ${r.status.padEnd(14)} stage ${fmt(r.firstStageMs).padStart(6)}  first sentence ${fmt(r.firstSentenceMs).padStart(6)}  total ${fmt(r.totalMs).padStart(6)}  ${q}`);
     }

@@ -6,6 +6,7 @@ import { findQueryByRequestId, isDuplicateRequest } from "@/lib/http/idempotency
 import { SSE_HEADERS, sseChunk, tailEvents } from "@/lib/http/sse";
 import { log } from "@/lib/log";
 import { CapExceededError, overCap } from "@/lib/protocols/cap";
+import { capLimits } from "@/lib/protocols/capLimits";
 import { runAsk } from "@/lib/protocols/pipeline";
 import { POPULATIONS } from "@/lib/protocols/types";
 import { flushTraces } from "@/lib/tracing/langsmith";
@@ -53,9 +54,8 @@ export async function POST(req: Request) {
 
   // Open-demo cost guard, before any model call. A resend of a question already recorded
   // (same client_request_id, e.g. after a dropped connection) is not a new question.
-  const limits = appConfig().limits;
   if (!(await findQueryByRequestId(b.client_request_id, session.userId))) {
-    const cap = await overCap(session.userId, { perVisitorHour: limits.questions_per_visitor_per_hour, perSiteDay: limits.questions_per_site_per_day });
+    const cap = await overCap(session.userId, capLimits(appConfig().limits));
     if (cap) return NextResponse.json({ error: `rate_limited_${cap}` }, { status: 429 });
   }
 
