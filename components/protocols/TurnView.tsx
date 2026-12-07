@@ -33,6 +33,7 @@ export interface TurnActions {
 function errorText(code: string | undefined): string | undefined {
   if (code === "question_invalid") return "Questions need 1 to 1,000 characters.";
   if (code === "rate_limited_visitor") return COPY.rateLimitedVisitor(limits.questions_per_visitor_per_hour);
+  if (code === "rate_limited_visitor_day") return COPY.rateLimitedVisitorDay(limits.questions_per_visitor_per_day);
   if (code === "rate_limited_site") return COPY.rateLimitedSite;
   return code;
 }

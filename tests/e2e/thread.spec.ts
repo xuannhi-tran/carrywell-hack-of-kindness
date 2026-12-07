@@ -217,5 +217,12 @@ test("the demo limit shows a plain message, not an error code", async ({ page })
   await page.route("**/api/protocols/ask", (r) =>
     r.fulfill({ status: 429, headers: { "content-type": "application/json" }, body: JSON.stringify({ error: "rate_limited_visitor" }) }));
   await ask(page, "adult anaphylaxis adrenaline dose?");
-  await expect(page.getByRole("region", { name: "Case" }).getByRole("alert")).toHaveText("You've asked 20 questions in the last hour, the demo limit. Try again later.");
+  await expect(page.getByRole("region", { name: "Case" }).getByRole("alert")).toHaveText("You've asked 5 questions in the last hour, the demo limit. Try again later.");
+});
+
+test("the daily demo limit says to come back tomorrow", async ({ page }) => {
+  await page.route("**/api/protocols/ask", (r) =>
+    r.fulfill({ status: 429, headers: { "content-type": "application/json" }, body: JSON.stringify({ error: "rate_limited_visitor_day" }) }));
+  await ask(page, "adult anaphylaxis adrenaline dose?");
+  await expect(page.getByRole("region", { name: "Case" }).getByRole("alert")).toHaveText("You've asked 20 questions in the last 24 hours, the demo limit. Try again tomorrow.");
 });

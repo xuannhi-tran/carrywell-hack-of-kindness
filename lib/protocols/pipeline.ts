@@ -15,6 +15,7 @@ import { scrub } from "@/lib/safety/pii";
 import { currentRunId, traced } from "@/lib/tracing/langsmith";
 import { generateAnswer, type AnswerOutcome } from "./answer";
 import { admitQuestion } from "./cap";
+import { capLimits } from "./capLimits";
 import { jevOrBackup } from "./checks";
 import { assemble, formatContext, isAnswerable } from "./assemble";
 import { matchGlossary } from "./glossary";
@@ -190,8 +191,7 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
   const scrubbed = scrub(req.question.trim()).text;
   // Cap check and the question's rows in one locked transaction (lib/protocols/cap.ts): a burst
   // cannot slip past the limit, and a refused or duplicate question leaves no rows behind.
-  const limits = { perVisitorHour: cfg.limits.questions_per_visitor_per_hour, perSiteDay: cfg.limits.questions_per_site_per_day };
-  const { sessionId, queryId, turnNo } = await admitQuestion(run.userId, limits, async (tx) => {
+  const { sessionId, queryId, turnNo } = await admitQuestion(run.userId, capLimits(cfg.limits), async (tx) => {
     await ensureUser(run.userId, tx);
     const sessionId = await resolveSession(tx, run.userId, req.sessionId, scrubbed, cfg.session.idle_minutes);
     const q = await createQuery(tx, sessionId, req, scrubbed, cfg.version);
