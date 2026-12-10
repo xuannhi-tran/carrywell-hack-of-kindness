@@ -48,6 +48,27 @@ describe("pickSections", () => {
     ]);
   });
 
+  // Seen in the bench: gpt-5-mini sometimes writes the heading, as shown in the contents, instead of the ref.
+  it("accepts a heading in place of its ref when exactly one section has it", () => {
+    const shared = renderTree(
+      [section("S1", ["adult"]), { ...section("S2", ["adult"]), headingPath: "6. Special considerations" }, { ...section("S3", []), headingPath: "6. Special considerations" }],
+      {},
+    );
+    const { picked } = pickSections(
+      rw({
+        sections: [
+          { ref: "Heading S1 (p1-1)", reason: "with pages" },
+          { ref: "Heading S1", reason: "repeat" },
+          { ref: "6. Special considerations", reason: "two sections have this heading" },
+        ],
+      }),
+      shared,
+      6,
+      "adult",
+    );
+    expect(picked.map((p) => [p.section.ref, p.reason])).toEqual([["S1", "with pages"]]);
+  });
+
   it("stops at the section limit", () => {
     const refs = ["S1", "S2", "S3", "S4", "S5", "S6"].map((ref) => ({ ref, reason: "r" }));
     expect(pickSections(rw({ sections: refs }), tree, 3, "adult").picked.map((p) => p.section.ref)).toEqual(["S1", "S2", "S3"]);
