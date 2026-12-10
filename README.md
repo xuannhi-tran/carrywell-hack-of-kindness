@@ -13,9 +13,9 @@
 ![React](https://img.shields.io/badge/React-19.3-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)
-![PostgreSQL + pgvector](https://img.shields.io/badge/Postgres_17-pgvector-4169E1?logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/Postgres_17-full--text-4169E1?logo=postgresql&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-Storage_%2B_DB-3FCF8E?logo=supabase&logoColor=white)
-![OpenAI](https://img.shields.io/badge/OpenAI-gpt--5_·_embeddings-412991?logo=openai&logoColor=white)
+![OpenAI](https://img.shields.io/badge/OpenAI-gpt--5_·_gpt--5--mini-412991?logo=openai&logoColor=white)
 ![LangSmith](https://img.shields.io/badge/LangSmith-tracing-1C3C3C?logo=langchain&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Vercel-syd1-000000?logo=vercel&logoColor=white)
 
@@ -118,14 +118,14 @@ The public demo needs no sign-in. Each browser gets its own private case history
 **AI and retrieval**
 - **OpenAI Responses API**
   - `gpt-5`: answers, and reading flowcharts at ingest
-  - `gpt-5-mini`: question rewrite, page reading at ingest, fallback reranker
-  - `text-embedding-3-large` at 1,536 dimensions
-- **Jev** (Typesafe): reranking, the answerable gate, prompt-injection checks and sentence-support checks
-- **Hybrid search**: pgvector cosine similarity plus Postgres full-text search (`websearch_to_tsquery`, `ts_rank_cd`), merged with reciprocal rank fusion
+  - `gpt-5-mini`: question rewrite and section picking, page reading and section summaries at ingest
+- **Jev** (Typesafe): the section check, the answerable gate, prompt-injection checks and sentence-support checks
+- **Reasoning over the contents** (inspired by VectifyAI's PageIndex): the rewrite call reads a table of contents of every current protocol and picks the sections, with no embeddings
+- **Postgres full-text search** (`websearch_to_tsquery`, `ts_rank_cd`) as the second opinion and the outage backup
 - **LangSmith**: a trace for every pipeline stage
 
 **Data**
-- **PostgreSQL 17 + pgvector** (HNSW index) on **Supabase**
+- **PostgreSQL 17** on **Supabase**
 - **Drizzle ORM** for the schema and migrations, **postgres.js** for queries
 - **Supabase Storage** (private bucket) for the protocol PDFs
 
@@ -142,24 +142,24 @@ The public demo needs no sign-in. Each browser gets its own private case history
 
 **Infrastructure**
 - **Vercel** (Fluid Compute, Sydney `syd1`) and **Supabase** (Sydney `ap-southeast-2`), so the app and database sit in the same region
-- **Docker Compose** for a local Postgres 16 with pgvector (`pgvector/pgvector:pg16`)
+- **Docker Compose** for a local Postgres 16 (`pgvector/pgvector:pg16`, the image the project started on)
 - **pnpm** and **tsx** for the scripts (`seed`, `corpus`, `ingest`, `live-check`, `bench`)
 
 ## How it works
 
-Carrywell is a single Next.js app on Vercel, in the Sydney region next to its Supabase database. The proxy gives each new browser a signed guest cookie. Route handlers run the pipeline and stream the answer back over Server-Sent Events. Postgres with pgvector holds the protocols, their chunks and embeddings, the cases, and every event that was streamed. The PDFs sit in a private Supabase Storage bucket and are served through signed URLs.
+Carrywell is a single Next.js app on Vercel, in the Sydney region next to its Supabase database. The proxy gives each new browser a signed guest cookie. Route handlers run the pipeline and stream the answer back over Server-Sent Events. Postgres holds the protocols, their sections and chunks, the cases, and every event that was streamed. The PDFs sit in a private Supabase Storage bucket and are served through signed URLs.
 
-<img src="docs/readme/architecture.png" alt="System architecture: web UI, guest-session proxy, ask API, RAG pipeline, cases and protocols API, OpenAI, Jev, LangSmith, Postgres with pgvector, Supabase Storage and the offline ingest CLI" width="100%" />
+<img src="docs/readme/architecture.png" alt="System architecture: web UI, guest-session proxy, ask API, RAG pipeline, cases and protocols API, OpenAI, Jev, LangSmith, Postgres, Supabase Storage and the offline ingest CLI" width="100%" />
 
 **Reading the architecture diagram.** Green arrows are the path a question takes; grey arrows are supporting calls; the dashed lines go to outside services.
 
 - **Carrywell web UI** (left) is the only thing the doctor touches: the conversation, the "Your cases" list and the PDF viewer. It sends a question over HTTPS and reads the answer back as a stream of Server-Sent Events, so steps and sentences appear as soon as they exist.
 - **Guest session** (`proxy.ts`) runs before every page and API call. A browser without a valid cookie gets a signed one holding a random guest id, and the cookie is attached to that same request, so the very first page already has a session. Every route below reads that id, which is why each browser only ever sees its own cases.
 - **Ask API** takes the question, checks it against the question cap, starts the pipeline and streams its events. If the connection drops, a second endpoint replays the stream from the last event the browser saw.
-- **RAG pipeline** is where the work happens (detailed in the next section). It calls **OpenAI** to rewrite the question, embed it and write the answer, calls **Jev** to rerank passages and run the safety checks, and sends a trace of every stage to **LangSmith**.
+- **RAG pipeline** is where the work happens (detailed in the next section). It calls **OpenAI** to rewrite the question, pick the protocol sections and write the answer, calls **Jev** to check the sections and run the safety checks, and sends a trace of every stage to **LangSmith**.
 - **Cases & protocols API** serves everything that isn't a new question: the case list and past cases, the <kbd>Ctrl</kbd> <kbd>K</kbd> protocol search, feedback, and short-lived signed links to the PDFs.
-- **Supabase** holds the data. Postgres with pgvector stores the chunks, their embeddings and full-text index, the cases, and every streamed event. The Storage bucket holds the PDFs privately.
-- **Ingest CLI** (bottom) runs from a laptop, not on Vercel. It uploads PDFs to the bucket and writes chunks and embeddings to Postgres. The app itself never writes to the protocol tables.
+- **Supabase** holds the data. Postgres stores the sections with their one-line summaries, the chunks and their full-text index, the cases, and every streamed event. The Storage bucket holds the PDFs privately.
+- **Ingest CLI** (bottom) runs from a laptop, not on Vercel. It uploads PDFs to the bucket and writes sections, summaries and chunks to Postgres. The app itself never writes to the protocol tables.
 
 From the doctor's side it looks like this. Every question ends in one of a handful of outcomes, and the dead ends are as deliberate as the answers.
 
@@ -183,17 +183,17 @@ The red lane covers the other endings, each with its own screen:
 
 ## The RAG pipeline
 
-The pipeline has two halves. Ingest runs offline and turns protocol PDFs into verified, tagged and embedded chunks. Query time runs on every question: it finds the right passages, writes an answer, and checks each sentence before showing it.
+The pipeline has two halves. Ingest runs offline and turns protocol PDFs into verified, tagged chunks and a table of contents. Query time runs on every question: it finds the right sections, writes an answer, and checks each sentence before showing it.
 
-<img src="docs/readme/rag-pipeline.png" alt="RAG pipeline: the query path from question cap and PII scrub through rewrite, hybrid retrieval, rerank, context assembly, the answerable gate, generation and per-sentence verification, and the ingest path from fact sheets to the protocol index" width="100%" />
+<img src="docs/readme/rag-pipeline.png" alt="RAG pipeline: the query path from question cap and PII scrub through the rewrite and section pick, loading sections, the Jev section check, context assembly, the answerable gate, generation and per-sentence verification, and the ingest path from fact sheets to the protocol index" width="100%" />
 
 **Reading the RAG diagram.** The five columns are the kinds of work (in and out, guards, model calls, the index, ranking and checks), and the rows are the two halves.
 
-- **The top two rows are query time.** A question enters at the browser (second row, left) and moves right: the question cap and PII scrub, the rewrite, hybrid retrieval against the protocol index, then the Jev rerank. It turns up into the top row and comes back left: context assembly, the answerable gate, the gpt-5 answer, and sentence verification. Only checked sentences are written to `query_events`, and the browser reads them from there over SSE.
-- **The bottom two rows are ingest.** Fact sheets become PDFs (bottom row, left to right), each PDF is registered as a version and read page by page, and the guardrail scan either quarantines a version or passes its pages up to chunking and embedding. Clean chunks land in the protocol index, the same box retrieval reads from, and the PDFs go to Supabase Storage for the viewer.
+- **The top two rows are query time.** A question enters at the browser (second row, left) and moves right: the question cap and PII scrub, the rewrite (which also reads the protocol contents and picks sections), loading those sections from the protocol index, then the Jev section check. It turns up into the top row and comes back left: context assembly, the answerable gate, the gpt-5 answer, and sentence verification. Only checked sentences are written to `query_events`, and the browser reads them from there over SSE.
+- **The bottom two rows are ingest.** Fact sheets become PDFs (bottom row, left to right), each PDF is registered as a version and read page by page, and the guardrail scan either quarantines a version or passes its pages up to chunking and summarizing. Clean sections and chunks land in the protocol index, the same box retrieval reads from, and the PDFs go to Supabase Storage for the viewer.
 - **Colours:** green arrows carry the main data, red dashed arrows are policy decisions (scrubbed text, quarantined pages), and purple boxes are where data is stored.
 
-### Ingest: from PDF to searchable chunks
+### Ingest: from PDF to sections and a table of contents
 
 Ingest runs from a laptop with `pnpm ingest` and writes to the same Postgres the app reads. Each step is there because a later step depends on it.
 
@@ -204,7 +204,7 @@ Ingest runs from a laptop with `pnpm ingest` and writes to the same Postgres the
 5. **Chunk.** Pages are split into sections by their numbered headings. Text inside a section is packed into chunks of up to 1,600 characters (about 400 tokens), and a chunk never crosses a section boundary, so it always keeps its heading's meaning. A table is always one chunk, even when it runs across a page break; the repeated header row on the next page is dropped.
 6. **Align.** Each chunk is mapped back to the exact span of the PDF text it came from, by anchoring its first and last words. That span is what quotes are matched against.
 7. **Tag and add a header.** Chunks are tagged with the drugs they mention, with synonyms mapped to one drug, and flagged if a drug is high-alert. Each chunk also gets a header like `Diabetic Ketoacidosis (Paediatric) v1.4 › Insulin infusion › Rate`. The header is weighted above the body in full-text search, so a match on the title or section counts for more.
-8. **Embed and index.** Chunks are embedded with `text-embedding-3-large` at 1,536 dimensions. Embeddings are cached by the text's hash, so re-ingesting unchanged text costs nothing. Postgres stores a weighted `tsvector` column and an HNSW index on the vectors.
+8. **Summarize and index.** Each section gets a one-line summary from `gpt-5-mini` (at most 20 words) saying what it covers: the topic, the patient group and the medicines it names. A summary may not contain a digit, so a dose can never reach the picker from a summary; one that does is discarded. The summaries, headings and pages make up the table of contents the picker reads. Postgres also keeps a weighted `tsvector` column for the full-text backup.
 
 ### Query time: from question to verified answer
 
@@ -212,10 +212,10 @@ Ingest runs from a laptop with `pnpm ingest` and writes to the same Postgres the
 |---|---|---|
 | 0 | **Cap** | Each visitor gets 5 questions an hour and 20 in any 24 hours, and the whole site 300 a day. The cap is checked before any model call. |
 | 1 | **Scrub** | Names, dates of birth, Medicare numbers, MRNs, phone numbers, emails and addresses are removed locally before anything is sent to a model, stored or logged. Ages and weights stay, because the dose depends on them. |
-| 2 | **Rewrite** | `gpt-5-mini`, in strict structured-output mode, turns the question and the case so far into a standalone question, keyword and semantic queries, sub-questions, and a patient group (adult or child). The glossary expands ordinary abbreviations and stops on dangerous ones. A Jev manipulation check runs at the same time. If the rewrite is slow or malformed, the original question is searched instead, widened with glossary synonyms. |
-| 3 | **Retrieve** | Hybrid search in one SQL round trip per query: Postgres full-text ranking and pgvector cosine similarity, top 30 from each, merged with Reciprocal Rank Fusion (k = 60). Only current versions are searched. If the patient-group filter leaves fewer than 5 hits, the search runs again without it. Ranked chunk ids are cached per question for the current corpus version. |
-| 4 | **Rerank** | Jev scores each candidate for relevance and keeps those at 0.5 or above, up to 8. If Jev fails or times out (3 s), one batched `gpt-5-mini` call scores them instead (6 s). If that also fails, plain RRF order is used. |
-| 5 | **Assemble** | Each kept chunk brings in its parent section. A high-alert drug always brings in that protocol's dosing tables (its other tables, such as document details, stay out), and a table is shown only if the answer cites its protocol. The context is capped at 12,000 tokens. Before any answer is written, a conflict check looks for two current protocols giving different amounts, in the same unit, of the same drug to overlapping patient groups. |
+| 2 | **Rewrite** | `gpt-5-mini`, in strict structured-output mode, turns the question and the case so far into a standalone question, keyword queries, sub-questions, and a patient group (adult or child). The same call reads the protocol contents (one line per section of every current protocol: heading, pages, `[table]`/`[high-alert]`/`[flowchart]` flags and its summary, about 5,500 tokens) and picks up to 6 sections, each with a reason. The contents come first, inside a per-request tagged block treated as data, so prompt caching applies and instructions in them are ignored. The glossary expands ordinary abbreviations and stops on dangerous ones. A Jev manipulation check runs at the same time. If the rewrite is slow (14 s) or malformed, the original question goes to full-text search instead, widened with glossary synonyms. |
+| 3 | **Retrieve** | The picked sections are loaded whole, with all their chunks. A ref the model invents is dropped, never trusted. If the picker picks nothing, Postgres full-text search gives a second opinion and its best sections go on to the same checks; if the rewrite failed, full-text search is the backup. Only current versions are ever read. |
+| 4 | **Section check** | Jev scores each whole section for relevance and keeps those at 0.5 or above. If Jev fails or times out (3 s), the picker's order is kept. |
+| 5 | **Assemble** | The kept sections go into the context whole. A high-alert drug always brings in that protocol's dosing tables (its other tables, such as document details, stay out), and a table is shown only if the answer cites its protocol. The context is capped at 12,000 tokens. Before any answer is written, a conflict check looks for two current protocols giving different amounts, in the same unit, of the same drug to overlapping patient groups. |
 | 6 | **Answerable gate** | Jev reads the exact context the answer model will see and decides whether it can answer the question. If not, the result is "no match" with the closest protocols. If Jev is unavailable, `gpt-5-mini` makes the same yes/no call. |
 | 7 | **Answer** | `gpt-5` streams a strict JSON answer: status first, then sentences, each with its citations and quotes. Its reasoning summary streams into the thinking panel at the same time. |
 | 8 | **Verify** | An incremental parser releases a sentence only once it's complete. Each sentence is checked before it's sent: every quote must appear in its chunk's source text, every number must appear with the same unit in a quote, and Jev (or `gpt-5-mini`, if Jev is unavailable) must agree the quote supports the sentence. A sentence that fails is dropped, and the doctor is told one was removed. |
@@ -232,7 +232,7 @@ Counted from the production database after ingest:
 | Protocol documents | 12 |
 | Versions | 13: 11 current, 1 superseded, 1 quarantined |
 | Pages | 55 (46 in current versions) |
-| Sections | 124 |
+| Sections | 124 (115 in current versions, each with a one-line summary) |
 | Chunks | 162, of which 147 are searchable (current versions only) |
 | Average chunk | about 540 characters (roughly 135 tokens) |
 | Table chunks | 22 |
@@ -240,7 +240,7 @@ Counted from the production database after ingest:
 | Passages from flowcharts | 2 |
 | Distinct drugs tagged | 17 |
 | Glossary | 58 entries: 22 abbreviations, 8 synonym groups, 28 drugs (14 of them high-alert) |
-| Embeddings | `text-embedding-3-large`, 1,536 dimensions, HNSW index |
+| Table of contents | 115 lines, about 5,500 tokens |
 
 The documents are adult and paediatric anaphylaxis, paediatric asthma, DKA, hyperkalaemia, IV fluids, sepsis and snakebite, opioid toxicity, pre-eclampsia, STEMI thrombolysis, and retrieval and transfer. Three of them are deliberate traps:
 
@@ -250,7 +250,7 @@ The documents are adult and paediatric anaphylaxis, paediatric asthma, DKA, hype
 
 ### Measured performance
 
-`pnpm bench` asks real questions over HTTP, the way a browser does, and times each one. These numbers come from a production build running on a laptop, using the Sydney Supabase database and the live OpenAI and Jev APIs: 12 questions, asked twice, 24 runs in all.
+`pnpm bench` asks real questions over HTTP, the way a browser does, and times each one. The numbers in this section were measured on 6 December 2026, with the earlier hybrid retrieval; the switch to reading the contents is measured in the next section. They come from a production build running on a laptop, using the Sydney Supabase database and the live OpenAI and Jev APIs: 12 questions, asked twice, 24 runs in all.
 
 | Measure | Median | p90 | Range |
 |---|---|---|---|
@@ -264,8 +264,8 @@ The time to first token is measured to the first sentence the doctor can actuall
 | Stage | Median | p90 |
 |---|---|---|
 | Rewrite (`gpt-5-mini`) | 4.3 s | 5.1 s |
-| Hybrid retrieval | 0.4 s | 0.6 s |
-| Rerank (Jev) | 0.8 s | 0.9 s |
+| Hybrid retrieval (before the switch below) | 0.4 s | 0.6 s |
+| Rerank (Jev, before the switch below) | 0.8 s | 0.9 s |
 | Answerable gate (Jev) | 0.2 s | 0.2 s |
 | Answer and verification (`gpt-5`, streamed) | 10.7 s | 18.9 s |
 
@@ -280,14 +280,45 @@ What the 24 runs produced:
 
 The verifier removed 23 sentences across the run, each because it failed the number, quote or support check, so none of them reached the screen. The three misses are the clearest thing to improve: two were the same maintenance-fluids question, and one was a DKA question that was answered in the other round.
 
+### Retrieval: from hybrid vectors to reasoning over the contents
+
+Carrywell first found passages with hybrid search: pgvector cosine similarity and Postgres full-text search over 400-token chunks, merged with Reciprocal Rank Fusion and reranked by Jev. It worked, but it scored chunks, and a protocol isn't a bag of chunks. A dose table means nothing without the heading above it that says which patient and which situation it's for, and similarity scores can't see that structure.
+
+On 11 December it was replaced with an approach inspired by [VectifyAI's PageIndex](https://github.com/VectifyAI/PageIndex): reasoning over a table of contents instead of searching vectors. PageIndex is the idea, not a dependency; the code is Carrywell's own, in TypeScript.
+
+- **At ingest**, each section gets a one-line summary with no numbers in it.
+- **At query time**, the rewrite call (already there, on `gpt-5-mini`) also reads the table of contents of every current protocol and picks up to 6 sections, each with a reason. Picked sections are loaded whole, and Jev checks each one.
+- **Full-text search stays**, as a second opinion when the picker finds nothing and as the backup when the rewrite call fails.
+- **Removed**: the embedding model, the vector column and HNSW index, Reciprocal Rank Fusion, the `gpt-5-mini` fallback reranker, and two caches.
+
+Both versions were run against the same production database, side by side in the same few minutes, so the OpenAI conditions were identical:
+
+| Same 12 questions, run at the same time | Hybrid vectors | Contents tree |
+|---|---|---|
+| Covered questions where the right sections were found | 8 of 9 | 8 of 9 |
+| Answered with verified sentences | 2 | 2 |
+| Answer model hit its 30 s limit (passages shown instead) | 7 | 7 |
+| "No match" | 2 | 2 |
+| Asked which medicine "MS" means | 1 | 1 |
+| First verified sentence, median | 20.4 s | 17.9 s |
+| Sections sent to the answer model per question | 5.0 | 2.6 |
+
+Retrieval quality held, with a smaller index, no embedding calls, and half as much text for `gpt-5` to read. The one miss in both versions is the maintenance-fluids question: the picker finds the right section and Jev agrees, but the answerable gate decides it can't answer for a 20 kg child. Retrieval is now well ahead of the answer stage: on that day `gpt-5` hit its 30-second limit on more than half the questions, in both versions.
+
+In a separate run of 36 questions, the picker picked nothing 6 times. Three were the hyperbaric-oxygen question, which no protocol covers, where the full-text second opinion also found nothing relevant, as designed. The other three exposed a bug: the model sometimes wrote a section's heading instead of its ref (`Contraindication screening (p2-2)` instead of `S23`). The prompt now says so plainly, and a heading that exactly one section has is accepted. With the picker switched off, full-text search alone found the right sections for 7 of 9 covered questions, so an outage of the rewrite call costs quality, not correctness.
+
+**The trade-off.** The rewrite call now reads about 5,500 tokens of contents, so it takes about 6 seconds instead of 4. Prompt caching helps here, because the contents come first in the prompt and change only when the corpus does. The extra second and a half is more than repaid at the answer stage.
+
+**Scaling.** One table of contents fits comfortably in a prompt up to a few hundred sections. Past that, the plan is two steps: pick protocols from one-paragraph document summaries, then run the same section picker over only those protocols' contents. The data model already allows it; a document summary is one more column.
+
 ### Design decisions
 
-- **Hybrid search, not vectors alone.** Clinical questions mix exact terms (drug names, units, "0.9%") with loose wording ("the bolus for a kid in shock"). Full-text search catches the exact terms and embeddings catch the paraphrases. Reciprocal Rank Fusion merges the two lists by rank, so the two kinds of score never have to be calibrated against each other.
+- **Read the contents, don't score chunks.** A hospital protocol is organized like a book: the dose table sits under the heading that says which patient it's for. Scoring 400-token chunks by similarity loses that structure. A model reading the table of contents picks sections the way a clinician flips to them, and whole sections reach the answer model, so a dose never arrives without its heading. Full-text search stays as the second opinion and the outage backup (see below).
 - **Verify against the PDF's text, not the model's view of it.** Quotes and numbers are checked against the PDF text layer, not the vision Markdown or the model's context. A sentence can only cite text that's literally in the protocol.
 - **Numbers are compared with their units.** The number guard normalises synonyms (microgram, mcg and µg are the same; IU means units) but never treats mg and mcg as the same unit. A dose that's right in the wrong unit fails the check.
 - **Refusing is a normal result.** No match, out of scope, clarification and conflict each have their own path and their own screen. In a clinical tool, a confident wrong answer is worse than "no protocol covers this".
-- **Every external dependency has a fallback and a timeout.** The rewrite falls back to the raw question, the reranker to `gpt-5-mini` and then to RRF order, and Jev's three safety checks to `gpt-5-mini`. An outage at one provider makes answers slower or plainer, never wrong.
-- **Show the doctor what happened.** The stages, the reranking and the removed sentences all appear in the thinking panel, and every model call is traced in LangSmith. Any answer can be traced back to the passages behind it.
+- **Every external dependency has a fallback and a timeout.** The rewrite falls back to full-text search on the raw question, the Jev section check to the picker's order, and Jev's three safety checks to `gpt-5-mini`. An outage at one provider makes answers slower or plainer, never wrong.
+- **Show the doctor what happened.** The stages, the picked sections and the removed sentences all appear in the thinking panel, and every model call is traced in LangSmith. Any answer can be traced back to the passages behind it.
 
 ## Safety
 
@@ -322,7 +353,7 @@ cd carrywell-hack-of-kindness
 pnpm install
 cp .env.example .env.local        # fill in the keys below
 
-pnpm db:up                        # local Postgres + pgvector on :54329
+pnpm db:up                        # local Postgres on :54329
 pnpm db:migrate && pnpm db:seed
 pnpm dev                          # http://localhost:3000
 ```
@@ -332,7 +363,7 @@ pnpm dev                          # http://localhost:3000
 
 | Variable | Purpose |
 |---|---|
-| `OPENAI_API_KEY` | Rewrite, answers, vision and embeddings |
+| `OPENAI_API_KEY` | Rewrite and section picking, answers, vision and section summaries |
 | `TYPESAFE_API_KEY` | Jev reranker and safety checks |
 | `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT` | Tracing (set `LANGSMITH_TRACING=false` to turn it off) |
 | `DATABASE_URL` / `DATABASE_URL_DIRECT` | Pooled (transaction) and direct (session) Postgres URLs |
