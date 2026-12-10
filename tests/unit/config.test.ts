@@ -16,7 +16,12 @@ describe("getEnv", () => {
     const env = getEnv({ ...validEnv, ANSWERS_ENABLED: "false" });
     expect(env.ANSWERS_ENABLED).toBe(false);
     expect(env.STORAGE_MODE).toBe("local");
-    expect(env.CONFIG_VERSION).toBe("v1");
+    expect(env.CONFIG_VERSION).toBe("v2");
+  });
+
+  it("turns the section picker on by default and off with PICKER_ENABLED=false", () => {
+    expect(getEnv(validEnv).PICKER_ENABLED).toBe(true);
+    expect(getEnv({ ...validEnv, PICKER_ENABLED: "false" }).PICKER_ENABLED).toBe(false);
   });
 
   it("rejects an unknown STORAGE_MODE", () => {
@@ -38,7 +43,14 @@ describe("getConfig", () => {
   });
 
   it("reports its version", () => {
-    expect(getConfig().version).toBe("v1");
+    expect(getConfig().version).toBe("v2");
+  });
+
+  it("v2 sets the section picker's limits", () => {
+    const cfg = getConfig("v2");
+    expect(cfg.retrieval.max_sections).toBe(6);
+    expect(cfg.retrieval.fts_k).toBe(30);
+    expect(cfg.ingest.summary_max_chars).toBe(160);
   });
 });
 

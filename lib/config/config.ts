@@ -2,7 +2,7 @@ import "server-only";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import v1 from "@/config/v1.json";
+import v2 from "@/config/v2.json";
 import { env } from "./env";
 
 const unit = z.number().min(0).max(1);
@@ -37,6 +37,10 @@ const AppConfigSchema = z.object({
     rrf_k: z.number().int().positive(),
     keep: z.number().int().positive(),
     population_min_hits: z.number().int().positive(),
+    /** Most sections the picker may choose (spec 2026-12-11 §5.3). */
+    max_sections: z.number().int().positive(),
+    /** Chunks the full-text backup ranks before grouping them into sections. */
+    fts_k: z.number().int().positive(),
   }),
   context: z.object({ max_tokens: z.number().int().positive() }),
   memory: z.object({ turns: z.number().int().positive(), max_tokens: z.number().int().positive() }),
@@ -64,6 +68,7 @@ const AppConfigSchema = z.object({
     image_scale: z.number().positive(),
     diagram_max_chars: z.number().int().positive(),
     chunk_max_chars: z.number().int().positive(),
+    summary_max_chars: z.number().int().positive(),
   }),
   skeleton: z.object({ show_after_ms: z.number().int().nonnegative() }),
 });
@@ -71,11 +76,11 @@ const AppConfigSchema = z.object({
 export type AppConfig = z.infer<typeof AppConfigSchema>;
 
 // Static imports so every version ships in the serverless bundle.
-const VERSIONS: Record<string, unknown> = { v1 };
+const VERSIONS: Record<string, unknown> = { v2 };
 
 const cache = new Map<string, AppConfig>();
 
-export function getConfig(version: string = process.env.CONFIG_VERSION ?? "v1"): AppConfig {
+export function getConfig(version: string = process.env.CONFIG_VERSION ?? "v2"): AppConfig {
   const hit = cache.get(version);
   if (hit) return hit;
   const raw = VERSIONS[version];

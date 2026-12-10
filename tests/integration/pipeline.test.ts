@@ -177,7 +177,7 @@ describe("runAsk", () => {
       select status, cited, config_version, version_ids from queries where id = ${r.queryId}`;
     expect(q.status).toBe("answered");
     expect(q.cited.length).toBeGreaterThan(0);
-    expect(q.config_version).toBe("v1");
+    expect(q.config_version).toBe("v2");
     const [types] = await sql<{ cited: string; answer: string; flags: string }[]>`
       select jsonb_typeof(cited) as cited, jsonb_typeof(answer) as answer, jsonb_typeof(guardrail_flags) as flags from queries where id = ${r.queryId}`;
     expect(types).toEqual({ cited: "array", answer: "object", flags: "array" });
