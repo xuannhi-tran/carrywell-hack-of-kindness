@@ -8,7 +8,7 @@ import { CreditExhaustedError, isPaused, noteFailure, noteSuccess, pauseProvider
 import { RetryableError, isRetryableStatus, retryOnce } from "./timeout";
 
 // TypeSafe Jev decision model, pinned (spec §8.4). Every failure surfaces as
-// JevUnavailableError so callers can fall back (LLM rerank, skip the gate).
+// JevUnavailableError so callers can fall back (trust picker order, skip the gate).
 
 export class JevUnavailableError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {

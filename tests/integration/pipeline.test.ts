@@ -3,9 +3,10 @@ import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "@/lib/db/client";
 import { MANIPULATION_QUESTION, runAsk, type AskRequest } from "@/lib/protocols/pipeline";
+import { loadTreeSections } from "@/lib/protocols/tree";
 import type { PipelineEvent } from "@/lib/protocols/types";
 import { seed } from "@/scripts/seed";
-import { axis, resetCorpus, seedChunk } from "../helpers/corpus";
+import { resetCorpus, seedChunk } from "../helpers/corpus";
 import { RESPONSES_URL, responsesBody, responsesStream } from "../helpers/openai";
 
 const JEV = "https://api.typesafe.ai/v1/systemone";
@@ -22,6 +23,7 @@ beforeAll(async () => {
 afterEach(() => {
   server.resetHandlers();
   delete process.env.ANSWERS_ENABLED;
+  delete process.env.PICKER_ENABLED;
 });
 afterAll(async () => {
   server.close();
@@ -34,9 +36,9 @@ beforeEach(async () => {
   await sql`delete from queries`;
   await sql`delete from sessions`;
   await resetCorpus();
-  ({ chunkId: anaphChunk } = await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", text: ANAPH, embedding: axis(1), drugs: ["adrenaline"], population: ["adult"], page: 2 }));
-  await seedChunk({ docNumber: "WCDH-002", title: "Asthma (Adult)", text: "salbutamol 5 mg nebulised", embedding: axis(2) });
-  await seedChunk({ docNumber: "WCDH-003", title: "Sepsis (Adult)", text: "ceftriaxone 2 g IV", embedding: axis(3) });
+  ({ chunkId: anaphChunk } = await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", text: ANAPH, drugs: ["adrenaline"], population: ["adult"], page: 2 }));
+  await seedChunk({ docNumber: "WCDH-002", title: "Asthma (Adult)", text: "salbutamol 5 mg nebulised" });
+  await seedChunk({ docNumber: "WCDH-003", title: "Sepsis (Adult)", text: "ceftriaxone 2 g IV" });
 });
 
 function rewriteOutput(overrides: Record<string, unknown> = {}) {
@@ -52,8 +54,17 @@ function rewriteOutput(overrides: Record<string, unknown> = {}) {
     is_follow_up: false,
     topic_changed: false,
     interpretation: { expansions: [], assumed_population: "adult", population_was_stated: false },
+    sections: [],
+    other_groups: [],
     ...overrides,
   };
+}
+
+/** The tree ref of the section whose protocol title (and optionally heading) matches. */
+async function refOf(title: string, heading?: string): Promise<string> {
+  const s = (await loadTreeSections()).find((x) => x.title === title && (!heading || x.headingPath === heading));
+  if (!s) throw new Error(`no section for ${title}`);
+  return s.ref;
 }
 
 interface Mocks {
@@ -96,13 +107,12 @@ function mock(m: Mocks = {}) {
   return seen;
 }
 
-const embedder = async (texts: string[]) => texts.map(() => axis(1));
 
 async function ask(req: Partial<AskRequest> & { question: string }) {
   const events: PipelineEvent[] = [];
   const res = await runAsk(
     { clientRequestId: crypto.randomUUID(), ...req },
-    { userId, emit: (e) => void events.push(e), deps: { embedder } },
+    { userId, emit: (e) => void events.push(e) },
   );
   return { ...res, events, types: events.map((e) => e.type) };
 }
@@ -177,7 +187,7 @@ describe("runAsk", () => {
       select status, cited, config_version, version_ids from queries where id = ${r.queryId}`;
     expect(q.status).toBe("answered");
     expect(q.cited.length).toBeGreaterThan(0);
-    expect(q.config_version).toBe("v1");
+    expect(q.config_version).toBe("v2");
     const [types] = await sql<{ cited: string; answer: string; flags: string }[]>`
       select jsonb_typeof(cited) as cited, jsonb_typeof(answer) as answer, jsonb_typeof(guardrail_flags) as flags from queries where id = ${r.queryId}`;
     expect(types).toEqual({ cited: "array", answer: "object", flags: "array" });
@@ -200,10 +210,16 @@ describe("runAsk", () => {
     expect(r.types.slice(-2)).toEqual(["fallback", "done"]);
     expect(r.status).toBe("fallback");
     expect(seen.answer).toHaveLength(0);
+    // Review Focus 4: the switched-off path still lists the passages full-text search found.
+    const fb = r.events.find((e) => e.type === "fallback") as Extract<PipelineEvent, { type: "fallback" }>;
+    expect(fb.data.passages.map((p) => p.chunk_id)).toContain(anaphChunk);
   });
 
   it("says no protocol covers it when the reranker keeps nothing", async () => {
-    mock({ relevance: 0.1 });
+    const sections = await Promise.all(
+      ["Anaphylaxis Management (Adult)", "Asthma (Adult)", "Sepsis (Adult)"].map(async (t) => ({ ref: await refOf(t), reason: "maybe" })),
+    );
+    mock({ relevance: 0.1, rewrite: { sections } });
     const r = await ask({ question: "hyperbaric oxygen referral" });
     const nm = r.events.find((e) => e.type === "no_match") as Extract<PipelineEvent, { type: "no_match" }>;
     expect(nm.data.closest).toHaveLength(3);
@@ -280,5 +296,71 @@ describe("runAsk", () => {
     expect(second.sessionId).not.toBe(first.sessionId);
     const [s] = await sql<{ end_reason: string }[]>`select end_reason from sessions where id = ${first.sessionId}`;
     expect(s.end_reason).toBe("idle");
+  });
+});
+
+describe("finding sections", () => {
+  const retrieveSummary = (events: PipelineEvent[]) =>
+    (events.find((e) => e.type === "stage" && e.data.name === "retrieve") as Extract<PipelineEvent, { type: "stage" }>).data.summary;
+  const auditPath = async (queryId: string) =>
+    (await sql<{ path: string }[]>`select retrieved->>'path' as path from queries where id = ${queryId}`)[0].path;
+
+  it("answers from the sections the picker chose, and says how many it read", async () => {
+    await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", heading: "4. Dosing", text: "Adrenaline dosing table" });
+    const a = await refOf("Anaphylaxis Management (Adult)", "3. Management");
+    const b = await refOf("Anaphylaxis Management (Adult)", "4. Dosing");
+    const seen = mock({ rewrite: { sections: [{ ref: a, reason: "IM adrenaline" }, { ref: b, reason: "dosing" }] } });
+    const r = await ask({ question: "adult anaphylaxis adrenaline dose?" });
+    expect(r.status).toBe("answered");
+    expect(retrieveSummary(r.events)).toBe("Read the protocol contents: picked 2 sections from 1 protocol");
+    expect(seen.rewrite[0]).toMatch(/^<contents-[a-f0-9]+>/);
+    expect(await auditPath(r.queryId)).toBe("picker");
+    const [q] = await sql<{ sections: { ref: string; reason: string }[] }[]>`select retrieved->'sections' as sections from queries where id = ${r.queryId}`;
+    expect(q.sections.map((x) => [x.ref, x.reason])).toEqual([[a, "IM adrenaline"], [b, "dosing"]]);
+  });
+
+  it("checks with a word search when the picker chose nothing", async () => {
+    mock({ rewrite: { sections: [] } });
+    const r = await ask({ question: "adult anaphylaxis adrenaline dose?" });
+    expect(retrieveSummary(r.events)).toBe("No section in the contents matched, checked with a word search");
+    expect(await auditPath(r.queryId)).toBe("picker_empty_fts");
+    expect(r.status).toBe("answered");
+  });
+
+  it("falls back to word search when the rewrite call fails, and still answers (Review Focus 3)", async () => {
+    mock();
+    server.use(
+      http.post(RESPONSES_URL, async ({ request }) => {
+        const body = (await request.json()) as { stream?: boolean };
+        if (body.stream) {
+          const draft = { status: "answered", sentences: [{ text: "Give adrenaline 0.5 mg IM.", citations: [{ chunk_id: anaphChunk, quote: "Give adrenaline 0.5 mg IM" }] }], show_full_table_chunk_ids: [] };
+          return responsesStream({ output: JSON.stringify(draft) });
+        }
+        return HttpResponse.json(responsesBody("not json"));
+      }),
+    );
+    const r = await ask({ question: "anaphylaxis adrenaline dose" });
+    expect(retrieveSummary(r.events)).toBe("Contents search unavailable, used word search");
+    expect(await auditPath(r.queryId)).toBe("fts_backup");
+    expect(r.status).toBe("answered");
+  });
+
+  it("uses only word search when the picker is switched off", async () => {
+    process.env.PICKER_ENABLED = "false";
+    const seen = mock();
+    const r = await ask({ question: "adult anaphylaxis adrenaline dose?" });
+    expect(seen.rewrite[0]).not.toContain("<contents-");
+    expect(await auditPath(r.queryId)).toBe("fts_backup");
+    expect(r.status).toBe("answered");
+  });
+
+  it("offers other patient groups the picker named", async () => {
+    const child = await seedChunk({ docNumber: "WCDH-010", title: "Anaphylaxis (Paediatric)", text: "adrenaline for children", population: ["paediatric"] });
+    const a = await refOf("Anaphylaxis Management (Adult)");
+    const p = await refOf("Anaphylaxis (Paediatric)");
+    mock({ rewrite: { sections: [{ ref: a, reason: "dose" }], other_groups: [{ population: "paediatric", refs: [p] }] } });
+    const r = await ask({ question: "adult anaphylaxis adrenaline dose?" });
+    const ro = r.events.find((e) => e.type === "refine_options") as Extract<PipelineEvent, { type: "refine_options" }>;
+    expect(ro.data.options).toEqual([{ population: "paediatric", label: "Child", version_ids: [child.versionId] }]);
   });
 });

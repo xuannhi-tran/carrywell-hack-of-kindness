@@ -7,7 +7,7 @@ import { deleteAllCases, deleteCase, getCase, listCases, recordFeedback, searchP
 import { sql } from "@/lib/db/client";
 import { appendEvent } from "@/lib/http/events";
 import { seed } from "@/scripts/seed";
-import { axis, resetCorpus, seedChunk } from "../helpers/corpus";
+import { resetCorpus, seedChunk } from "../helpers/corpus";
 
 let userId: string;
 let otherId: string;
@@ -42,7 +42,7 @@ async function seedCase(owner: string, versionId: string, chunkId: string, title
 
 describe("cases", () => {
   it("lists only the user's cases that have questions, newest first", async () => {
-    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", text: "x", embedding: axis(1) });
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", text: "x" });
     await seedCase(userId, v.versionId, v.chunkId, "first");
     await seedCase(otherId, v.versionId, v.chunkId, "not mine");
     await sql`insert into sessions (user_id, title) values (${userId}, 'empty')`;
@@ -52,7 +52,7 @@ describe("cases", () => {
   });
 
   it("deletes a case: gone from view, content erased, audit kept, events removed", async () => {
-    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x", embedding: axis(1) });
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x" });
     const { sessionId, queryId } = await seedCase(userId, v.versionId, v.chunkId);
     expect(await deleteCase(userId, sessionId)).toBe(true);
     expect(await getCase(userId, sessionId)).toBeNull();
@@ -68,14 +68,14 @@ describe("cases", () => {
   });
 
   it("never shows or deletes another user's case", async () => {
-    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x", embedding: axis(1) });
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x" });
     const { sessionId } = await seedCase(otherId, v.versionId, v.chunkId);
     expect(await getCase(userId, sessionId)).toBeNull();
     expect(await deleteCase(userId, sessionId)).toBe(false);
   });
 
   it("clears all of the user's cases", async () => {
-    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x", embedding: axis(1) });
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x" });
     await seedCase(userId, v.versionId, v.chunkId, "one");
     await seedCase(userId, v.versionId, v.chunkId, "two");
     await deleteAllCases(userId);
@@ -83,17 +83,17 @@ describe("cases", () => {
   });
 
   it("reports a superseded source on a past case", async () => {
-    const old = await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", version: "3.1", text: "x", embedding: axis(1) });
+    const old = await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", version: "3.1", text: "x" });
     const { sessionId } = await seedCase(userId, old.versionId, old.chunkId);
     await sql`update document_versions set status = 'superseded' where id = ${old.versionId}`;
-    await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", version: "3.2", text: "y", embedding: axis(1) });
+    await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", version: "3.2", text: "y" });
     const c = await getCase(userId, sessionId);
     expect(c!.superseded).toEqual([{ versionId: old.versionId, title: "Anaphylaxis Management (Adult)", old: "3.1", new: "3.2", date: "2026-01-01" }]);
     expect(c!.turns[0].sentences[0].text).toBe("Give adrenaline 0.5 mg IM.");
   });
 
   it("records thumbs up or down on the user's own query", async () => {
-    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x", embedding: axis(1) });
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x" });
     const { queryId } = await seedCase(userId, v.versionId, v.chunkId);
     expect(await recordFeedback(userId, queryId, "down")).toBe(true);
     const [q] = await sql<{ feedback: string }[]>`select feedback from queries where id = ${queryId}`;
@@ -104,7 +104,7 @@ describe("cases", () => {
 
 describe("past case events", () => {
   it("returns each turn's stored events in order, for rebuilding the view", async () => {
-    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x", embedding: axis(1) });
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x" });
     const { sessionId, queryId } = await seedCase(userId, v.versionId, v.chunkId);
     await appendEvent(queryId, 2, { type: "thinking", data: { delta: "Checking section 3." } });
     const c = await getCase(userId, sessionId);
@@ -116,10 +116,10 @@ describe("past case events", () => {
 
 describe("protocol search", () => {
   it("finds current protocols by partial title", async () => {
-    await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", text: "x", embedding: axis(1) });
-    await seedChunk({ docNumber: "B", title: "Anaphylaxis Management (Paediatric)", text: "x", embedding: axis(1) });
-    await seedChunk({ docNumber: "C", title: "Snakebite", text: "x", embedding: axis(1) });
-    await seedChunk({ docNumber: "D", title: "Anaphylaxis (old)", version: "1.0", status: "superseded", text: "x", embedding: axis(1) });
+    await seedChunk({ docNumber: "A", title: "Anaphylaxis Management (Adult)", text: "x" });
+    await seedChunk({ docNumber: "B", title: "Anaphylaxis Management (Paediatric)", text: "x" });
+    await seedChunk({ docNumber: "C", title: "Snakebite", text: "x" });
+    await seedChunk({ docNumber: "D", title: "Anaphylaxis (old)", version: "1.0", status: "superseded", text: "x" });
     const hits = await searchProtocols("anaph");
     expect(hits.map((h) => h.title).sort()).toEqual(["Anaphylaxis Management (Adult)", "Anaphylaxis Management (Paediatric)"]);
   });
@@ -127,7 +127,7 @@ describe("protocol search", () => {
 
 describe("GET /api/protocols/:versionId/file", () => {
   it("serves the stored PDF with an immutable cache header", async () => {
-    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x", embedding: axis(1) });
+    const v = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "x" });
     const key = "A/v1.0/test.pdf";
     await sql`update document_versions set file_path = ${key} where id = ${v.versionId}`;
     const file = path.join(process.cwd(), ".storage", key);

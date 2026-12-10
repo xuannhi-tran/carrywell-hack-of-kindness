@@ -458,14 +458,14 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-comet-5 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.304% { opacity: var(--flow-peak, 0.9); }
-  11.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  14.746%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.419% { opacity: var(--flow-peak, 0.9); }
+  20.411% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  23.637%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-5 { 
-  0%, 3.456% { opacity: 0; }
-  11.52% { opacity: var(--flow-peak, 0.3); }
-  29.665%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 6.123% { opacity: 0; }
+  20.411% { opacity: var(--flow-peak, 0.3); }
+  38.556%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-6 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -589,9 +589,9 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-9 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  42.971% { filter: var(--ambient-node-base-filter, none); }
-  45.391%, 51.439% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  67.165% { filter: var(--ambient-node-base-filter, none); }
+  51.863% { filter: var(--ambient-node-base-filter, none); }
+  54.282%, 60.331% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  76.056% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-10 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -689,11 +689,11 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
           <path data-graph-role="automatic-crossover-underlay" d="M 927.5 220 L 927.5 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rag-pipeline" data-edge-to="openai" data-edge-label="rewrite · embed · answer" data-edge-key="4" data-edge-id="pipeline-to-openai" data-composition-points="927.5,220;927.5,104" data-composition-crossover="halo" data-composition-independent="true" d="M 927.5 220 L 927.5 104" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="rag-pipeline" data-edge-to="openai" data-edge-label="rewrite + pick · answer" data-edge-key="4" data-edge-id="pipeline-to-openai" data-composition-points="927.5,220;927.5,104" data-composition-crossover="halo" data-composition-independent="true" d="M 927.5 220 L 927.5 104" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1030 236 L 1053 236 Q 1061 236 1061 228 L 1061 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rag-pipeline" data-edge-to="jev" data-edge-label="rerank · gates · verify" data-edge-key="5" data-edge-id="pipeline-to-jev" data-composition-points="1030,236;1061,236;1061,104" data-composition-crossover="halo" data-composition-independent="true" d="M 1030 236 L 1053 236 Q 1061 236 1061 228 L 1061 104" class="a-security" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 941.5 220 L 941.5 170 Q 941.5 162 949.5 162 L 1107 162 Q 1115 162 1115 154 L 1115 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="rag-pipeline" data-edge-to="jev" data-edge-label="section check · gates · verify" data-edge-key="5" data-edge-id="pipeline-to-jev" data-composition-points="941.5,220;941.5,162;1115,162;1115,104" data-composition-crossover="halo" data-composition-independent="true" d="M 941.5 220 L 941.5 170 Q 941.5 162 949.5 162 L 1107 162 Q 1115 162 1115 154 L 1115 104" class="a-security" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
           <path data-graph-role="automatic-crossover-underlay" d="M 1030 263 L 1090 263" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -701,7 +701,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
           <path data-graph-role="automatic-crossover-underlay" d="M 927.5 292 L 927.5 600" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="rag-pipeline" data-edge-to="postgres" data-edge-label="hybrid search · events" data-edge-key="7" data-edge-id="pipeline-to-postgres" data-composition-points="927.5,292;927.5,600" data-composition-crossover="halo" data-composition-independent="true" d="M 927.5 292 L 927.5 600" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-edge-from="rag-pipeline" data-edge-to="postgres" data-edge-label="contents tree · sections · events" data-edge-key="7" data-edge-id="pipeline-to-postgres" data-composition-points="927.5,292;927.5,600" data-composition-crossover="halo" data-composition-independent="true" d="M 927.5 292 L 927.5 600" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
           <path data-graph-role="automatic-crossover-underlay" d="M 755 442 L 774.5 442 Q 782.5 442 782.5 450 L 782.5 624 Q 782.5 632 790.5 632 L 810 632" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -713,7 +713,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
           <path data-graph-role="automatic-crossover-underlay" d="M 930 790 L 930 664" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="ingest-cli" data-edge-to="postgres" data-edge-label="chunks + embeddings" data-edge-key="10" data-edge-id="ingest-to-postgres" data-composition-points="930,790;930,664" data-composition-crossover="halo" data-composition-independent="true" d="M 930 790 L 930 664" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="ingest-cli" data-edge-to="postgres" data-edge-label="sections + summaries" data-edge-key="10" data-edge-id="ingest-to-postgres" data-composition-points="930,790;930,664" data-composition-crossover="halo" data-composition-independent="true" d="M 930 790 L 930 664" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
           <path data-graph-role="automatic-crossover-underlay" d="M 830 822 L 658 822 Q 650 822 650 814 L 650 664" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -760,15 +760,15 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <text x="645" y="284" class="t-backend" font-size="7" text-anchor="middle">Server-Sent Events</text>
         </g>
 
-        <g id="node-rag-pipeline" data-node-id="rag-pipeline" data-node-label="RAG pipeline" tabindex="0" role="button" aria-label="Focus RAG pipeline, rewrite → retrieve → rerank → answer, Vercel · syd1 · Node.js functions" aria-pressed="false" data-node-kind="backend" data-node-sublabel="rewrite → retrieve → rerank → answer" data-node-tag="verified sentence by sentence" data-node-context="Vercel · syd1 · Node.js functions">
-          <title>RAG pipeline · rewrite → retrieve → rerank → answer · Vercel · syd1 · Node.js functions · verified sentence by sentence</title>
+        <g id="node-rag-pipeline" data-node-id="rag-pipeline" data-node-label="RAG pipeline" tabindex="0" role="button" aria-label="Focus RAG pipeline, rewrite + pick → check → answer, Vercel · syd1 · Node.js functions" aria-pressed="false" data-node-kind="backend" data-node-sublabel="rewrite + pick → check → answer" data-node-tag="verified sentence by sentence" data-node-context="Vercel · syd1 · Node.js functions">
+          <title>RAG pipeline · rewrite + pick → check → answer · Vercel · syd1 · Node.js functions · verified sentence by sentence</title>
           <rect x="825" y="220" width="205" height="72" rx="8" class="c-mask"/>
           <rect x="825" y="220" width="205" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(831 226) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" x="927.5" y="254" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">RAG pipeline</text>
-        <text x="927.5" y="270" class="t-muted" font-size="9" text-anchor="middle">rewrite → retrieve → rerank → answer</text>
+        <text x="927.5" y="270" class="t-muted" font-size="9" text-anchor="middle">rewrite + pick → check → answer</text>
         <text x="927.5" y="284" class="t-backend" font-size="7" text-anchor="middle">verified sentence by sentence</text>
         </g>
 
@@ -783,8 +783,8 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <text x="650" y="456" class="t-muted" font-size="9" text-anchor="middle">/cases · /search · /feedback · /file</text>
         </g>
 
-        <g id="node-openai" data-node-id="openai" data-node-label="OpenAI" tabindex="0" role="button" aria-label="Focus OpenAI, gpt-5 · gpt-5-mini · embeddings, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="gpt-5 · gpt-5-mini · embeddings" data-node-context="Architecture component">
-          <title>OpenAI · gpt-5 · gpt-5-mini · embeddings · Architecture component</title>
+        <g id="node-openai" data-node-id="openai" data-node-label="OpenAI" tabindex="0" role="button" aria-label="Focus OpenAI, gpt-5 · gpt-5-mini, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="gpt-5 · gpt-5-mini" data-node-context="Architecture component">
+          <title>OpenAI · gpt-5 · gpt-5-mini · Architecture component</title>
           <rect x="828" y="40" width="200" height="64" rx="8" class="c-mask"/>
           <rect x="828" y="40" width="200" height="64" rx="8" class="c-external" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(834 46) scale(0.6875)">
@@ -792,7 +792,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
           <text data-node-label="" x="928" y="70" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">OpenAI</text>
-        <text x="928" y="86" class="t-muted" font-size="9" text-anchor="middle">gpt-5 · gpt-5-mini · embeddings</text>
+        <text x="928" y="86" class="t-muted" font-size="9" text-anchor="middle">gpt-5 · gpt-5-mini</text>
         </g>
 
         <g id="node-jev" data-node-id="jev" data-node-label="Jev (Typesafe)" tabindex="0" role="button" aria-label="Focus Jev (Typesafe), jev-1.14.0 scoring, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="jev-1.14.0 scoring" data-node-context="Architecture component">
@@ -819,16 +819,16 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <text x="1137.5" y="270" class="t-muted" font-size="9" text-anchor="middle">run traces</text>
         </g>
 
-        <g id="node-postgres" data-node-id="postgres" data-node-label="Postgres + pgvector" tabindex="0" role="button" aria-label="Focus Postgres + pgvector, chunks · sessions · queries · query_events, Supabase" aria-pressed="false" data-node-kind="database" data-node-sublabel="chunks · sessions · queries · query_events" data-node-context="Supabase">
-          <title>Postgres + pgvector · chunks · sessions · queries · query_events · Supabase</title>
+        <g id="node-postgres" data-node-id="postgres" data-node-label="Postgres" tabindex="0" role="button" aria-label="Focus Postgres, sections · chunks · queries · query_events, Supabase" aria-pressed="false" data-node-kind="database" data-node-sublabel="sections · chunks · queries · query_events" data-node-context="Supabase">
+          <title>Postgres · sections · chunks · queries · query_events · Supabase</title>
           <rect x="810" y="600" width="240" height="64" rx="8" class="c-mask"/>
           <rect x="810" y="600" width="240" height="64" rx="8" class="c-database" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(816 606) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="930" y="630" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Postgres + pgvector</text>
-        <text x="930" y="646" class="t-muted" font-size="9" text-anchor="middle">chunks · sessions · queries · query_events</text>
+          <text data-node-label="" x="930" y="630" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Postgres</text>
+        <text x="930" y="646" class="t-muted" font-size="9" text-anchor="middle">sections · chunks · queries · query_events</text>
         </g>
 
         <g id="node-pdf-bucket" data-node-id="pdf-bucket" data-node-label="Storage bucket" tabindex="0" role="button" aria-label="Focus Storage bucket, protocols · PDFs, Supabase" aria-pressed="false" data-node-kind="database" data-node-sublabel="protocols · PDFs" data-node-context="Supabase">
@@ -871,21 +871,21 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
           <rect x="760.8" y="236" width="48.4" height="14" rx="3" class="c-mask"/>
           <text x="785" y="246" class="t-edge-emphasis" font-size="8" text-anchor="middle">runAsk()</text>
         </g>
-        <g data-edge-from="rag-pipeline" data-edge-to="openai" data-edge-label="rewrite · embed · answer" data-edge-key="4" data-edge-id="pipeline-to-openai">
-          <rect x="864.9" y="200" width="125.19999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="927.5" y="210" class="t-edge-default" font-size="8" text-anchor="middle">rewrite · embed · answer</text>
+        <g data-edge-from="rag-pipeline" data-edge-to="openai" data-edge-label="rewrite + pick · answer" data-edge-key="4" data-edge-id="pipeline-to-openai">
+          <rect x="801.0999999999999" y="155" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="861.3" y="165" class="t-edge-default" font-size="8" text-anchor="middle">rewrite + pick · answer</text>
         </g>
-        <g data-edge-from="rag-pipeline" data-edge-to="jev" data-edge-label="rerank · gates · verify" data-edge-key="5" data-edge-id="pipeline-to-jev">
-          <rect x="1000.8" y="150" width="120.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="1061" y="160" class="t-edge-security" font-size="8" text-anchor="middle">rerank · gates · verify</text>
+        <g data-edge-from="rag-pipeline" data-edge-to="jev" data-edge-label="section check · gates · verify" data-edge-key="5" data-edge-id="pipeline-to-jev">
+          <rect x="951.25" y="142" width="154" height="14" rx="3" class="c-mask"/>
+          <text x="1028.25" y="152" class="t-edge-security" font-size="8" text-anchor="middle">section check · gates · verify</text>
         </g>
         <g data-edge-from="rag-pipeline" data-edge-to="langsmith" data-edge-label="traces" data-edge-key="6" data-edge-id="pipeline-to-langsmith">
           <rect x="1040.6" y="243" width="38.8" height="14" rx="3" class="c-mask"/>
           <text x="1060" y="253" class="t-edge-dashed" font-size="8" text-anchor="middle">traces</text>
         </g>
-        <g data-edge-from="rag-pipeline" data-edge-to="postgres" data-edge-label="hybrid search · events" data-edge-key="7" data-edge-id="pipeline-to-postgres">
-          <rect x="805.9000000000001" y="439" width="115.6" height="14" rx="3" class="c-mask"/>
-          <text x="863.7" y="449" class="t-edge-emphasis" font-size="8" text-anchor="middle">hybrid search · events</text>
+        <g data-edge-from="rag-pipeline" data-edge-to="postgres" data-edge-label="contents tree · sections · events" data-edge-key="7" data-edge-id="pipeline-to-postgres">
+          <rect x="933.5" y="439" width="168.4" height="14" rx="3" class="c-mask"/>
+          <text x="1017.7" y="449" class="t-edge-emphasis" font-size="8" text-anchor="middle">contents tree · sections · events</text>
         </g>
         <g data-edge-from="cases-api" data-edge-to="postgres" data-edge-label="SQL" data-edge-key="8" data-edge-id="cases-to-postgres">
           <rect x="767.5" y="517" width="30" height="14" rx="3" class="c-mask"/>
@@ -895,9 +895,9 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
           <rect x="586" y="530" width="58" height="14" rx="3" class="c-mask"/>
           <text x="615" y="540" class="t-edge-default" font-size="8" text-anchor="middle">signed URL</text>
         </g>
-        <g data-edge-from="ingest-cli" data-edge-to="postgres" data-edge-label="chunks + embeddings" data-edge-key="10" data-edge-id="ingest-to-postgres">
-          <rect x="879.4" y="770" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="930" y="780" class="t-edge-default" font-size="8" text-anchor="middle">chunks + embeddings</text>
+        <g data-edge-from="ingest-cli" data-edge-to="postgres" data-edge-label="sections + summaries" data-edge-key="10" data-edge-id="ingest-to-postgres">
+          <rect x="877" y="770" width="106" height="14" rx="3" class="c-mask"/>
+          <text x="930" y="780" class="t-edge-default" font-size="8" text-anchor="middle">sections + summaries</text>
         </g>
         <g data-edge-from="ingest-cli" data-edge-to="pdf-bucket" data-edge-label="upload PDFs" data-edge-key="11" data-edge-id="ingest-to-bucket">
           <rect x="618.6" y="723" width="62.8" height="14" rx="3" class="c-mask"/>

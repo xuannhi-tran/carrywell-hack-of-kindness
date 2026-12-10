@@ -17,7 +17,6 @@ import {
   unique,
   uniqueIndex,
   uuid,
-  vector,
 } from "drizzle-orm/pg-core";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
@@ -103,6 +102,8 @@ export const sections = pgTable("sections", {
   pageStart: integer("page_start").notNull(),
   pageEnd: integer("page_end").notNull(),
   markdown: text("markdown").notNull(),
+  /** One line for the contents tree the picker reads; "" until written (spec 2026-12-11 §5.1). */
+  summary: text("summary").notNull().default(""),
 });
 
 export const chunks = pgTable(
@@ -129,12 +130,9 @@ export const chunks = pgTable(
     tsv: tsvector("tsv").generatedAlwaysAs(
       sql`setweight(to_tsvector('english', context_header), 'A') || setweight(to_tsvector('english', source_text), 'B')`,
     ),
-    embedding: vector("embedding", { dimensions: 1536 }).notNull(),
-    embedModel: text("embed_model").notNull(),
   },
   (t) => [
     index("chunks_tsv_gin").using("gin", t.tsv),
-    index("chunks_emb_hnsw").using("hnsw", t.embedding.op("vector_cosine_ops")),
     index("chunks_version").on(t.versionId),
     index("chunks_population").using("gin", t.population),
     index("chunks_drugs").using("gin", t.drugs),
@@ -247,23 +245,6 @@ export const queryEvents = pgTable(
 );
 
 // ── Operational ─────────────────────────────────────────────────────────────
-export const retrievalCache = pgTable("retrieval_cache", {
-  key: text("key").primaryKey(),
-  corpusVersion: integer("corpus_version").notNull(),
-  results: jsonb("results").notNull(),
-  createdAt: ts("created_at").notNull().defaultNow(),
-});
-
-export const embeddingCache = pgTable(
-  "embedding_cache",
-  {
-    textSha256: text("text_sha256").notNull(),
-    model: text("model").notNull(),
-    embedding: vector("embedding", { dimensions: 1536 }).notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.textSha256, t.model] })],
-);
-
 export const exampleAnswers = pgTable("example_answers", {
   question: text("question").primaryKey(),
   corpusVersion: integer("corpus_version").notNull(),

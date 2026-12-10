@@ -1,11 +1,10 @@
 {
-  "version": "v1",
+  "version": "v2",
   "models": {
     "answer": { "model": "gpt-5", "reasoning": { "effort": "low", "summary": "auto" } },
     "small": "gpt-5-mini",
     "small_effort": "minimal",
-    "vision_diagram": "gpt-5",
-    "embedding": { "model": "text-embedding-3-large", "dimensions": 1536 }
+    "vision_diagram": "gpt-5"
   },
   "jev": {
     "model": "jev-1.14.0",
@@ -16,7 +15,7 @@
     "manipulation_threshold": 0.5,
     "max_in_flight": 8
   },
-  "retrieval": { "k_each": 30, "rrf_k": 60, "keep": 8, "population_min_hits": 5 },
+  "retrieval": { "max_sections": 6, "fts_k": 30 },
   "context": { "max_tokens": 12000 },
   "memory": { "turns": 5, "max_tokens": 2000 },
   "answer": { "max_output_tokens": 6000 },
@@ -27,16 +26,14 @@
     "questions_per_site_per_day": 300
   },
   "timeouts_ms": {
-    "rewrite": 8000,
-    "embed": 3000,
+    "rewrite": 14000,
     "jev_rerank": 3000,
-    "llm_rerank": 6000,
     "answerable": 2000,
     "backup_check": 5000,
     "answer": 30000
   },
   "outage": { "pause_ms": 300000, "failures_to_pause": 3 },
   "session": { "idle_minutes": 30 },
-  "ingest": { "low_text_chars": 40, "image_scale": 2, "diagram_max_chars": 400, "chunk_max_chars": 1600 },
+  "ingest": { "low_text_chars": 40, "image_scale": 2, "diagram_max_chars": 400, "chunk_max_chars": 1600, "summary_max_chars": 160 },
   "skeleton": { "show_after_ms": 300 }
 }

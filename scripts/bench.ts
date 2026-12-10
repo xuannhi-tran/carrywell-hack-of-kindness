@@ -1,31 +1,37 @@
-// pnpm bench [baseUrl] [rounds] — asks real questions over HTTP, the way a browser does, and times
+// pnpm bench [baseUrl] [rounds=3] [outFile] — asks real questions over HTTP, the way a browser does, and times
 // each one: first pipeline step on screen, first reasoning text, first verified sentence (TTFT), and
 // the whole answer. Real models and the configured database: each question costs real API money and
-// counts toward the demo's question cap. Results go to bench-results.json; a summary is printed.
+// counts toward the demo's question cap. Results go to outFile (default bench-results.json); a summary and a comparison block (covered/designed) are printed.
 import { writeFileSync } from "node:fs";
 
 const BASE = process.argv[2] ?? "http://localhost:3200";
-const ROUNDS = Number(process.argv[3] ?? 2);
+const ROUNDS = Number(process.argv[3] ?? 3);
+const OUT = process.argv[4] ?? "bench-results.json";
 
-const QUESTIONS = [
-  "adult anaphylaxis adrenaline dose?",
-  "insulin infusion for an 18 kg child in DKA",
-  "naloxone dose for an adult opioid overdose",
-  "magnesium sulfate loading dose for eclampsia",
-  "maintenance fluids for a 20 kg child",
-  "treatment of hyperkalaemia in a child with ECG changes",
-  "when should antivenom be given for snakebite in a child",
-  "contraindications to thrombolysis in STEMI",
-  "what information to give when calling for retrieval",
-  "fluid bolus for a child in septic shock",
-  "hyperbaric oxygen referral criteria",
-  "MS dose for pre-eclampsia",
+type Expect = "answered" | "no_match" | "conflict" | "clarification_needed";
+
+const QUESTIONS: { q: string; expect: Expect }[] = [
+  { q: "adult anaphylaxis adrenaline dose?", expect: "answered" },
+  { q: "insulin infusion for an 18 kg child in DKA", expect: "answered" },
+  { q: "naloxone dose for an adult opioid overdose", expect: "answered" },
+  { q: "magnesium sulfate loading dose for eclampsia", expect: "answered" },
+  { q: "maintenance fluids for a 20 kg child", expect: "answered" },
+  { q: "treatment of hyperkalaemia in a child with ECG changes", expect: "answered" },
+  { q: "when should antivenom be given for snakebite in a child", expect: "answered" },
+  { q: "contraindications to thrombolysis in STEMI", expect: "answered" },
+  { q: "what information to give when calling for retrieval", expect: "answered" },
+  { q: "fluid bolus for a child in septic shock", expect: "conflict" },
+  { q: "hyperbaric oxygen referral criteria", expect: "no_match" },
+  { q: "MS dose for pre-eclampsia", expect: "clarification_needed" },
 ];
 
 interface Result {
   round: number;
   question: string;
+  expect: Expect;
   status: string;
+  ok: boolean;
+  retrieveSummary?: string;
   firstStageMs?: number;
   firstThinkingMs?: number;
   firstSentenceMs?: number;
@@ -42,7 +48,7 @@ async function guestCookie(): Promise<string> {
   return cookie.split(";")[0];
 }
 
-async function ask(cookie: string, question: string, round: number): Promise<Result> {
+async function ask(cookie: string, question: string, expect: Expect, round: number): Promise<Result> {
   const t0 = performance.now();
   const at = () => Math.round(performance.now() - t0);
   const res = await fetch(`${BASE}/api/protocols/ask`, {
@@ -51,7 +57,7 @@ async function ask(cookie: string, question: string, round: number): Promise<Res
     body: JSON.stringify({ client_request_id: crypto.randomUUID(), question }),
   });
   if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
-  const r: Result = { round, question, status: "unknown", totalMs: 0, sentences: 0, dropped: 0, stages: {} };
+  const r: Result = { round, question, expect, status: "unknown", ok: false, totalMs: 0, sentences: 0, dropped: 0, stages: {} };
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
   for (;;) {
@@ -69,6 +75,7 @@ async function ask(cookie: string, question: string, round: number): Promise<Res
       if (type === "stage") {
         r.firstStageMs ??= at();
         r.stages[d.name] = d.ms;
+        if (d.name === "retrieve") r.retrieveSummary = d.summary;
       } else if (type === "thinking") r.firstThinkingMs ??= at();
       else if (type === "sentence") {
         r.firstSentenceMs ??= at();
@@ -78,6 +85,7 @@ async function ask(cookie: string, question: string, round: number): Promise<Res
     }
   }
   r.totalMs = at();
+  r.ok = r.status === expect;
   return r;
 }
 
@@ -90,14 +98,14 @@ const fmt = (ms?: number) => (ms === undefined ? "-" : `${(ms / 1000).toFixed(1)
 async function main() {
   const results: Result[] = [];
   for (let round = 1; round <= ROUNDS; round++) {
-    for (const q of QUESTIONS) {
+    for (const { q, expect } of QUESTIONS) {
       // A fresh guest per question keeps the benchmark under the per-visitor caps (5 an hour, 20 a day).
-      const r = await ask(await guestCookie(), q, round);
+      const r = await ask(await guestCookie(), q, expect, round);
       results.push(r);
       console.log(`[${round}] ${r.status.padEnd(14)} stage ${fmt(r.firstStageMs).padStart(6)}  first sentence ${fmt(r.firstSentenceMs).padStart(6)}  total ${fmt(r.totalMs).padStart(6)}  ${q}`);
     }
   }
-  writeFileSync("bench-results.json", JSON.stringify(results, null, 2));
+  writeFileSync(OUT, JSON.stringify(results, null, 2));
 
   const answered = results.filter((r) => r.status === "answered" && r.firstSentenceMs !== undefined);
   const row = (label: string, xs: number[]) =>

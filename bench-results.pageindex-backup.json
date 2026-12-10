@@ -1,0 +1,223 @@
+[
+  {
+    "round": 1,
+    "question": "adult anaphylaxis adrenaline dose?",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 41235,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3020,
+      "retrieve": 657,
+      "rerank": 277,
+      "answerable": 253
+    },
+    "firstStageMs": 7112,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstThinkingMs": 17625
+  },
+  {
+    "round": 1,
+    "question": "insulin infusion for an 18 kg child in DKA",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 41066,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3197,
+      "retrieve": 691,
+      "rerank": 265,
+      "answerable": 232
+    },
+    "firstStageMs": 7451,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstThinkingMs": 17605
+  },
+  {
+    "round": 1,
+    "question": "naloxone dose for an adult opioid overdose",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 41105,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3445,
+      "retrieve": 672,
+      "rerank": 259,
+      "answerable": 335
+    },
+    "firstStageMs": 7685,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstThinkingMs": 18277
+  },
+  {
+    "round": 1,
+    "question": "magnesium sulfate loading dose for eclampsia",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 40868,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3168,
+      "retrieve": 687,
+      "rerank": 252,
+      "answerable": 237
+    },
+    "firstStageMs": 7265,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstThinkingMs": 17376
+  },
+  {
+    "round": 1,
+    "question": "maintenance fluids for a 20 kg child",
+    "expect": "answered",
+    "status": "no_match",
+    "ok": false,
+    "totalMs": 10947,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3175,
+      "retrieve": 683,
+      "rerank": 270,
+      "answerable": 236
+    },
+    "firstStageMs": 7282,
+    "retrieveSummary": "Contents search unavailable, used word search"
+  },
+  {
+    "round": 1,
+    "question": "treatment of hyperkalaemia in a child with ECG changes",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 30853,
+    "sentences": 2,
+    "dropped": 4,
+    "stages": {
+      "rewrite": 3028,
+      "retrieve": 685,
+      "rerank": 309,
+      "answerable": 235,
+      "answer": 19899
+    },
+    "firstStageMs": 7296,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstSentenceMs": 26988
+  },
+  {
+    "round": 1,
+    "question": "when should antivenom be given for snakebite in a child",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 41091,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3528,
+      "retrieve": 545,
+      "rerank": 311,
+      "answerable": 250
+    },
+    "firstStageMs": 7828,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstThinkingMs": 14756
+  },
+  {
+    "round": 1,
+    "question": "contraindications to thrombolysis in STEMI",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 21002,
+    "sentences": 3,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3512,
+      "retrieve": 540,
+      "rerank": 263,
+      "answerable": 237,
+      "answer": 9787
+    },
+    "firstStageMs": 7751,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstSentenceMs": 18135
+  },
+  {
+    "round": 1,
+    "question": "what information to give when calling for retrieval",
+    "expect": "answered",
+    "status": "no_match",
+    "ok": false,
+    "totalMs": 10138,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3226,
+      "retrieve": 723,
+      "rerank": 309
+    },
+    "firstStageMs": 7433,
+    "retrieveSummary": "Contents search unavailable, used word search"
+  },
+  {
+    "round": 1,
+    "question": "fluid bolus for a child in septic shock",
+    "expect": "conflict",
+    "status": "answered",
+    "ok": false,
+    "totalMs": 25354,
+    "sentences": 3,
+    "dropped": 1,
+    "stages": {
+      "rewrite": 3126,
+      "retrieve": 668,
+      "rerank": 267,
+      "answerable": 230,
+      "answer": 14447
+    },
+    "firstStageMs": 7326,
+    "retrieveSummary": "Contents search unavailable, used word search",
+    "firstSentenceMs": 23482
+  },
+  {
+    "round": 1,
+    "question": "hyperbaric oxygen referral criteria",
+    "expect": "no_match",
+    "status": "no_match",
+    "ok": true,
+    "totalMs": 9391,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 2822,
+      "retrieve": 537,
+      "rerank": 333
+    },
+    "firstStageMs": 6899,
+    "retrieveSummary": "Contents search unavailable, used word search"
+  },
+  {
+    "round": 1,
+    "question": "MS dose for pre-eclampsia",
+    "expect": "clarification_needed",
+    "status": "clarification_needed",
+    "ok": true,
+    "totalMs": 5136,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 215
+    },
+    "firstStageMs": 4317
+  }
+]

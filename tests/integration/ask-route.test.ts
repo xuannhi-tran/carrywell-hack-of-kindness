@@ -7,7 +7,7 @@ import { SESSION_COOKIE, createSessionCookie } from "@/lib/auth/session";
 import { sql } from "@/lib/db/client";
 import { appendEvent } from "@/lib/http/events";
 import { seed } from "@/scripts/seed";
-import { axis, resetCorpus, seedChunk } from "../helpers/corpus";
+import { resetCorpus, seedChunk } from "../helpers/corpus";
 import { RESPONSES_URL, responsesBody, responsesStream } from "../helpers/openai";
 
 const JEV = "https://api.typesafe.ai/v1/systemone";
@@ -34,13 +34,9 @@ beforeEach(async () => {
   await sql`delete from queries`;
   await sql`delete from sessions`;
   await resetCorpus();
-  ({ chunkId } = await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", text: "Give adrenaline 0.5 mg IM into the lateral thigh.", embedding: axis(1) }));
+  ({ chunkId } = await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", text: "Give adrenaline 0.5 mg IM into the lateral thigh." }));
   rewriteCalls = 0;
   server.use(
-    http.post("https://api.openai.com/v1/embeddings", async ({ request }) => {
-      const { input } = (await request.json()) as { input: string[] };
-      return HttpResponse.json({ object: "list", model: "x", data: input.map((_, index) => ({ object: "embedding", index, embedding: axis(1) })), usage: { prompt_tokens: 1, total_tokens: 1 } });
-    }),
     http.post(RESPONSES_URL, async ({ request }) => {
       const body = (await request.json()) as { stream?: boolean };
       if (body.stream) {

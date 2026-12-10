@@ -19,7 +19,7 @@ export default defineConfig({
       OPENAI_API_KEY: "test-openai-key",
       TYPESAFE_API_KEY: "test-typesafe-key",
       LANGSMITH_TRACING: "false",
-      CONFIG_VERSION: "v1",
+      CONFIG_VERSION: "v2",
     },
     projects: [
       {

@@ -180,6 +180,8 @@ Suggested next questions (from neighbouring section headings) are a **stretch go
 - Sub-questions (at most 3) are each retrieved separately and their results merged before rerank **[call]**.
 
 ### 8.3 Hybrid retrieval [user]
+
+> **Superseded on 2026-12-11** by [the PageIndex-style retrieval design](2026-12-11-pageindex-retrieval-design.md): sections are picked from a table of contents; full-text search is the second opinion and backup, and Jev scores whole sections.
 Per (sub-)question, in one SQL round-trip:
 - BM25-style: `websearch_to_tsquery(keyword_query)` ranked by `ts_rank_cd`, top 30.
 - Vector: cosine on `embedding(semantic_query)`, top 30.
@@ -187,6 +189,8 @@ Per (sub-)question, in one SQL round-trip:
 - Fuse with Reciprocal Rank Fusion, k = 60 **[call]** → top 30 candidates.
 
 ### 8.4 Rerank — Jev (TypeSafe decision model) [user]
+
+> **Superseded on 2026-12-11** by [the PageIndex-style retrieval design](2026-12-11-pageindex-retrieval-design.md): sections are picked from a table of contents; full-text search is the second opinion and backup, and Jev scores whole sections.
 The only non-OpenAI component **[user]**. Called directly: `POST https://api.typesafe.ai/v1/systemone`, auth `Bearer $TYPESAFE_API_KEY`.
 - **Model: pinned `jev-1.14.0`** **[call]**. Not the `jev-latest` alias, because our thresholds are tuned against a specific version and an alias can change answers when a new release ships. Upgrades are deliberate and re-run the eval. Log the `model` field from every response.
 - **Per candidate** (30 in parallel **[call]**; batching several chunks into one request is **[builder]**): `state` = standalone question + chunk context header + chunk text; question `relevant` of type `noul`: "Does this passage contain information that helps answer the doctor's question?" The answer is P(yes).

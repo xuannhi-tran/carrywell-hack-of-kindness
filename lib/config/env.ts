@@ -22,7 +22,9 @@ const EnvSchema = z.object({
   SUPABASE_URL: optionalKey,
   SUPABASE_SERVICE_ROLE_KEY: optionalKey,
   ANSWERS_ENABLED: boolString.default(true),
-  CONFIG_VERSION: z.string().regex(/^v\d+$/).default("v1"),
+  // Off sends every question to the full-text backup (used to bench the outage path).
+  PICKER_ENABLED: boolString.default(true),
+  CONFIG_VERSION: z.string().regex(/^v\d+$/).default("v2"),
   HOSPITAL_NAME: z.string().default("Wattle Creek District Hospital"),
   STORAGE_MODE: z.enum(["local", "supabase"]).default("local"),
 });
