@@ -1,14 +1,11 @@
 // Ingest orchestration (spec §6): register → pages (text + guarded vision) → guardrail
-// scan → sections (with contents-tree summaries) and chunks → align, tag, header, embed → index. Runs from a laptop.
+// scan → sections (with contents-tree summaries) and chunks → align, tag, header → index. Runs from a laptop.
 import { copyFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { embed, setDefaultEmbeddingCache } from "@/lib/ai/openai";
-import { getConfig } from "@/lib/config/config";
 import { env } from "@/lib/config/env";
 import { ManifestSchema } from "@/lib/corpus/generate";
-import { sql, toVector } from "@/lib/db/client";
-import { dbEmbeddingCache } from "@/lib/db/embeddingCache";
+import { sql } from "@/lib/db/client";
 import { readGlossaryFile } from "@/lib/protocols/glossaryFile";
 import { alignSourceText } from "./align";
 import { buildSections, chunkSection, tagDraft } from "./chunk";
@@ -25,7 +22,6 @@ export interface IngestDeps {
   pageMarkdown?: PageMarkdownFn;
   contextHeader?: ContextHeaderFn;
   sectionSummary?: SectionSummaryFn;
-  embedder?: (texts: string[]) => Promise<number[][]>;
   jev?: (text: string) => Promise<number>;
   storage: "local" | "supabase" | "none";
 }
@@ -65,9 +61,7 @@ export async function ingestDocument(meta: VersionMeta, bytes: Uint8Array, deps:
   const highAlert = JSON.parse(await readFile(path.join(ROOT, "high-alert.json"), "utf8").catch(() => "[]")) as string[];
   const header = deps.contextHeader ?? modelContextHeader;
   const summarize = deps.sectionSummary ?? modelSectionSummary;
-  const embedder = deps.embedder ?? ((texts: string[]) => embed(texts));
   const textOf = new Map(pages.map((p) => [p.pageNo, p.text]));
-  const { model, dimensions } = getConfig().models.embedding;
 
   let count = 0;
   for (const section of buildSections(pages)) {
@@ -85,14 +79,12 @@ export async function ingestDocument(meta: VersionMeta, bytes: Uint8Array, deps:
       const contextHeader = await header({ title: meta.title, version: meta.version, heading: section.headingPath, displayMd: d.displayMd });
       rows.push({ d, sourceText, contextHeader, tags: tagDraft({ heading: section.headingPath, displayMd: d.displayMd, sourceText }, glossary, highAlert) });
     }
-    const vectors = rows.length ? await embedder(rows.map((r) => `${r.contextHeader}\n${r.sourceText}`)) : [];
-    for (const [i, r] of rows.entries()) {
+    for (const r of rows) {
       await sql`
         insert into chunks (section_id, version_id, ord, page_start, page_end, display_md, source_text, context_header,
-                            is_table, derived, high_alert, drugs, population, embedding, embed_model)
+                            is_table, derived, high_alert, drugs, population)
         values (${sec.id}, ${reg.versionId}, ${r.d.ord}, ${r.d.pageStart}, ${r.d.pageEnd}, ${r.d.displayMd}, ${r.sourceText}, ${r.contextHeader},
-                ${r.d.isTable}, ${r.d.derived}, ${r.tags.highAlert}, ${r.tags.drugs}, ${meta.population},
-                ${toVector(vectors[i])}::vector, ${`${model}@${dimensions}`})`;
+                ${r.d.isTable}, ${r.d.derived}, ${r.tags.highAlert}, ${r.tags.drugs}, ${meta.population})`;
       count += 1;
     }
   }
@@ -102,7 +94,6 @@ export async function ingestDocument(meta: VersionMeta, bytes: Uint8Array, deps:
 
 /** Ingests every manifest entry (superseded versions first) and bumps corpus_version once. */
 export async function runIngest(opts: { storage: "local" | "supabase"; ids?: string[] }) {
-  setDefaultEmbeddingCache(dbEmbeddingCache());
   const manifest = ManifestSchema.parse(JSON.parse(await readFile(path.join(ROOT, "manifest.json"), "utf8")))
     .filter((e) => !opts.ids?.length || opts.ids.includes(e.id))
     .sort((a, b) => (a.status === b.status ? 0 : a.status === "superseded" ? -1 : 1));

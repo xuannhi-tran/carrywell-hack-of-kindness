@@ -34,9 +34,6 @@ describe("getConfig", () => {
     expect(getConfig().jev.model).toBe("jev-1.14.0");
   });
 
-  it("uses RRF k = 60", () => {
-    expect(getConfig().retrieval.rrf_k).toBe(60);
-  });
 
   it("caps questions at 1000 characters", () => {
     expect(getConfig().limits.question_max_chars).toBe(1000);

@@ -21,7 +21,6 @@ const AppConfigSchema = z.object({
     small: z.string(),
     small_effort: z.enum(["minimal", "low", "medium", "high"]),
     vision_diagram: z.string(),
-    embedding: z.object({ model: z.string(), dimensions: z.number().int().positive() }),
   }),
   jev: z.object({
     model: z.string().regex(/^jev-\d+\.\d+\.\d+$/, "Jev must be pinned to an exact version"),
@@ -33,10 +32,6 @@ const AppConfigSchema = z.object({
     max_in_flight: z.number().int().positive(),
   }),
   retrieval: z.object({
-    k_each: z.number().int().positive(),
-    rrf_k: z.number().int().positive(),
-    keep: z.number().int().positive(),
-    population_min_hits: z.number().int().positive(),
     /** Most sections the picker may choose (spec 2026-12-11 §5.3). */
     max_sections: z.number().int().positive(),
     /** Chunks the full-text backup ranks before grouping them into sections. */
@@ -53,9 +48,7 @@ const AppConfigSchema = z.object({
   }),
   timeouts_ms: z.object({
     rewrite: ms,
-    embed: ms,
     jev_rerank: ms,
-    llm_rerank: ms,
     answerable: ms,
     backup_check: ms,
     answer: ms,

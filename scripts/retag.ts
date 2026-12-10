@@ -1,6 +1,6 @@
 // pnpm exec tsx --conditions=react-server --env-file-if-exists=.env.local scripts/retag.ts [--apply]
 // Recomputes every chunk's drug tags and high-alert flag with the current rule (section heading plus
-// the chunk's own text, lib/ingest/chunk.ts tagDraft), without re-running vision or embeddings.
+// the chunk's own text, lib/ingest/chunk.ts tagDraft), without re-running vision.
 // Prints the chunks that would change; --apply writes them.
 import { readFile } from "node:fs/promises";
 import path from "node:path";

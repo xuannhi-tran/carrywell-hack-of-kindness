@@ -1,19 +1,6 @@
 // Seeds corpus rows directly for integration tests.
-import { sql, toVector } from "@/lib/db/client";
+import { sql } from "@/lib/db/client";
 import type { Population } from "@/lib/protocols/types";
-
-export const DIMS = 1536;
-
-/** Unit vector along one axis, optionally blended with a second axis. */
-export function axis(i: number, j?: number): number[] {
-  const v = new Array(DIMS).fill(0);
-  if (j === undefined) v[i] = 1;
-  else {
-    v[i] = Math.SQRT1_2;
-    v[j] = Math.SQRT1_2;
-  }
-  return v;
-}
 
 export async function resetCorpus(): Promise<void> {
   await sql`truncate documents, retrieval_cache restart identity cascade`;
@@ -30,7 +17,6 @@ export interface SeedChunk {
   heading?: string;
   text: string;
   header?: string;
-  embedding: number[];
   population?: Population[];
   drugs?: string[];
   highAlert?: boolean;
@@ -59,10 +45,10 @@ export async function seedChunk(c: SeedChunk): Promise<{ chunkId: string; versio
     returning id`;
   const [chunk] = await sql<{ id: string }[]>`
     insert into chunks (section_id, version_id, ord, page_start, page_end, display_md, source_text, context_header,
-                        is_table, derived, high_alert, drugs, population, embedding, embed_model)
+                        is_table, derived, high_alert, drugs, population)
     values (${sec.id}, ${ver.id}, 1, ${c.page ?? 1}, ${c.page ?? 1}, ${c.text}, ${c.text},
             ${c.header ?? `${c.title} v${version}`}, ${c.isTable ?? false}, ${c.derived ?? false}, ${c.highAlert ?? false},
-            ${c.drugs ?? []}, ${c.population ?? []}, ${toVector(c.embedding)}::vector, 'text-embedding-3-large@1536')
+            ${c.drugs ?? []}, ${c.population ?? []})
     returning id`;
   return { chunkId: chunk.id, versionId: ver.id, sectionId: sec.id };
 }

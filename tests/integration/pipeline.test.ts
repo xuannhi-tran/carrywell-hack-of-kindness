@@ -6,7 +6,7 @@ import { MANIPULATION_QUESTION, runAsk, type AskRequest } from "@/lib/protocols/
 import { loadTreeSections } from "@/lib/protocols/tree";
 import type { PipelineEvent } from "@/lib/protocols/types";
 import { seed } from "@/scripts/seed";
-import { axis, resetCorpus, seedChunk } from "../helpers/corpus";
+import { resetCorpus, seedChunk } from "../helpers/corpus";
 import { RESPONSES_URL, responsesBody, responsesStream } from "../helpers/openai";
 
 const JEV = "https://api.typesafe.ai/v1/systemone";
@@ -36,9 +36,9 @@ beforeEach(async () => {
   await sql`delete from queries`;
   await sql`delete from sessions`;
   await resetCorpus();
-  ({ chunkId: anaphChunk } = await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", text: ANAPH, embedding: axis(1), drugs: ["adrenaline"], population: ["adult"], page: 2 }));
-  await seedChunk({ docNumber: "WCDH-002", title: "Asthma (Adult)", text: "salbutamol 5 mg nebulised", embedding: axis(2) });
-  await seedChunk({ docNumber: "WCDH-003", title: "Sepsis (Adult)", text: "ceftriaxone 2 g IV", embedding: axis(3) });
+  ({ chunkId: anaphChunk } = await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", text: ANAPH, drugs: ["adrenaline"], population: ["adult"], page: 2 }));
+  await seedChunk({ docNumber: "WCDH-002", title: "Asthma (Adult)", text: "salbutamol 5 mg nebulised" });
+  await seedChunk({ docNumber: "WCDH-003", title: "Sepsis (Adult)", text: "ceftriaxone 2 g IV" });
 });
 
 function rewriteOutput(overrides: Record<string, unknown> = {}) {
@@ -306,7 +306,7 @@ describe("finding sections", () => {
     (await sql<{ path: string }[]>`select retrieved->>'path' as path from queries where id = ${queryId}`)[0].path;
 
   it("answers from the sections the picker chose, and says how many it read", async () => {
-    await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", heading: "4. Dosing", text: "Adrenaline dosing table", embedding: axis(1) });
+    await seedChunk({ docNumber: "WCDH-001", title: "Anaphylaxis Management (Adult)", version: "3.2", heading: "4. Dosing", text: "Adrenaline dosing table" });
     const a = await refOf("Anaphylaxis Management (Adult)", "3. Management");
     const b = await refOf("Anaphylaxis Management (Adult)", "4. Dosing");
     const seen = mock({ rewrite: { sections: [{ ref: a, reason: "IM adrenaline" }, { ref: b, reason: "dosing" }] } });
@@ -355,7 +355,7 @@ describe("finding sections", () => {
   });
 
   it("offers other patient groups the picker named", async () => {
-    const child = await seedChunk({ docNumber: "WCDH-010", title: "Anaphylaxis (Paediatric)", text: "adrenaline for children", population: ["paediatric"], embedding: axis(1) });
+    const child = await seedChunk({ docNumber: "WCDH-010", title: "Anaphylaxis (Paediatric)", text: "adrenaline for children", population: ["paediatric"] });
     const a = await refOf("Anaphylaxis Management (Adult)");
     const p = await refOf("Anaphylaxis (Paediatric)");
     mock({ rewrite: { sections: [{ ref: a, reason: "dose" }], other_groups: [{ population: "paediatric", refs: [p] }] } });

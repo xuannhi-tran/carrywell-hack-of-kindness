@@ -16,8 +16,3 @@ export const db = drizzle(sql, { schema });
 
 /** The pool or an open transaction: helpers that may run inside either take this. */
 export type Db = postgres.Sql | postgres.TransactionSql;
-
-/** pgvector literal for a query parameter: `${toVector(v)}::vector`. */
-export function toVector(v: number[]): string {
-  return `[${v.join(",")}]`;
-}
