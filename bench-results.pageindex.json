@@ -1,0 +1,669 @@
+[
+  {
+    "round": 1,
+    "question": "adult anaphylaxis adrenaline dose?",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 45432,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5540,
+      "retrieve": 415,
+      "rerank": 394,
+      "answerable": 236
+    },
+    "firstStageMs": 11350,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstThinkingMs": 25590
+  },
+  {
+    "round": 1,
+    "question": "insulin infusion for an 18 kg child in DKA",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43697,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 6063,
+      "retrieve": 278,
+      "rerank": 269,
+      "answerable": 229
+    },
+    "firstStageMs": 10509,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstThinkingMs": 16176
+  },
+  {
+    "round": 1,
+    "question": "naloxone dose for an adult opioid overdose",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 42866,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5519,
+      "retrieve": 277,
+      "rerank": 264,
+      "answerable": 232
+    },
+    "firstStageMs": 9780,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstThinkingMs": 23693
+  },
+  {
+    "round": 1,
+    "question": "magnesium sulfate loading dose for eclampsia",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 44777,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 7044,
+      "retrieve": 455,
+      "rerank": 250,
+      "answerable": 275
+    },
+    "firstStageMs": 11394,
+    "retrieveSummary": "Read the protocol contents: picked 3 sections from 1 protocol",
+    "firstThinkingMs": 18130
+  },
+  {
+    "round": 1,
+    "question": "maintenance fluids for a 20 kg child",
+    "expect": "answered",
+    "status": "no_match",
+    "ok": false,
+    "totalMs": 11617,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 4071,
+      "retrieve": 263,
+      "rerank": 261,
+      "answerable": 246
+    },
+    "firstStageMs": 8414,
+    "retrieveSummary": "Read the protocol contents: picked 3 sections from 1 protocol"
+  },
+  {
+    "round": 1,
+    "question": "treatment of hyperkalaemia in a child with ECG changes",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 42900,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5373,
+      "retrieve": 277,
+      "rerank": 316,
+      "answerable": 281
+    },
+    "firstStageMs": 9620,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstThinkingMs": 19123
+  },
+  {
+    "round": 1,
+    "question": "when should antivenom be given for snakebite in a child",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 29568,
+    "sentences": 2,
+    "dropped": 2,
+    "stages": {
+      "rewrite": 6232,
+      "retrieve": 277,
+      "rerank": 256,
+      "answerable": 261,
+      "answer": 16137
+    },
+    "firstStageMs": 10497,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstSentenceMs": 26784
+  },
+  {
+    "round": 1,
+    "question": "contraindications to thrombolysis in STEMI",
+    "expect": "answered",
+    "status": "unverified",
+    "ok": false,
+    "totalMs": 36020,
+    "sentences": 0,
+    "dropped": 3,
+    "stages": {
+      "rewrite": 5958,
+      "retrieve": 642,
+      "rerank": 658,
+      "answerable": 245,
+      "answer": 21572
+    },
+    "firstStageMs": 10217,
+    "retrieveSummary": "No section in the contents matched, checked with a word search"
+  },
+  {
+    "round": 1,
+    "question": "what information to give when calling for retrieval",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 24918,
+    "sentences": 3,
+    "dropped": 1,
+    "stages": {
+      "rewrite": 6295,
+      "retrieve": 277,
+      "rerank": 268,
+      "answerable": 254,
+      "answer": 11437
+    },
+    "firstStageMs": 10532,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstSentenceMs": 22336
+  },
+  {
+    "round": 1,
+    "question": "fluid bolus for a child in septic shock",
+    "expect": "conflict",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43551,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 6371,
+      "retrieve": 277,
+      "rerank": 268,
+      "answerable": 231
+    },
+    "firstStageMs": 10639,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstThinkingMs": 20514
+  },
+  {
+    "round": 1,
+    "question": "hyperbaric oxygen referral criteria",
+    "expect": "no_match",
+    "status": "no_match",
+    "ok": true,
+    "totalMs": 12030,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 4877,
+      "retrieve": 539,
+      "rerank": 595
+    },
+    "firstStageMs": 9281,
+    "retrieveSummary": "No section in the contents matched, checked with a word search"
+  },
+  {
+    "round": 1,
+    "question": "MS dose for pre-eclampsia",
+    "expect": "clarification_needed",
+    "status": "clarification_needed",
+    "ok": true,
+    "totalMs": 5264,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 221
+    },
+    "firstStageMs": 4447
+  },
+  {
+    "round": 2,
+    "question": "adult anaphylaxis adrenaline dose?",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43190,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5830,
+      "retrieve": 410,
+      "rerank": 262,
+      "answerable": 253
+    },
+    "firstStageMs": 10097,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstThinkingMs": 15758
+  },
+  {
+    "round": 2,
+    "question": "insulin infusion for an 18 kg child in DKA",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43420,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5887,
+      "retrieve": 275,
+      "rerank": 275,
+      "answerable": 259
+    },
+    "firstStageMs": 10196,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstThinkingMs": 15722
+  },
+  {
+    "round": 2,
+    "question": "naloxone dose for an adult opioid overdose",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 23172,
+    "sentences": 1,
+    "dropped": 1,
+    "stages": {
+      "rewrite": 4808,
+      "retrieve": 277,
+      "rerank": 289,
+      "answerable": 241,
+      "answer": 11160
+    },
+    "firstStageMs": 9061,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstSentenceMs": 21429
+  },
+  {
+    "round": 2,
+    "question": "magnesium sulfate loading dose for eclampsia",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 45212,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 7456,
+      "retrieve": 385,
+      "rerank": 260,
+      "answerable": 251
+    },
+    "firstStageMs": 11851,
+    "retrieveSummary": "Read the protocol contents: picked 6 sections from 1 protocol",
+    "firstThinkingMs": 18007
+  },
+  {
+    "round": 2,
+    "question": "maintenance fluids for a 20 kg child",
+    "expect": "answered",
+    "status": "no_match",
+    "ok": false,
+    "totalMs": 12102,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 4579,
+      "retrieve": 275,
+      "rerank": 317,
+      "answerable": 220
+    },
+    "firstStageMs": 8864,
+    "retrieveSummary": "Read the protocol contents: picked 3 sections from 1 protocol"
+  },
+  {
+    "round": 2,
+    "question": "treatment of hyperkalaemia in a child with ECG changes",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43475,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5929,
+      "retrieve": 263,
+      "rerank": 257,
+      "answerable": 232
+    },
+    "firstStageMs": 10267,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstThinkingMs": 17171
+  },
+  {
+    "round": 2,
+    "question": "when should antivenom be given for snakebite in a child",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 21855,
+    "sentences": 2,
+    "dropped": 2,
+    "stages": {
+      "rewrite": 5211,
+      "retrieve": 261,
+      "rerank": 296,
+      "answerable": 275,
+      "answer": 9299
+    },
+    "firstStageMs": 9550,
+    "retrieveSummary": "Read the protocol contents: picked 6 sections from 1 protocol",
+    "firstSentenceMs": 19875
+  },
+  {
+    "round": 2,
+    "question": "contraindications to thrombolysis in STEMI",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 22120,
+    "sentences": 2,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5693,
+      "retrieve": 545,
+      "rerank": 386,
+      "answerable": 228,
+      "answer": 8523
+    },
+    "firstStageMs": 10023,
+    "retrieveSummary": "No section in the contents matched, checked with a word search",
+    "firstSentenceMs": 19607
+  },
+  {
+    "round": 2,
+    "question": "what information to give when calling for retrieval",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 22561,
+    "sentences": 4,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5908,
+      "retrieve": 260,
+      "rerank": 323,
+      "answerable": 243,
+      "answer": 9292
+    },
+    "firstStageMs": 10275,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstSentenceMs": 19432
+  },
+  {
+    "round": 2,
+    "question": "fluid bolus for a child in septic shock",
+    "expect": "conflict",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43583,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 6288,
+      "retrieve": 270,
+      "rerank": 262,
+      "answerable": 254
+    },
+    "firstStageMs": 10643,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 2 protocols",
+    "firstThinkingMs": 21259
+  },
+  {
+    "round": 2,
+    "question": "hyperbaric oxygen referral criteria",
+    "expect": "no_match",
+    "status": "no_match",
+    "ok": true,
+    "totalMs": 10691,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 3943,
+      "retrieve": 539,
+      "rerank": 310
+    },
+    "firstStageMs": 8224,
+    "retrieveSummary": "No section in the contents matched, checked with a word search"
+  },
+  {
+    "round": 2,
+    "question": "MS dose for pre-eclampsia",
+    "expect": "clarification_needed",
+    "status": "clarification_needed",
+    "ok": true,
+    "totalMs": 5404,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 231
+    },
+    "firstStageMs": 4573
+  },
+  {
+    "round": 3,
+    "question": "adult anaphylaxis adrenaline dose?",
+    "expect": "answered",
+    "status": "answered",
+    "ok": true,
+    "totalMs": 29355,
+    "sentences": 2,
+    "dropped": 2,
+    "stages": {
+      "rewrite": 6890,
+      "retrieve": 402,
+      "rerank": 258,
+      "answerable": 247,
+      "answer": 14880
+    },
+    "firstStageMs": 11291,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstSentenceMs": 25449
+  },
+  {
+    "round": 3,
+    "question": "insulin infusion for an 18 kg child in DKA",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 42749,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5133,
+      "retrieve": 275,
+      "rerank": 267,
+      "answerable": 242
+    },
+    "firstStageMs": 9532,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstThinkingMs": 15209
+  },
+  {
+    "round": 3,
+    "question": "naloxone dose for an adult opioid overdose",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43028,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5607,
+      "retrieve": 418,
+      "rerank": 280,
+      "answerable": 228
+    },
+    "firstStageMs": 9870,
+    "retrieveSummary": "Read the protocol contents: picked 6 sections from 1 protocol",
+    "firstThinkingMs": 26479
+  },
+  {
+    "round": 3,
+    "question": "magnesium sulfate loading dose for eclampsia",
+    "expect": "answered",
+    "status": "unverified",
+    "ok": false,
+    "totalMs": 21177,
+    "sentences": 0,
+    "dropped": 1,
+    "stages": {
+      "rewrite": 5577,
+      "retrieve": 279,
+      "rerank": 249,
+      "answerable": 228,
+      "answer": 7857
+    },
+    "firstStageMs": 9874,
+    "retrieveSummary": "Read the protocol contents: picked 3 sections from 1 protocol"
+  },
+  {
+    "round": 3,
+    "question": "maintenance fluids for a 20 kg child",
+    "expect": "answered",
+    "status": "no_match",
+    "ok": false,
+    "totalMs": 13034,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5386,
+      "retrieve": 260,
+      "rerank": 248,
+      "answerable": 257
+    },
+    "firstStageMs": 9832,
+    "retrieveSummary": "Read the protocol contents: picked 3 sections from 1 protocol"
+  },
+  {
+    "round": 3,
+    "question": "treatment of hyperkalaemia in a child with ECG changes",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43664,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 6072,
+      "retrieve": 280,
+      "rerank": 285,
+      "answerable": 304
+    },
+    "firstStageMs": 10357,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstThinkingMs": 20377
+  },
+  {
+    "round": 3,
+    "question": "when should antivenom be given for snakebite in a child",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43038,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5790,
+      "retrieve": 277,
+      "rerank": 280,
+      "answerable": 281
+    },
+    "firstStageMs": 10036,
+    "retrieveSummary": "Read the protocol contents: picked 4 sections from 1 protocol",
+    "firstThinkingMs": 15973
+  },
+  {
+    "round": 3,
+    "question": "contraindications to thrombolysis in STEMI",
+    "expect": "answered",
+    "status": "unverified",
+    "ok": false,
+    "totalMs": 29275,
+    "sentences": 0,
+    "dropped": 2,
+    "stages": {
+      "rewrite": 6037,
+      "retrieve": 558,
+      "rerank": 291,
+      "answerable": 243,
+      "answer": 15069
+    },
+    "firstStageMs": 10414,
+    "retrieveSummary": "No section in the contents matched, checked with a word search"
+  },
+  {
+    "round": 3,
+    "question": "what information to give when calling for retrieval",
+    "expect": "answered",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 43161,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 5816,
+      "retrieve": 276,
+      "rerank": 286,
+      "answerable": 307
+    },
+    "firstStageMs": 10054,
+    "retrieveSummary": "Read the protocol contents: picked 5 sections from 1 protocol",
+    "firstThinkingMs": 18137
+  },
+  {
+    "round": 3,
+    "question": "fluid bolus for a child in septic shock",
+    "expect": "conflict",
+    "status": "fallback",
+    "ok": false,
+    "totalMs": 44243,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 6122,
+      "retrieve": 530,
+      "rerank": 359,
+      "answerable": 232
+    },
+    "firstStageMs": 10743,
+    "retrieveSummary": "Read the protocol contents: picked 6 sections from 3 protocols",
+    "firstThinkingMs": 17965
+  },
+  {
+    "round": 3,
+    "question": "hyperbaric oxygen referral criteria",
+    "expect": "no_match",
+    "status": "no_match",
+    "ok": true,
+    "totalMs": 11505,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 4153,
+      "retrieve": 621,
+      "rerank": 268
+    },
+    "firstStageMs": 8781,
+    "retrieveSummary": "No section in the contents matched, checked with a word search"
+  },
+  {
+    "round": 3,
+    "question": "MS dose for pre-eclampsia",
+    "expect": "clarification_needed",
+    "status": "clarification_needed",
+    "ok": true,
+    "totalMs": 6367,
+    "sentences": 0,
+    "dropped": 0,
+    "stages": {
+      "rewrite": 215
+    },
+    "firstStageMs": 5402
+  }
+]
