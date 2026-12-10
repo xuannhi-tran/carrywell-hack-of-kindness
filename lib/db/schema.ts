@@ -17,7 +17,6 @@ import {
   unique,
   uniqueIndex,
   uuid,
-  vector,
 } from "drizzle-orm/pg-core";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
@@ -131,13 +130,9 @@ export const chunks = pgTable(
     tsv: tsvector("tsv").generatedAlwaysAs(
       sql`setweight(to_tsvector('english', context_header), 'A') || setweight(to_tsvector('english', source_text), 'B')`,
     ),
-    // Unused since the contents-tree picker; nullable until migration 0003 drops them.
-    embedding: vector("embedding", { dimensions: 1536 }),
-    embedModel: text("embed_model"),
   },
   (t) => [
     index("chunks_tsv_gin").using("gin", t.tsv),
-    index("chunks_emb_hnsw").using("hnsw", t.embedding.op("vector_cosine_ops")),
     index("chunks_version").on(t.versionId),
     index("chunks_population").using("gin", t.population),
     index("chunks_drugs").using("gin", t.drugs),
@@ -250,23 +245,6 @@ export const queryEvents = pgTable(
 );
 
 // ── Operational ─────────────────────────────────────────────────────────────
-export const retrievalCache = pgTable("retrieval_cache", {
-  key: text("key").primaryKey(),
-  corpusVersion: integer("corpus_version").notNull(),
-  results: jsonb("results").notNull(),
-  createdAt: ts("created_at").notNull().defaultNow(),
-});
-
-export const embeddingCache = pgTable(
-  "embedding_cache",
-  {
-    textSha256: text("text_sha256").notNull(),
-    model: text("model").notNull(),
-    embedding: vector("embedding", { dimensions: 1536 }).notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.textSha256, t.model] })],
-);
-
 export const exampleAnswers = pgTable("example_answers", {
   question: text("question").primaryKey(),
   corpusVersion: integer("corpus_version").notNull(),

@@ -3,7 +3,7 @@ import { sql } from "@/lib/db/client";
 import type { Population } from "@/lib/protocols/types";
 
 export async function resetCorpus(): Promise<void> {
-  await sql`truncate documents, retrieval_cache restart identity cascade`;
+  await sql`truncate documents restart identity cascade`;
   // A new updated_at marks a new corpus, so caches keyed on corpus_state don't carry over between tests.
   await sql`insert into corpus_state (id, corpus_version, updated_at) values (1, 1, clock_timestamp())
             on conflict (id) do update set corpus_version = 1, updated_at = clock_timestamp()`;
