@@ -4,6 +4,7 @@ import { loadTreeSections } from "@/lib/protocols/tree";
 import { axis, resetCorpus, seedChunk } from "../helpers/corpus";
 
 afterAll(async () => {
+  await resetCorpus(); // db.test.ts expects corpus_version 1 and may run after this file
   await sql.end();
 });
 beforeEach(async () => {
