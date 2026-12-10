@@ -43,7 +43,8 @@ export interface Candidate {
 }
 
 export interface Ranked extends Candidate {
-  relevance: number;
+  /** Jev's relevance for the chunk's section; null when Jev was unavailable and picker order was trusted. */
+  relevance: number | null;
 }
 
 export interface Citation {
