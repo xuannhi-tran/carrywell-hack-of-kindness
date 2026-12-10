@@ -1,11 +1,13 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "@/lib/db/client";
 import { fallbackRewrite, type Rewrite } from "@/lib/protocols/rewrite";
-import { retrieve } from "@/lib/protocols/retrieve";
+import { retrieve, toCandidates } from "@/lib/protocols/retrieve";
+import { loadTreeSections, renderTree, type RenderedTree } from "@/lib/protocols/tree";
 import { testCtx } from "../helpers/openai";
 import { axis, resetCorpus, seedChunk } from "../helpers/corpus";
 
 afterAll(async () => {
+  await resetCorpus();
   await sql.end();
 });
 beforeEach(async () => {
@@ -16,84 +18,106 @@ function rw(overrides: Partial<Rewrite> = {}): Rewrite {
   return { ...fallbackRewrite("adrenaline anaphylaxis"), fallback: false, ...overrides };
 }
 
-/** Embedder stub: always returns the same query vector, counts calls. */
-function embedderFor(v: number[]) {
-  const e = async (texts: string[]) => {
-    e.calls += 1;
-    return texts.map(() => v);
-  };
-  e.calls = 0;
-  return e;
+async function tree(): Promise<RenderedTree> {
+  return renderTree(await loadTreeSections(), {});
 }
+const refOf = (t: RenderedTree, title: string) => [...t.byRef.values()].find((s) => s.title === title)!.ref;
 
-describe("retrieve", () => {
-  it("never returns a chunk from a superseded version", async () => {
-    await seedChunk({ docNumber: "D1", title: "Anaphylaxis (Adult)", version: "3.1", status: "superseded", text: "adrenaline anaphylaxis 0.3 mg", embedding: axis(1) });
-    const current = await seedChunk({ docNumber: "D1", title: "Anaphylaxis (Adult)", version: "3.2", text: "adrenaline anaphylaxis 0.5 mg", embedding: axis(1) });
-    const { candidates } = await retrieve(rw(), { boostSectionIds: [], embedder: embedderFor(axis(1)) }, testCtx());
-    expect(candidates.map((c) => c.chunk.id)).toEqual([current.chunkId]);
-    expect(candidates[0].chunk).toMatchObject({ title: "Anaphylaxis (Adult)", version: "3.2" });
+describe("retrieve: picker path", () => {
+  it("returns the picked sections in the model's order, with their chunks and reasons", async () => {
+    const a = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "adrenaline IM", embedding: axis(1) });
+    const s = await seedChunk({ docNumber: "S", title: "Snakebite", text: "antivenom", embedding: axis(1) });
+    const t = await tree();
+    const r = await retrieve(rw({ sections: [{ ref: refOf(t, "Snakebite"), reason: "antivenom" }, { ref: refOf(t, "Anaphylaxis"), reason: "adrenaline" }] }), t, testCtx());
+    expect(r.path).toBe("picker");
+    expect(r.sections.map((x) => [x.sectionId, x.reason])).toEqual([
+      [s.sectionId, "antivenom"],
+      [a.sectionId, "adrenaline"],
+    ]);
+    expect(r.sections[0].chunks.map((c) => c.id)).toEqual([s.chunkId]);
+    expect(r.sections[0].ref).toBe(refOf(t, "Snakebite"));
   });
 
-  it("fuses keyword-only and vector-only matches with RRF, both-match first", async () => {
-    const both = await seedChunk({ docNumber: "B", title: "Both", text: "adrenaline anaphylaxis dose", embedding: axis(1) });
-    const kwOnly = await seedChunk({ docNumber: "K", title: "Keyword", text: "adrenaline anaphylaxis infusion", embedding: axis(2) });
-    const vecOnly = await seedChunk({ docNumber: "V", title: "Vector", text: "unrelated wording entirely", embedding: axis(1, 3) });
-    const { candidates } = await retrieve(rw(), { boostSectionIds: [], embedder: embedderFor(axis(1)) }, testCtx());
-    const ids = candidates.map((c) => c.chunk.id);
-    expect(ids[0]).toBe(both.chunkId);
-    expect(ids).toContain(kwOnly.chunkId);
-    expect(ids).toContain(vecOnly.chunkId);
-    const v = candidates.find((c) => c.chunk.id === vecOnly.chunkId)!;
-    expect(v.bm25Rank).toBeNull();
-    expect(v.vecRank).not.toBeNull();
+  it("passes refine options from other-group picks through", async () => {
+    await seedChunk({ docNumber: "A", title: "Anaphylaxis (Adult)", text: "adrenaline", population: ["adult"], embedding: axis(1) });
+    const child = await seedChunk({ docNumber: "P", title: "Anaphylaxis (Paediatric)", text: "adrenaline", population: ["paediatric"], embedding: axis(1) });
+    const t = await tree();
+    const r = await retrieve(
+      rw({
+        sections: [{ ref: refOf(t, "Anaphylaxis (Adult)"), reason: "dose" }],
+        other_groups: [{ population: "paediatric", refs: [refOf(t, "Anaphylaxis (Paediatric)")] }],
+      }),
+      t,
+      testCtx(),
+    );
+    expect(r.refineOptions).toEqual([{ population: "paediatric", label: "Child", versionIds: [child.versionId] }]);
+  });
+});
+
+describe("retrieve: full-text search", () => {
+  it("runs as a second opinion when the picker picks nothing", async () => {
+    await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "adrenaline IM", embedding: axis(1) });
+    const s = await seedChunk({ docNumber: "S", title: "Snakebite", text: "give antivenom for envenomation", embedding: axis(1) });
+    const r = await retrieve(rw({ sections: [], keyword_query: "antivenom" }), await tree(), testCtx());
+    expect(r.path).toBe("picker_empty_fts");
+    expect(r.sections.map((x) => x.sectionId)).toEqual([s.sectionId]);
+    expect(r.sections[0]).toMatchObject({ ref: null, reason: null });
+    expect(r.refineOptions).toEqual([]);
   });
 
-  it("re-runs without the population filter when it finds fewer than 5 chunks", async () => {
-    await seedChunk({ docNumber: "P1", title: "Paeds", text: "adrenaline anaphylaxis child", embedding: axis(1), population: ["paediatric"] });
-    const adult = await seedChunk({ docNumber: "A1", title: "Adult", text: "adrenaline anaphylaxis adult", embedding: axis(1), population: ["adult"] });
-    const r = rw({ filters: { population: "paediatric", department: null } });
-    const { candidates } = await retrieve(r, { boostSectionIds: [], embedder: embedderFor(axis(1)) }, testCtx());
-    expect(candidates.map((c) => c.chunk.id)).toContain(adult.chunkId);
+  it("is the backup when the rewrite fell back", async () => {
+    const s = await seedChunk({ docNumber: "S", title: "Snakebite", text: "give antivenom", embedding: axis(1) });
+    const r = await retrieve({ ...fallbackRewrite("antivenom"), fallback: true }, await tree(), testCtx());
+    expect(r.path).toBe("fts_backup");
+    expect(r.sections.map((x) => x.sectionId)).toEqual([s.sectionId]);
   });
 
-  it("offers a refine option for another patient group found in the candidates", async () => {
-    await seedChunk({ docNumber: "A1", title: "Anaphylaxis (Adult)", text: "adrenaline anaphylaxis adult 0.5 mg", embedding: axis(1), population: ["adult"] });
-    const child = await seedChunk({ docNumber: "C1", title: "Anaphylaxis (Paediatric)", text: "adrenaline anaphylaxis child 0.01 mg/kg", embedding: axis(1), population: ["paediatric"] });
-    const r = rw({ interpretation: { expansions: [], assumed_population: "adult", population_was_stated: false } });
-    const { refineOptions } = await retrieve(r, { boostSectionIds: [], embedder: embedderFor(axis(1)) }, testCtx());
-    expect(refineOptions).toEqual([{ population: "paediatric", label: "Child", versionIds: [child.versionId] }]);
+  it("is the backup when there is no tree (picker switched off)", async () => {
+    await seedChunk({ docNumber: "S", title: "Snakebite", text: "give antivenom", embedding: axis(1) });
+    const r = await retrieve(rw({ keyword_query: "antivenom", sections: [{ ref: "S1", reason: "x" }] }), null, testCtx());
+    expect(r.path).toBe("fts_backup");
+    expect(r.sections).toHaveLength(1);
   });
 
-  it("boosts sections cited in the previous turn", async () => {
-    const a = await seedChunk({ docNumber: "A", title: "A", text: "adrenaline anaphylaxis", embedding: axis(1) });
-    const b = await seedChunk({ docNumber: "B", title: "B", text: "adrenaline anaphylaxis", embedding: axis(1) });
-    const plain = await retrieve(rw(), { boostSectionIds: [], embedder: embedderFor(axis(1)) }, testCtx());
-    const loser = plain.candidates[1].chunk.id === a.chunkId ? a : b;
-    const boosted = await retrieve(rw(), { boostSectionIds: [loser.sectionId], embedder: embedderFor(axis(1)) }, testCtx());
-    expect(boosted.candidates[0].chunk.id).toBe(loser.chunkId);
+  it("never returns a superseded version", async () => {
+    await seedChunk({ docNumber: "D1", title: "Anaphylaxis", version: "3.1", status: "superseded", text: "adrenaline anaphylaxis old", embedding: axis(1) });
+    const current = await seedChunk({ docNumber: "D1", title: "Anaphylaxis", version: "3.2", text: "adrenaline anaphylaxis new", embedding: axis(1) });
+    const r = await retrieve(rw({ keyword_query: "adrenaline anaphylaxis" }), null, testCtx());
+    expect(r.sections.map((x) => x.sectionId)).toEqual([current.sectionId]);
   });
 
-  it("serves a repeated question from retrieval_cache until corpus_version changes", async () => {
-    await seedChunk({ docNumber: "A", title: "A", text: "adrenaline anaphylaxis", embedding: axis(1) });
-    const e = embedderFor(axis(1));
-    const first = await retrieve(rw(), { boostSectionIds: [], embedder: e }, testCtx());
-    const second = await retrieve(rw(), { boostSectionIds: [], embedder: e }, testCtx());
-    expect(e.calls).toBe(1);
-    expect(second.candidates.map((c) => c.chunk.id)).toEqual(first.candidates.map((c) => c.chunk.id));
-
-    await sql`update corpus_state set corpus_version = corpus_version + 1`;
-    await retrieve(rw(), { boostSectionIds: [], embedder: e }, testCtx());
-    expect(e.calls).toBe(2);
+  it("searches sub-questions too, ranking sections by their best chunk", async () => {
+    const a = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "adrenaline adrenaline anaphylaxis", embedding: axis(1) });
+    const s = await seedChunk({ docNumber: "S", title: "Snakebite", text: "antivenom", embedding: axis(1) });
+    const r = await retrieve(rw({ keyword_query: "adrenaline anaphylaxis", sub_questions: ["antivenom"] }), null, testCtx());
+    expect(r.sections.map((x) => x.sectionId)).toEqual([a.sectionId, s.sectionId]);
   });
 
-  it("falls back to keyword search when embedding fails", async () => {
-    const a = await seedChunk({ docNumber: "A", title: "A", text: "adrenaline anaphylaxis", embedding: axis(1) });
-    const failing = async () => {
-      throw new Error("embed timed out");
-    };
-    const { candidates } = await retrieve(rw(), { boostSectionIds: [], embedder: failing }, testCtx());
-    expect(candidates.map((c) => c.chunk.id)).toEqual([a.chunkId]);
-    expect(candidates[0].vecRank).toBeNull();
+  it("filters by a population the doctor chose, without re-searching", async () => {
+    await seedChunk({ docNumber: "A", title: "Anaphylaxis (Adult)", text: "adrenaline", population: ["adult"], embedding: axis(1) });
+    const child = await seedChunk({ docNumber: "P", title: "Anaphylaxis (Paediatric)", text: "adrenaline", population: ["paediatric"], embedding: axis(1) });
+    const r = await retrieve(rw({ keyword_query: "adrenaline" }), null, testCtx(), "paediatric");
+    expect(r.sections.map((x) => x.sectionId)).toEqual([child.sectionId]);
+  });
+
+  it("stops at the section limit", async () => {
+    for (const n of ["A", "B", "C", "D", "E", "F", "G"]) {
+      await seedChunk({ docNumber: n, title: `Protocol ${n}`, text: "adrenaline", embedding: axis(1) });
+    }
+    const r = await retrieve(rw({ keyword_query: "adrenaline" }), null, testCtx());
+    expect(r.sections).toHaveLength(testCtx().cfg.retrieval.max_sections);
+  });
+});
+
+describe("toCandidates", () => {
+  it("lists chunks in section order, with each section's rank", async () => {
+    const a = await seedChunk({ docNumber: "A", title: "Anaphylaxis", text: "adrenaline", embedding: axis(1) });
+    const s = await seedChunk({ docNumber: "S", title: "Snakebite", text: "antivenom", embedding: axis(1) });
+    const t = await tree();
+    const r = await retrieve(rw({ sections: [{ ref: refOf(t, "Snakebite"), reason: "" }, { ref: refOf(t, "Anaphylaxis"), reason: "" }] }), t, testCtx());
+    expect(toCandidates(r.sections).map((c) => [c.chunk.id, c.sectionRank])).toEqual([
+      [s.chunkId, 0],
+      [a.chunkId, 1],
+    ]);
   });
 });

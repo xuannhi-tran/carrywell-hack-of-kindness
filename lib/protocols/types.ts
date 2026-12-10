@@ -36,11 +36,10 @@ export interface Chunk {
   population: Population[];
 }
 
+/** A retrieved chunk and the rank of the section it came from (0 = best). */
 export interface Candidate {
   chunk: Chunk;
-  rrfScore: number;
-  bm25Rank: number | null;
-  vecRank: number | null;
+  sectionRank: number;
 }
 
 export interface Ranked extends Candidate {

@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { sql } from "@/lib/db/client";
 import { appendEvent, eventsAfter } from "@/lib/http/events";
-import { readRetrievalCache, writeRetrievalCache } from "@/lib/protocols/cache";
 import { seed } from "@/scripts/seed";
 
 afterAll(async () => {
@@ -21,10 +20,4 @@ describe("JSON columns store objects, not JSON strings", () => {
     expect((await eventsAfter(q.id, 0))[0].payload).toEqual({ delta: "x" });
   });
 
-  it("round-trips the retrieval cache as an object", async () => {
-    await writeRetrievalCache("json-probe", 7, { refs: [{ id: "a", rrfScore: 1, bm25Rank: 1, vecRank: null }], refineOptions: [] });
-    const [row] = await sql<{ t: string }[]>`select jsonb_typeof(results) as t from retrieval_cache where key = 'json-probe'`;
-    expect(row.t).toBe("object");
-    expect((await readRetrievalCache("json-probe", 7))?.refs[0].id).toBe("a");
-  });
 });

@@ -22,6 +22,6 @@ export function makeChunk(id: string, overrides: Partial<Chunk> = {}): Chunk {
   };
 }
 
-export function makeCandidate(id: string, rrfScore = 0.01, overrides: Partial<Chunk> = {}): Candidate {
-  return { chunk: makeChunk(id, overrides), rrfScore, bm25Rank: 1, vecRank: 1 };
+export function makeCandidate(id: string, sectionRank = 0, overrides: Partial<Chunk> = {}): Candidate {
+  return { chunk: makeChunk(id, overrides), sectionRank };
 }

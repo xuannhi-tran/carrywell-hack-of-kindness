@@ -12,7 +12,7 @@ beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const ranked = (chunk: Chunk, relevance: number): Ranked => ({ chunk, rrfScore: 0.01, bm25Rank: 1, vecRank: 1, relevance });
+const ranked = (chunk: Chunk, relevance: number): Ranked => ({ chunk, sectionRank: 0, relevance });
 
 /** Deps backed by an in-memory corpus: chunks grouped by section, tables by version. */
 function depsFor(all: Chunk[]): AssembleDeps {
