@@ -2,7 +2,7 @@
 
 import type { Turn } from "@/hooks/useAskStream";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
-import { limits } from "@/config/v1.json";
+import { limits } from "@/config/v2.json";
 import { COPY } from "@/lib/copy";
 import type { Override, Population } from "@/lib/protocols/types";
 import { Answer, citedSources } from "./Answer";

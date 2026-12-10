@@ -1,5 +1,5 @@
 // Ingest orchestration (spec §6): register → pages (text + guarded vision) → guardrail
-// scan → sections and chunks → align, tag, header, embed → index. Runs from a laptop.
+// scan → sections (with contents-tree summaries) and chunks → align, tag, header, embed → index. Runs from a laptop.
 import { copyFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -16,6 +16,7 @@ import { modelContextHeader, type ContextHeaderFn } from "./enrich";
 import { ingestPages } from "./pages";
 import { registerVersion, type VersionMeta } from "./register";
 import { scanVersion } from "./scan";
+import { modelSectionSummary, type SectionSummaryFn } from "./summary";
 import type { PageMarkdownFn } from "./vision";
 
 const ROOT = path.join(process.cwd(), "data", "protocols");
@@ -23,6 +24,7 @@ const ROOT = path.join(process.cwd(), "data", "protocols");
 export interface IngestDeps {
   pageMarkdown?: PageMarkdownFn;
   contextHeader?: ContextHeaderFn;
+  sectionSummary?: SectionSummaryFn;
   embedder?: (texts: string[]) => Promise<number[][]>;
   jev?: (text: string) => Promise<number>;
   storage: "local" | "supabase" | "none";
@@ -62,15 +64,18 @@ export async function ingestDocument(meta: VersionMeta, bytes: Uint8Array, deps:
   const glossary = readGlossaryFile();
   const highAlert = JSON.parse(await readFile(path.join(ROOT, "high-alert.json"), "utf8").catch(() => "[]")) as string[];
   const header = deps.contextHeader ?? modelContextHeader;
+  const summarize = deps.sectionSummary ?? modelSectionSummary;
   const embedder = deps.embedder ?? ((texts: string[]) => embed(texts));
   const textOf = new Map(pages.map((p) => [p.pageNo, p.text]));
   const { model, dimensions } = getConfig().models.embedding;
 
   let count = 0;
   for (const section of buildSections(pages)) {
+    // Written only after the guardrail scan passed: a quarantined version never gets a summary.
+    const summary = await summarize({ title: meta.title, version: meta.version, headingPath: section.headingPath, markdown: section.markdown });
     const [sec] = await sql<{ id: string }[]>`
-      insert into sections (version_id, ord, heading_path, page_start, page_end, markdown)
-      values (${reg.versionId}, ${section.ord}, ${section.headingPath}, ${section.pageStart}, ${section.pageEnd}, ${section.markdown})
+      insert into sections (version_id, ord, heading_path, page_start, page_end, markdown, summary)
+      values (${reg.versionId}, ${section.ord}, ${section.headingPath}, ${section.pageStart}, ${section.pageEnd}, ${section.markdown}, ${summary})
       returning id`;
     const drafts = chunkSection(section);
     const rows = [];

@@ -19,6 +19,7 @@
     "corpus:generate": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/corpus/generate.ts",
     "corpus:render": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/corpus/render.ts",
     "ingest": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/ingest.ts",
+    "summaries": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/summarize-sections.ts",
     "eval": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval.ts",
     "warm": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/warm-examples.ts",
     "live-check": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/live-check.ts",

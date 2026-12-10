@@ -23,6 +23,7 @@ const deps = {
     text.replace(/^(\d\. [A-Za-z ]+)$/gm, "## $1").replace(/(\d\. (Purpose|Management|Insulin))/g, "\n\n## $1\n\n"),
   contextHeader: async (o: { title: string; version: string; heading: string }) => `${o.title} v${o.version} › ${o.heading}`,
   embedder: async (texts: string[]) => texts.map(() => Array.from({ length: 1536 }, (_, i) => (i === 7 ? 1 : 0))),
+  sectionSummary: async (o: { headingPath: string }) => `About ${o.headingPath}`,
   jev: async () => 0.05,
   storage: "none" as const,
 };
@@ -48,6 +49,13 @@ describe("ingestDocument", () => {
 
     const [{ v: after }] = await sql<{ v: number }[]>`select corpus_version as v from corpus_state`;
     expect(after).toBe(before); // bumped by runIngest at the end of a run, not per document
+  }, 90_000);
+
+  it("writes a contents-tree summary for every section", async () => {
+    await ingestDocument(entry("WCDH-CLIN-014", "Anaphylaxis Management (Adult)", ["adult"]), a, deps);
+    const rows = await sql<{ heading_path: string; summary: string }[]>`select heading_path, summary from sections`;
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r.summary).toBe(`About ${r.heading_path}`);
   }, 90_000);
 
   it("re-ingesting the same file adds nothing", async () => {
