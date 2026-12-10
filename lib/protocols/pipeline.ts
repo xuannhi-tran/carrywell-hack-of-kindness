@@ -2,13 +2,11 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { CreditExhaustedError, isPaused } from "@/lib/ai/breaker";
 import { JevUnavailableError } from "@/lib/ai/jev";
-import { setDefaultEmbeddingCache } from "@/lib/ai/openai";
 import { TimeoutError } from "@/lib/ai/timeout";
 import { appConfig } from "@/lib/config/config";
 import { getEnv } from "@/lib/config/env";
 import { sql, type Db } from "@/lib/db/client";
 import { GUEST_NAME } from "@/lib/db/schema";
-import { dbEmbeddingCache } from "@/lib/db/embeddingCache";
 import { appendEvent } from "@/lib/http/events";
 import { log } from "@/lib/log";
 import { scrub } from "@/lib/safety/pii";
@@ -21,8 +19,9 @@ import { assemble, formatContext, isAnswerable } from "./assemble";
 import { matchGlossary } from "./glossary";
 import { loadGlossary } from "./glossaryRepo";
 import { loadMemory } from "./memory";
-import { rerankWithFallback, type RerankUsed } from "./rerank";
-import { retrieve, type Embedder } from "./retrieve";
+import { rerankSections, type RerankUsed } from "./rerank";
+import { retrieve, toCandidates, type PickedSection, type RetrievalPath } from "./retrieve";
+import { loadTreeSections, renderTree } from "./tree";
 import { fallbackRewrite, rewrite, type Rewrite } from "./rewrite";
 import {
   toPassage,
@@ -36,10 +35,9 @@ import {
   type TurnMemory,
 } from "./types";
 
-// The protocol pipeline (spec §8): scrub → rewrite → retrieve → rerank → assemble →
-// answerable → answer → verify, with every event stored for resume and an audit row.
-
-setDefaultEmbeddingCache(dbEmbeddingCache());
+// The protocol pipeline (spec §8): scrub → rewrite (reads the contents tree and picks sections) →
+// retrieve → Jev section check → assemble → answerable → answer → verify, with every event stored
+// for resume and an audit row.
 
 export const OUT_OF_SCOPE_MESSAGE = "I can only answer from this hospital's protocols.";
 export const MANIPULATION_QUESTION =
@@ -57,14 +55,9 @@ export interface AskRequest {
   refinesQueryId?: string;
 }
 
-export interface PipelineDeps {
-  embedder?: Embedder;
-}
-
 export interface RunAskCtx {
   userId: string;
   emit?: (e: PipelineEvent, seq: number) => void | Promise<void>;
-  deps?: PipelineDeps;
 }
 
 export interface RunAskResult {
@@ -120,6 +113,16 @@ function closestDocuments(cands: Candidate[], n: number) {
   return out;
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** The thinking-panel line for the retrieve step (spec 2026-12-11 §5.5, §5.6). */
+function retrieveSummary(path: RetrievalPath, sections: PickedSection[]): string {
+  if (path === "fts_backup") return "Contents search unavailable, used word search";
+  if (path === "picker_empty_fts") return "No section in the contents matched, checked with a word search";
+  const protocols = new Set(sections.map((s) => s.chunks[0].versionId)).size;
+  return `Read the protocol contents: picked ${plural(sections.length, "section")} from ${plural(protocols, "protocol")}`;
+}
+
 async function jevSaysManipulation(question: string, ctx: Ctx): Promise<boolean> {
   try {
     const { p } = await jevOrBackup(question, MANIPULATION_QUESTION, { timeoutMs: ctx.cfg.timeouts_ms.answerable }, ctx);
@@ -134,7 +137,7 @@ interface Audit {
   status: DoneStatus;
   standalone?: string;
   rewrite?: Rewrite;
-  retrieved?: Candidate[];
+  retrieval?: { path: RetrievalPath; sections: PickedSection[] };
   reranked?: Ranked[];
   reranker?: RerankUsed;
   answer?: AnswerOutcome;
@@ -145,7 +148,7 @@ interface Audit {
 
 async function saveAudit(queryId: string, a: Audit, ctx: Ctx): Promise<void> {
   const sentences = a.answer?.sentences ?? [];
-  const sectionOf = new Map((a.reranked ?? a.retrieved ?? []).map((c) => [c.chunk.id, c.chunk.sectionId]));
+  const sectionOf = new Map(toCandidates(a.retrieval?.sections ?? []).map((c) => [c.chunk.id, c.chunk.sectionId]));
   const cited = [
     ...new Map(
       sentences.flatMap((s) =>
@@ -157,16 +160,21 @@ async function saveAudit(queryId: string, a: Audit, ctx: Ctx): Promise<void> {
     ).values(),
   ];
   const versionIds = [...new Set(cited.map((c) => c.version_id))];
-  const scores = (cs?: (Candidate & { relevance?: number })[]) =>
-    cs?.map((c) => ({ chunk_id: c.chunk.id, rrf: c.rrfScore, relevance: c.relevance ?? null })) ?? null;
+  const retrieved = a.retrieval
+    ? { path: a.retrieval.path, sections: a.retrieval.sections.map((s) => ({ section_id: s.sectionId, ref: s.ref, reason: s.reason })) }
+    : null;
+  // One row per kept section, with Jev's relevance (null when Jev was down and picker order was trusted).
+  const reranked = a.reranked
+    ? [...new Map(a.reranked.map((r) => [r.chunk.sectionId, { section_id: r.chunk.sectionId, relevance: r.relevance }])).values()]
+    : null;
   const json = (v: unknown) => (v === undefined || v === null ? null : JSON.stringify(v));
   await sql`
     update queries set
       status = ${a.status},
       standalone_question = ${a.standalone ?? null},
       rewrite = ${json(a.rewrite)}::text::jsonb,
-      retrieved = ${json(scores(a.retrieved))}::text::jsonb,
-      reranked = ${json(scores(a.reranked))}::text::jsonb,
+      retrieved = ${json(retrieved)}::text::jsonb,
+      reranked = ${json(reranked)}::text::jsonb,
       answer = ${json(a.answer ? { sentences } : null)}::text::jsonb,
       verification = ${json(a.answer ? { dropped: a.answer.dropped, support_skipped: a.answer.supportSkipped } : null)}::text::jsonb,
       thinking = ${a.answer?.thinking ?? null},
@@ -178,7 +186,6 @@ async function saveAudit(queryId: string, a: Audit, ctx: Ctx): Promise<void> {
       models = ${JSON.stringify({
         rewrite: ctx.cfg.models.small,
         answer: ctx.cfg.models.answer.model,
-        embedding: ctx.cfg.models.embedding.model,
         jev: ctx.cfg.jev.model,
         reranker: a.reranker ?? null,
       })}::text::jsonb
@@ -236,11 +243,27 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
     let memory: TurnMemory[] = await loadMemory(sessionId, turnNo, ctx);
     const answersEnabled = env.ANSWERS_ENABLED;
 
+    // The contents tree the rewrite call picks sections from; a chosen patient group filters it hard.
+    const hardPopulation = req.override?.population ?? null;
+    const tree = env.PICKER_ENABLED ? renderTree(await loadTreeSections(), { population: hardPopulation }) : null;
+    const lastTurn = memory.at(-1);
+
     const t0 = Date.now();
     const [rw, jevManipulation] = await timed("rewrite", () =>
       Promise.all([
         answersEnabled
-          ? rewrite({ question: scrubbed, memory, glossary, override: req.override, clarification: req.clarification }, ctx)
+          ? rewrite(
+              {
+                question: scrubbed,
+                memory,
+                glossary,
+                override: req.override,
+                clarification: req.clarification,
+                tree: tree ?? undefined,
+                previousSectionIds: lastTurn?.citedSectionIds,
+              },
+              ctx,
+            )
           : Promise.resolve(fallbackRewrite(scrubbed, glossary)),
         answersEnabled ? jevSaysManipulation(scrubbed, ctx) : Promise.resolve(false),
       ]),
@@ -276,18 +299,13 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
       },
     });
 
-    // 2. Retrieve.
-    const boost = rw.is_follow_up && !rw.topic_changed ? (memory.at(-1)?.citedSectionIds ?? []) : [];
+    // 2. Retrieve: the picker's sections, or full-text search as second opinion / backup.
     const t1 = Date.now();
-    const { candidates, refineOptions } = await timed("retrieve", () =>
-      retrieve(rw, { boostSectionIds: boost, embedder: run.deps?.embedder }, ctx),
-    );
-    audit.retrieved = candidates;
-    const docCount = new Set(candidates.map((c) => c.chunk.versionId)).size;
-    await ctx.emit({
-      type: "stage",
-      data: { name: "retrieve", ms: Date.now() - t1, summary: `Searched the protocols: ${candidates.length} passages from ${docCount} protocols` },
-    });
+    const retrieval = await timed("retrieve", () => retrieve(rw, answersEnabled ? tree : null, ctx, hardPopulation));
+    const { refineOptions } = retrieval;
+    audit.retrieval = { path: retrieval.path, sections: retrieval.sections };
+    const candidates = toCandidates(retrieval.sections);
+    await ctx.emit({ type: "stage", data: { name: "retrieve", ms: Date.now() - t1, summary: retrieveSummary(retrieval.path, retrieval.sections) } });
     if (refineOptions.length) {
       await ctx.emit({
         type: "refine_options",
@@ -302,19 +320,19 @@ export async function runAsk(req: AskRequest, run: RunAskCtx): Promise<RunAskRes
     if (!answersEnabled) {
       await ctx.emit({
         type: "fallback",
-        data: { passages: candidates.slice(0, cfg.retrieval.keep).map((c) => toPassage(c.chunk)), reason: "answers_disabled" },
+        data: { passages: candidates.map((c) => toPassage(c.chunk)), reason: "answers_disabled" },
       });
       return finish("fallback");
     }
 
-    // 3. Rerank (gate 1: nothing relevant).
+    // 3. Jev checks each section (gate 1: nothing relevant).
     const t2 = Date.now();
-    const { ranked, used } = await timed("rerank", () => rerankWithFallback(rw.standalone_question, candidates, ctx));
+    const { ranked, kept, used } = await timed("rerank", () => rerankSections(rw.standalone_question, retrieval.sections, ctx));
     audit.reranked = ranked;
     audit.reranker = used;
     await ctx.emit({
       type: "stage",
-      data: { name: "rerank", ms: Date.now() - t2, summary: `${ranked.length} of ${candidates.length} passages kept as relevant` },
+      data: { name: "rerank", ms: Date.now() - t2, summary: `${kept.length} of ${retrieval.sections.length} sections kept as relevant` },
     });
     if (ranked.length === 0) {
       await ctx.emit({ type: "no_match", data: { closest: closestDocuments(candidates, CLOSEST_DOCS) } });
