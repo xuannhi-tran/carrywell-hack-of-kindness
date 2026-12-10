@@ -26,7 +26,7 @@
     "questions_per_site_per_day": 300
   },
   "timeouts_ms": {
-    "rewrite": 10000,
+    "rewrite": 14000,
     "jev_rerank": 3000,
     "answerable": 2000,
     "backup_check": 5000,
