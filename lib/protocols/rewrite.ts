@@ -1,9 +1,10 @@
 import "server-only";
-import { randomUUID } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { asRetryable, openai, responseText } from "@/lib/ai/openai";
 import { retryOnce, withTimeout } from "@/lib/ai/timeout";
 import { loadPrompt } from "@/lib/config/config";
+import { env } from "@/lib/config/env";
 import { log } from "@/lib/log";
 import { previousRefs } from "./picker";
 import type { RenderedTree } from "./tree";
@@ -149,7 +150,9 @@ export async function rewrite(input: RewriteInput, ctx: Ctx): Promise<Rewrite> {
     ...(input.tree ? { max_sections: ctx.cfg.retrieval.max_sections, previous_sections: previousRefs(input.tree, input.previousSectionIds ?? []) } : {}),
   };
   // The tree goes first so OpenAI's prompt cache reuses it across questions; it is data, never instructions.
-  const nonce = randomUUID().replace(/-/g, "");
+  // The nonce is keyed on the tree, not the request, so the cached prefix holds until the corpus changes;
+  // protocol authors write their text before it exists and can't compute it without the server secret.
+  const nonce = input.tree ? createHmac("sha256", env().SESSION_SECRET).update(input.tree.text).digest("hex").slice(0, 32) : "";
   const contents = input.tree ? `<contents-${nonce}>
 ${input.tree.text}
 </contents-${nonce}>

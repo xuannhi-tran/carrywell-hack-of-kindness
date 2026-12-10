@@ -71,10 +71,11 @@ export async function retrieve(rw: Rewrite, tree: RenderedTree | null, ctx: Ctx,
   if (tree && !rw.fallback) {
     const answered = rw.filters.population ?? rw.interpretation.assumed_population ?? "adult";
     const { picked, refineOptions } = pickSections(rw, tree, ctx.cfg.retrieval.max_sections, answered);
-    if (picked.length > 0) {
-      const sections = await withChunks(picked.map((p) => ({ sectionId: p.section.sectionId, ref: p.section.ref, reason: p.reason })));
-      return { path: "picker", sections, refineOptions };
-    }
+    // A pick whose sections are no longer current (a re-ingest after this tree was read) counts as empty.
+    const sections = picked.length
+      ? await withChunks(picked.map((p) => ({ sectionId: p.section.sectionId, ref: p.section.ref, reason: p.reason })))
+      : [];
+    if (sections.length > 0) return { path: "picker", sections, refineOptions };
     path = "picker_empty_fts";
   }
   const keywords = [rw.keyword_query, ...rw.sub_questions].join(" ");

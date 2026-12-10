@@ -65,6 +65,17 @@ describe("retrieve: full-text search", () => {
     expect(r.refineOptions).toEqual([]);
   });
 
+  // A warm instance can still hold the tree from before a re-ingest superseded the picked version.
+  it("runs as a second opinion when every picked section has been superseded since the tree was read", async () => {
+    const old = await seedChunk({ docNumber: "S", title: "Snakebite", version: "1.0", text: "give antivenom" });
+    const t = await tree();
+    await sql`update document_versions set status = 'superseded' where id = ${old.versionId}`;
+    const fresh = await seedChunk({ docNumber: "S", title: "Snakebite", version: "2.0", text: "give antivenom early" });
+    const r = await retrieve(rw({ sections: [{ ref: refOf(t, "Snakebite"), reason: "antivenom" }], keyword_query: "antivenom" }), t, testCtx());
+    expect(r.path).toBe("picker_empty_fts");
+    expect(r.sections.map((x) => x.sectionId)).toEqual([fresh.sectionId]);
+  });
+
   it("is the backup when the rewrite fell back", async () => {
     const s = await seedChunk({ docNumber: "S", title: "Snakebite", text: "give antivenom" });
     const r = await retrieve({ ...fallbackRewrite("antivenom"), fallback: true }, await tree(), testCtx());
